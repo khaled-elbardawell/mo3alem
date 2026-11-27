@@ -238,6 +238,31 @@ Route::prefix('admin')
             ->except(['show'])
             ->withTrashed();
 
+        Route::patch('/typing-lessons/{typingLesson}/restore', [Admin\TypingLessonController::class, 'restore'])
+            ->withTrashed()
+            ->name('typing-lessons.restore');
+        Route::resource('typing-lessons', Admin\TypingLessonController::class)
+            ->parameters(['typing-lessons' => 'typingLesson'])
+            ->except(['show'])
+            ->withTrashed();
+
+        Route::patch('/typing-lessons/{typingLesson}/passages/{passage}/restore', [Admin\TypingLessonPassageController::class, 'restore'])
+            ->scopeBindings()
+            ->withTrashed()
+            ->name('typing-lessons.passages.restore');
+        Route::scopeBindings()->group(function (): void {
+            Route::get('/typing-lessons/{typingLesson}/passages/create', [Admin\TypingLessonPassageController::class, 'create'])
+                ->name('typing-lessons.passages.create');
+            Route::post('/typing-lessons/{typingLesson}/passages', [Admin\TypingLessonPassageController::class, 'store'])
+                ->name('typing-lessons.passages.store');
+            Route::get('/typing-lessons/{typingLesson}/passages/{passage}/edit', [Admin\TypingLessonPassageController::class, 'edit'])
+                ->name('typing-lessons.passages.edit');
+            Route::put('/typing-lessons/{typingLesson}/passages/{passage}', [Admin\TypingLessonPassageController::class, 'update'])
+                ->name('typing-lessons.passages.update');
+            Route::delete('/typing-lessons/{typingLesson}/passages/{passage}', [Admin\TypingLessonPassageController::class, 'destroy'])
+                ->name('typing-lessons.passages.destroy');
+        });
+
         Route::post('/api-clients/{apiClient}/token', [Admin\ApiClientController::class, 'rotateToken'])
             ->name('api-clients.token.rotate');
         Route::delete('/api-clients/{apiClient}/tokens', [Admin\ApiClientController::class, 'revokeTokens'])

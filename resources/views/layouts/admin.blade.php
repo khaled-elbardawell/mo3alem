@@ -44,6 +44,12 @@
             'label' => 'قوالب الشهادات',
         ],
         [
+            'route' => 'admin.typing-lessons.index',
+            'active' => 'admin.typing-lessons.*',
+            'icon' => 'fa-keyboard',
+            'label' => 'دروس الطباعة',
+        ],
+        [
             'route' => 'admin.api-clients.index',
             'active' => 'admin.api-clients.*',
             'icon' => 'fa-shield-halved',

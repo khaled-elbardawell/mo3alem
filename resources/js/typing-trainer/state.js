@@ -59,7 +59,7 @@ export function recordResult(progress, language, lessonId, result, activityDate)
   return normalized;
 }
 
-export function progressSummary(progress) {
+export function progressSummary(progress, today = new Date()) {
   const normalized = normalizeProgress(progress);
   const results = [...Object.values(normalized.results.ar), ...Object.values(normalized.results.en)];
 
@@ -67,7 +67,7 @@ export function progressSummary(progress) {
     completedLessons: results.length,
     totalStars: results.reduce((total, result) => total + (Number(result.stars) || 0), 0),
     bestWpm: results.reduce((best, result) => Math.max(best, Number(result.wpm) || 0), 0),
-    streak: activityStreak(normalized.activityDates)
+    streak: activityStreak(normalized.activityDates, today)
   };
 }
 

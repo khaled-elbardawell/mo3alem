@@ -5,7 +5,6 @@ import {
   codeForCharacter,
   fingerForCode,
   keyboardFor,
-  lessons,
   matchesExpectedCharacter
 } from "../../resources/js/typing-trainer/content.js";
 import {
@@ -56,7 +55,7 @@ test("progress keeps personal bests and counts attempts", () => {
     attempts: 2,
     completedAt: "2026-11-14"
   });
-  assert.deepEqual(progressSummary(progress), {
+  assert.deepEqual(progressSummary(progress, new Date(2026, 10, 14)), {
     completedLessons: 1,
     totalStars: 3,
     bestWpm: 18,
@@ -71,14 +70,19 @@ test("activity streak accepts today or yesterday as the most recent practice", (
   assert.equal(activityStreak(["2026-11-10"], today), 0);
 });
 
-test("Arabic and English lessons map their next character to a physical key and finger", () => {
+test("Arabic and English characters map to a physical key and finger", () => {
   assert.equal(codeForCharacter("ت", "ar"), "KeyJ");
   assert.equal(codeForCharacter("f", "en"), "KeyF");
   assert.equal(codeForCharacter(" ", "ar"), "Space");
   assert.equal(fingerForCode("KeyJ"), "rightIndex");
   assert.equal(keyboardFor("ar").length, 5);
-  assert.equal(lessons.ar.length, 8);
-  assert.equal(lessons.en.length, 8);
+});
+
+test("lessons and passages are read from the server-rendered configuration", () => {
+  assert.match(typingInterfaceSource, /document\.getElementById\("typingTrainerConfig"\)/);
+  assert.match(typingInterfaceSource, /function currentPassage\(\)/);
+  assert.match(typingInterfaceSource, /passage\.version > 1/);
+  assert.doesNotMatch(typingInterfaceSource, /import \{[^}]*lessons[^}]*\} from "\.\/content\.js"/);
 });
 
 test("letter keys are accepted by physical position when the operating system uses the other language", () => {

@@ -1,6 +1,8 @@
 @extends('layouts.public', ['activeNavigation' => 'typing-trainer'])
 
 @section('content')
+    <script id="typingTrainerConfig" type="application/json">@json($typingLessons)</script>
+
     <x-public.tool-page-header title="مدرب الطباعة بالعربية والإنجليزية"
         description="تعلم الكتابة باللمس عبر دروس متدرجة، لوحة مفاتيح تفاعلية، وقياس فوري للسرعة والدقة."
         current="مدرب الطباعة" icon="fa-keyboard" />
@@ -24,7 +26,7 @@
                             <button class="typing-language-button" type="button" data-typing-language="en" aria-pressed="false"><span>En</span> English</button>
                         </div>
                         <div class="mt-3 grid grid-cols-4 divide-x divide-x-reverse divide-slate-200 rounded-xl border border-slate-100 bg-slate-50 py-2 text-center" aria-label="ملخص التقدم">
-                            <span><b class="block text-sm font-black text-slate-800" data-typing-completed>0</b><small class="text-[9px] font-bold text-slate-400">دروس</small></span>
+                            <span><b class="block text-sm font-black text-slate-800" data-typing-completed>0</b><small class="text-[9px] font-bold text-slate-400">فقرات</small></span>
                             <span><b class="block text-sm font-black text-amber-500" data-typing-stars>0</b><small class="text-[9px] font-bold text-slate-400">نجوم</small></span>
                             <span><b class="block text-sm font-black text-sky-700" data-typing-best>0</b><small class="text-[9px] font-bold text-slate-400">WPM</small></span>
                             <span><b class="block text-sm font-black text-orange-600" data-typing-streak>0</b><small class="text-[9px] font-bold text-slate-400">سلسلة</small></span>
@@ -68,6 +70,11 @@
                                 <div class="mt-4 rounded-xl border border-violet-100 bg-violet-50 px-4 py-3">
                                     <span class="text-xs font-bold text-violet-600">محور هذا الدرس</span>
                                     <strong class="mt-1 block text-lg font-black text-violet-900" data-typing-guide-focus>الحرفان ت و ن</strong>
+                                </div>
+
+                                <div class="mt-4 hidden" data-typing-passages>
+                                    <span class="text-xs font-bold text-slate-500">اختر فقرة التدريب</span>
+                                    <div class="mt-2 flex flex-wrap gap-2" data-typing-passage-list></div>
                                 </div>
 
                                 <ol class="mt-4 grid gap-2.5 text-sm font-bold text-slate-600">

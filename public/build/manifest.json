@@ -28,7 +28,7 @@
     "src": "_instrument-sans-600-normal-B9e8oLYv.woff"
   },
   "resources/css/app.css": {
-    "file": "assets/app-veeyOgd6.css",
+    "file": "assets/app-B4ja4BHg.css",
     "name": "app",
     "names": [
       "app.css"
@@ -49,7 +49,7 @@
     "src": "resources/fonts/rb/RB-Regular.ttf"
   },
   "resources/js/app.js": {
-    "file": "assets/app-DDqqPCLC.js",
+    "file": "assets/app-RXBjAuIS.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -65,7 +65,7 @@
     "isDynamicEntry": true
   },
   "resources/js/typing-trainer/index.js": {
-    "file": "assets/typing-trainer-BWzFe2-w.js",
+    "file": "assets/typing-trainer-D2nVhvOO.js",
     "name": "typing-trainer",
     "src": "resources/js/typing-trainer/index.js",
     "isDynamicEntry": true
