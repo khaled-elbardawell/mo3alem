@@ -58,7 +58,7 @@
                     <section class="p-4 sm:p-6" data-typing-intro>
                         <div class="grid items-center gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(300px,0.85fr)]">
                             <figure class="overflow-hidden rounded-2xl border border-slate-200 bg-linear-to-br from-slate-50 to-violet-50 p-3 sm:p-5">
-                                <img class="mx-auto aspect-3/2 w-full max-w-3xl object-contain" src="{{ asset('images/typing-trainer/home-row-hands.png') }}" alt="الوضعية الصحيحة لليدين على صف الارتكاز في لوحة المفاتيح">
+                                <img class="mx-auto aspect-3/2 w-full max-w-3xl object-contain" src="{{ asset('images/typing-trainer/home-row-hands-ar.png') }}" alt="الوضعية الصحيحة لليدين على صف الارتكاز في لوحة مفاتيح عربية" data-typing-home-row-image data-ar-src="{{ asset('images/typing-trainer/home-row-hands-ar.png') }}" data-en-src="{{ asset('images/typing-trainer/home-row-hands.png') }}">
                                 <figcaption class="mt-3 text-center text-xs font-bold text-slate-500">ضع السبابتين على مفتاحي <b class="text-violet-700">F</b> و <b class="text-violet-700">J</b>، واترك باقي الأصابع على صف الارتكاز.</figcaption>
                             </figure>
 

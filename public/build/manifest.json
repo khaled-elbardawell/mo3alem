@@ -53,7 +53,7 @@
     "src": "resources/fonts/rb/RB-Regular.ttf"
   },
   "resources/js/app.js": {
-    "file": "assets/app-BM0dnqaI.js",
+    "file": "assets/app-zMvmOD6C.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -73,7 +73,7 @@
     ]
   },
   "resources/js/screen-recorder/index.js": {
-    "file": "assets/screen-recorder-D3-Q7jVf.js",
+    "file": "assets/screen-recorder-Cc_HWgt7.js",
     "name": "screen-recorder",
     "src": "resources/js/screen-recorder/index.js",
     "isDynamicEntry": true,
@@ -92,7 +92,7 @@
     "isDynamicEntry": true
   },
   "resources/js/typing-trainer/index.js": {
-    "file": "assets/typing-trainer-D2nVhvOO.js",
+    "file": "assets/typing-trainer-CKGbOx4X.js",
     "name": "typing-trainer",
     "src": "resources/js/typing-trainer/index.js",
     "isDynamicEntry": true

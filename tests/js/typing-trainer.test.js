@@ -99,6 +99,12 @@ test("selecting another lesson refreshes the active lesson in the sidebar", () =
   );
 });
 
+test("the home row guide image follows the selected training language", () => {
+  assert.match(typingInterfaceSource, /homeRowImage: app\.querySelector\("\[data-typing-home-row-image\]"\)/);
+  assert.match(typingInterfaceSource, /state\.language === "ar"[\s\S]*?dataset\.arSrc[\s\S]*?dataset\.enSrc/);
+  assert.match(typingInterfaceSource, /elements\.homeRowImage\.src = imageSource/);
+});
+
 test("lesson guidance stays visible until the learner starts the lesson", () => {
   assert.match(typingInterfaceSource, /lessonStarted: false/);
   assert.match(

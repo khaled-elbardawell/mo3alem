@@ -46,6 +46,7 @@ if (app) {
     guideTitle: app.querySelector("[data-typing-guide-title]"),
     guideDescription: app.querySelector("[data-typing-guide-description]"),
     guideFocus: app.querySelector("[data-typing-guide-focus]"),
+    homeRowImage: app.querySelector("[data-typing-home-row-image]"),
     passages: app.querySelector("[data-typing-passages]"),
     passageList: app.querySelector("[data-typing-passage-list]"),
     capture: app.querySelector("[data-typing-capture]"),
@@ -351,6 +352,14 @@ if (app) {
       button.setAttribute("aria-pressed", String(selected));
       button.disabled = !available;
     });
+
+    const imageSource = state.language === "ar"
+      ? elements.homeRowImage.dataset.arSrc
+      : elements.homeRowImage.dataset.enSrc;
+    elements.homeRowImage.src = imageSource;
+    elements.homeRowImage.alt = state.language === "ar"
+      ? "الوضعية الصحيحة لليدين على صف الارتكاز في لوحة مفاتيح عربية"
+      : "Correct hand position on the English keyboard home row";
   }
 
   function renderLessonList() {
