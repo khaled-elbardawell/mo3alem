@@ -105,6 +105,33 @@ test('the home hero and tool cards link directly to the three tools', function (
     expect(substr_count($response->getContent(), 'motion-safe:animate-hero-tool-pulse'))->toBe(3);
 });
 
+test('the tools section presents the external services before the internal tools', function () {
+    $response = $this->get(route('home'))->assertSuccessful();
+    $toolsSection = (string) str($response->getContent())
+        ->after('id="tools"')
+        ->before('id="features"');
+
+    expect($toolsSection)
+        ->toContain('معلم الحاسب')
+        ->toContain('محك')
+        ->toContain('إنجازي')
+        ->toContain(asset('assets/external-services/maalem-alhaseb.png'))
+        ->toContain(asset('assets/external-services/mahak.png'))
+        ->toContain(asset('assets/external-services/enjazzy.svg'))
+        ->toContain('href="https://cmp-tch.com/"')
+        ->toContain('href="https://www.mahak-ksa.com/"')
+        ->toContain('href="https://enjazzy.com/"')
+        ->toContain('target="_blank" rel="noopener noreferrer"')
+        ->toContain('grid items-stretch gap-5')
+        ->not->toContain('flex h-fit flex-col')
+        ->and(substr_count($toolsSection, 'data-external-service='))->toBe(3)
+        ->and(substr_count($toolsSection, 'flex h-full flex-col'))->toBe(10)
+        ->and(substr_count($toolsSection, 'mt-auto inline-flex min-h-10'))->toBe(10)
+        ->and(strpos($toolsSection, 'data-external-service="maalem-alhaseb"'))->toBeLessThan(strpos($toolsSection, 'data-external-service="mahak"'))
+        ->and(strpos($toolsSection, 'data-external-service="mahak"'))->toBeLessThan(strpos($toolsSection, 'data-external-service="enjazzy"'))
+        ->and(strpos($toolsSection, 'data-external-service="enjazzy"'))->toBeLessThan(strpos($toolsSection, 'data-tool-card="wheel"'));
+});
+
 test('the free start action is hidden from authenticated users', function () {
     $this->actingAs(User::factory()->create())
         ->get(route('home'))

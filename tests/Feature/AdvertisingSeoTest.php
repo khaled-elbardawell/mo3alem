@@ -139,6 +139,18 @@ test('a bottom campaign is rendered before the frequently asked questions', func
         ->toBeLessThan(strpos($content, 'id="faq"'));
 });
 
+test('the home side campaign keeps its standard height instead of stretching with the tools', function () {
+    AdCampaign::factory()->create([
+        'placement' => AdPlacement::Side,
+        'status' => AdCampaignStatus::Active,
+    ]);
+
+    $this->get(route('home'))
+        ->assertSuccessful()
+        ->assertSee('min-h-72 lg:h-[620px] lg:self-start', false)
+        ->assertDontSee('min-h-72 lg:h-full', false);
+});
+
 test('site visits are counted once per signed in visitor each day', function () {
     $this->withoutDefer();
     $firstVisitor = User::factory()->create();

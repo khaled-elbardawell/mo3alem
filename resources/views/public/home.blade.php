@@ -72,8 +72,56 @@
             </div>
 
             <div @class(['mt-10 grid gap-5', 'lg:grid-cols-[1fr_260px]' => $campaigns['side']])>
-                <div class="grid items-start gap-5 sm:grid-cols-2 xl:grid-cols-3" data-reveal-group>
-                    <a class="group flex h-fit flex-col rounded-2xl border border-violet-200 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.08)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_24px_65px_rgba(76,29,149,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-600" href="{{ route('tools.wheel') }}" data-tool-card="wheel" data-reveal data-lift-card>
+                <div class="grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-3" data-reveal-group>
+                    <a class="group flex h-full flex-col rounded-2xl border border-amber-200 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.08)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-amber-300 hover:shadow-[0_24px_65px_rgba(76,29,149,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-600" href="https://cmp-tch.com/" target="_blank" rel="noopener noreferrer" data-external-service="maalem-alhaseb" data-reveal data-lift-card>
+                        <div class="flex items-center gap-3">
+                            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-xl text-amber-700"><i class="fa-solid fa-laptop-code" aria-hidden="true"></i></span>
+                            <h3 class="text-lg font-black text-[#111a35]">معلم الحاسب</h3>
+                        </div>
+                        <p class="mt-2.5 text-sm font-medium leading-7 text-slate-500">تحضير دروس وعروض تقديمية واختبارات وسجلات متابعة ومواد للرخصة المهنية لمعلم الحاسب.</p>
+                        <div class="mt-3 mb-3 grid h-32 shrink-0 place-items-center overflow-hidden rounded-xl bg-linear-to-br from-amber-50 to-slate-50 p-4 sm:h-36">
+                            <img class="block h-auto max-h-16 w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]" src="{{ asset('assets/external-services/maalem-alhaseb.png') }}" alt="شعار معلم الحاسب" loading="lazy">
+                        </div>
+                        <span class="mt-auto inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#111a35] px-5 font-black text-white transition-colors group-hover:bg-violet-800">
+                            زيارة الموقع
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i>
+                            <span class="sr-only">يفتح في نافذة جديدة</span>
+                        </span>
+                    </a>
+
+                    <a class="group flex h-full flex-col rounded-2xl border border-teal-200 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.08)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-teal-300 hover:shadow-[0_24px_65px_rgba(13,148,136,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-teal-600" href="https://www.mahak-ksa.com/" target="_blank" rel="noopener noreferrer" data-external-service="mahak" data-reveal data-lift-card>
+                        <div class="flex items-center gap-3">
+                            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-100 text-xl text-teal-700"><i class="fa-solid fa-file-circle-check" aria-hidden="true"></i></span>
+                            <h3 class="text-lg font-black text-[#111a35]">محك</h3>
+                        </div>
+                        <p class="mt-2.5 text-sm font-medium leading-7 text-slate-500">أنشئ اختبارات مدرسية من بنك أسئلة مصنّف وفق المنهج السعودي مع نماذج إجابة واختبارات إلكترونية.</p>
+                        <div class="mt-3 mb-3 grid h-32 shrink-0 place-items-center overflow-hidden rounded-xl bg-linear-to-br from-teal-50 to-slate-50 p-3 sm:h-36">
+                            <img class="block h-auto max-h-28 w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.03] sm:max-h-32" src="{{ asset('assets/external-services/mahak.png') }}" alt="شعار منصة محك" loading="lazy">
+                        </div>
+                        <span class="mt-auto inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 font-black text-white transition-colors group-hover:bg-teal-800">
+                            زيارة الموقع
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i>
+                            <span class="sr-only">يفتح في نافذة جديدة</span>
+                        </span>
+                    </a>
+
+                    <a class="group flex h-full flex-col rounded-2xl border border-violet-200 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.08)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_24px_65px_rgba(76,29,149,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-600" href="https://enjazzy.com/" target="_blank" rel="noopener noreferrer" data-external-service="enjazzy" data-reveal data-lift-card>
+                        <div class="flex items-center gap-3">
+                            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-violet-100 text-xl text-violet-700"><i class="fa-solid fa-folder-open" aria-hidden="true"></i></span>
+                            <h3 class="text-lg font-black text-[#111a35]">إنجازي</h3>
+                        </div>
+                        <p class="mt-2.5 text-sm font-medium leading-7 text-slate-500">وثّق شواهدك ونظّم إنجازاتك المهنية وأنشئ ملف الإنجاز والسيرة الذاتية والتقارير بسهولة.</p>
+                        <div class="mt-3 mb-3 grid h-32 shrink-0 place-items-center overflow-hidden rounded-xl bg-linear-to-br from-violet-50 to-slate-50 p-2 sm:h-36">
+                            <img class="block h-auto max-h-28 w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.03] sm:max-h-32" src="{{ asset('assets/external-services/enjazzy.svg') }}" alt="شعار منصة إنجازي" loading="lazy">
+                        </div>
+                        <span class="mt-auto inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white transition-colors group-hover:bg-violet-800">
+                            زيارة الموقع
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i>
+                            <span class="sr-only">يفتح في نافذة جديدة</span>
+                        </span>
+                    </a>
+
+                    <a class="group flex h-full flex-col rounded-2xl border border-violet-200 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.08)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_24px_65px_rgba(76,29,149,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-600" href="{{ route('tools.wheel') }}" data-tool-card="wheel" data-reveal data-lift-card>
                         <div class="flex items-center gap-3">
                             <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-violet-100 text-xl text-violet-700"><i class="fa-solid fa-dharmachakra" aria-hidden="true"></i></span>
                             <h3 class="text-lg font-black text-[#111a35]">عجلة الأسماء العشوائية</h3>
@@ -82,13 +130,13 @@
                         <div class="mt-3 mb-3 grid h-32 shrink-0 place-items-center overflow-hidden rounded-xl bg-slate-50/70 p-2 sm:h-36">
                             <img class="block h-auto max-h-28 w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.03] sm:max-h-32" src="{{ asset('assets/wheel-small-card.png') }}" alt="واجهة عجلة الأسماء العشوائية" loading="lazy">
                         </div>
-                        <span class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white transition-colors group-hover:bg-violet-800">
+                        <span class="mt-auto inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white transition-colors group-hover:bg-violet-800">
                             استخدم الأداة
                             <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
                         </span>
                     </a>
 
-                    <a class="group flex h-fit flex-col rounded-2xl border border-violet-100 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.06)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_24px_65px_rgba(76,29,149,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-600" href="{{ route('tools.qr') }}" data-tool-card="qr" data-reveal data-lift-card>
+                    <a class="group flex h-full flex-col rounded-2xl border border-violet-100 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.06)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_24px_65px_rgba(76,29,149,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-600" href="{{ route('tools.qr') }}" data-tool-card="qr" data-reveal data-lift-card>
                         <div class="flex items-center gap-3">
                             <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-100 text-xl text-indigo-700"><i class="fa-solid fa-qrcode" aria-hidden="true"></i></span>
                             <h3 class="text-lg font-black text-[#111a35]">إنشاء QR احترافي</h3>
@@ -97,13 +145,13 @@
                         <div class="mt-3 mb-3 grid h-32 shrink-0 place-items-center overflow-hidden rounded-xl bg-slate-50/70 p-2 sm:h-36">
                             <img class="block h-auto max-h-28 w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.03] sm:max-h-32" src="{{ asset('assets/qr-small-card.png') }}" alt="واجهة أداة إنشاء رمز QR" loading="lazy">
                         </div>
-                        <span class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white transition-colors group-hover:bg-violet-800">
+                        <span class="mt-auto inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white transition-colors group-hover:bg-violet-800">
                             استخدم الأداة
                             <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
                         </span>
                     </a>
 
-                    <a class="group flex h-fit flex-col rounded-2xl border border-violet-100 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.06)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_24px_65px_rgba(76,29,149,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-600" href="{{ route('tools.short-url') }}" data-tool-card="short-url" data-reveal data-lift-card>
+                    <a class="group flex h-full flex-col rounded-2xl border border-violet-100 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.06)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_24px_65px_rgba(76,29,149,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-600" href="{{ route('tools.short-url') }}" data-tool-card="short-url" data-reveal data-lift-card>
                         <div class="flex items-center gap-3">
                             <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 text-xl text-emerald-700"><i class="fa-solid fa-link" aria-hidden="true"></i></span>
                             <h3 class="text-lg font-black text-[#111a35]">اختصار الروابط</h3>
@@ -116,13 +164,13 @@
                                 <div class="mt-3 flex gap-1.5" aria-hidden="true"><span class="h-2 flex-1 rounded-full bg-emerald-200"></span><span class="h-2 w-10 rounded-full bg-violet-200"></span></div>
                             </div>
                         </div>
-                        <span class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white transition-colors group-hover:bg-violet-800">
+                        <span class="mt-auto inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white transition-colors group-hover:bg-violet-800">
                             استخدم الأداة
                             <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
                         </span>
                     </a>
 
-                    <a class="group flex h-fit flex-col rounded-2xl border border-violet-100 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.06)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_24px_65px_rgba(76,29,149,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-600" href="{{ route('tools.certificates') }}" data-tool-card="certificates" data-reveal data-lift-card>
+                    <a class="group flex h-full flex-col rounded-2xl border border-violet-100 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.06)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_24px_65px_rgba(76,29,149,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-600" href="{{ route('tools.certificates') }}" data-tool-card="certificates" data-reveal data-lift-card>
                         <div class="flex items-center gap-3">
                             <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-xl text-amber-600"><i class="fa-solid fa-award" aria-hidden="true"></i></span>
                             <h3 class="text-lg font-black text-[#111a35]">إنشاء الشهادات</h3>
@@ -131,13 +179,13 @@
                         <div class="mt-3 mb-3 grid h-32 shrink-0 place-items-center overflow-hidden rounded-xl bg-slate-50/70 p-2 sm:h-36">
                             <img class="block h-auto max-h-28 w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.03] sm:max-h-32" src="{{ asset('assets/certificate-small-card.png') }}" alt="واجهة أداة إنشاء الشهادات" loading="lazy">
                         </div>
-                        <span class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white transition-colors group-hover:bg-violet-800">
+                        <span class="mt-auto inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white transition-colors group-hover:bg-violet-800">
                             استخدم الأداة
                             <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
                         </span>
                     </a>
 
-                    <a class="group flex h-fit flex-col rounded-2xl border border-rose-200 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.08)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_24px_65px_rgba(76,29,149,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-600" href="{{ route('tools.screen-recorder') }}" data-tool-card="screen-recorder" data-reveal data-lift-card>
+                    <a class="group flex h-full flex-col rounded-2xl border border-rose-200 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.08)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_24px_65px_rgba(76,29,149,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-600" href="{{ route('tools.screen-recorder') }}" data-tool-card="screen-recorder" data-reveal data-lift-card>
                         <div class="flex items-center gap-3">
                             <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-rose-100 text-xl text-rose-700"><i class="fa-solid fa-video" aria-hidden="true"></i></span>
                             <h3 class="text-lg font-black text-[#111a35]">تسجيل الشاشة والمونتاج</h3>
@@ -151,13 +199,13 @@
                             </div>
                             <div class="grid grid-cols-4 gap-1"><span class="h-3 rounded bg-violet-600"></span><span class="h-3 rounded bg-sky-600"></span><span class="h-3 rounded bg-amber-500"></span><span class="h-3 rounded bg-rose-500"></span></div>
                         </div>
-                        <span class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white transition-colors group-hover:bg-violet-800">
+                        <span class="mt-auto inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white transition-colors group-hover:bg-violet-800">
                             افتح الاستوديو
                             <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
                         </span>
                     </a>
 
-                    <a class="group flex h-fit flex-col rounded-2xl border border-violet-200 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.08)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_24px_65px_rgba(76,29,149,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-600" href="{{ route('tools.smart-board') }}" data-tool-card="smart-board" data-reveal data-lift-card>
+                    <a class="group flex h-full flex-col rounded-2xl border border-violet-200 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.08)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_24px_65px_rgba(76,29,149,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-600" href="{{ route('tools.smart-board') }}" data-tool-card="smart-board" data-reveal data-lift-card>
                         <div class="flex items-center gap-3">
                             <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-fuchsia-100 text-xl text-fuchsia-700"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i></span>
                             <h3 class="text-lg font-black text-[#111a35]">السبورة الذكية</h3>
@@ -168,13 +216,13 @@
                                 <span class="grid place-items-center rounded-lg bg-white text-center text-xs font-black text-violet-700 shadow-sm"><i class="fa-solid {{ $icon }} text-lg" aria-hidden="true"></i>{{ $label }}</span>
                             @endforeach
                         </div>
-                        <span class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white transition-colors group-hover:bg-violet-800">
+                        <span class="mt-auto inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white transition-colors group-hover:bg-violet-800">
                             افتح السبورة
                             <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
                         </span>
                     </a>
 
-                    <a class="group flex h-fit flex-col rounded-2xl border border-sky-200 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.08)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_24px_65px_rgba(76,29,149,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-600" href="{{ route('tools.typing-trainer') }}" data-tool-card="typing-trainer" data-reveal data-lift-card>
+                    <a class="group flex h-full flex-col rounded-2xl border border-sky-200 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.08)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_24px_65px_rgba(76,29,149,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-600" href="{{ route('tools.typing-trainer') }}" data-tool-card="typing-trainer" data-reveal data-lift-card>
                         <div class="flex items-center gap-3">
                             <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sky-100 text-xl text-sky-700"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></span>
                             <h3 class="text-lg font-black text-[#111a35]">مدرب الطباعة</h3>
@@ -189,7 +237,7 @@
                                 </div>
                             @endforeach
                         </div>
-                        <span class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white transition-colors group-hover:bg-violet-800">
+                        <span class="mt-auto inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white transition-colors group-hover:bg-violet-800">
                             ابدأ التدريب
                             <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
                         </span>
@@ -197,7 +245,7 @@
                 </div>
 
                 @if($campaigns['side'])
-                    <x-public.advertisement class="min-h-72 lg:h-full" :campaign="$campaigns['side']" placement="side" />
+                    <x-public.advertisement class="min-h-72 lg:h-[620px] lg:self-start" :campaign="$campaigns['side']" placement="side" />
                 @endif
             </div>
         </div>
