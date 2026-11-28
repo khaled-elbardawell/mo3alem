@@ -27,8 +27,12 @@
     "file": "assets/instrument-sans-600-normal-B9e8oLYv.woff",
     "src": "_instrument-sans-600-normal-B9e8oLYv.woff"
   },
+  "_renderer-LRx43eOy.js": {
+    "file": "assets/renderer-LRx43eOy.js",
+    "name": "renderer"
+  },
   "resources/css/app.css": {
-    "file": "assets/app-B4ja4BHg.css",
+    "file": "assets/app-DZaRlw3D.css",
     "name": "app",
     "names": [
       "app.css"
@@ -49,13 +53,36 @@
     "src": "resources/fonts/rb/RB-Regular.ttf"
   },
   "resources/js/app.js": {
-    "file": "assets/app-RXBjAuIS.js",
+    "file": "assets/app-BM0dnqaI.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "dynamicImports": [
       "resources/js/typing-trainer/index.js",
-      "resources/js/smart-board/index.js"
+      "resources/js/smart-board/index.js",
+      "resources/js/screen-recorder/index.js"
+    ]
+  },
+  "resources/js/screen-recorder/export.js": {
+    "file": "assets/export-CUUhd0nZ.js",
+    "name": "export",
+    "src": "resources/js/screen-recorder/export.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_renderer-LRx43eOy.js"
+    ]
+  },
+  "resources/js/screen-recorder/index.js": {
+    "file": "assets/screen-recorder-D3-Q7jVf.js",
+    "name": "screen-recorder",
+    "src": "resources/js/screen-recorder/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_renderer-LRx43eOy.js"
+    ],
+    "dynamicImports": [
+      "resources/js/screen-recorder/export.js"
     ]
   },
   "resources/js/smart-board/index.js": {

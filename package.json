@@ -2,6 +2,9 @@
     "$schema": "https://www.schemastore.org/package.json",
     "private": true,
     "type": "module",
+    "dependencies": {
+        "mediabunny": "^1.66.5"
+    },
     "scripts": {
         "build": "vite build",
         "dev": "vite",

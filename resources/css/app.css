@@ -8,6 +8,570 @@
     font-display: swap;
 }
 
+@layer components {
+    .screen-recorder-app {
+        --recorder-topbar-height: 64px;
+        --recorder-timeline-height: 240px;
+        --recorder-rail-width: 88px;
+        --recorder-library-width: 280px;
+        --recorder-inspector-width: 286px;
+        display: grid;
+        grid-template-rows: var(--recorder-topbar-height) minmax(0, 1fr) var(--recorder-timeline-height);
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden;
+        background: #090d18;
+        color: #e2e8f0;
+    }
+
+    .screen-recorder-app button,
+    .screen-recorder-app label,
+    .screen-recorder-app select,
+    .screen-recorder-app input {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .screen-recorder-topbar {
+        position: relative;
+        z-index: 90;
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        border-bottom: 1px solid rgb(148 163 184 / 14%);
+        background: #111827;
+        padding: 0.5rem 0.75rem;
+        box-shadow: 0 8px 28px rgb(0 0 0 / 22%);
+    }
+
+    .screen-recorder-brand {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        border-radius: 0.75rem;
+        background: linear-gradient(145deg, #7c3aed, #4f46e5);
+        color: white;
+        box-shadow: 0 8px 24px rgb(109 40 217 / 32%);
+    }
+    .screen-recorder-brand i { font-size: 1.15rem; }
+
+    .screen-recorder-project-heading {
+        display: grid;
+        min-width: 0;
+        flex: 1;
+        gap: 0.08rem;
+    }
+
+    .screen-recorder-project-heading input {
+        width: min(340px, 100%);
+        border: 0;
+        background: transparent;
+        padding: 0;
+        font-size: 0.9rem;
+        font-weight: 900;
+        color: #f8fafc;
+        outline: none;
+    }
+
+    .screen-recorder-project-heading p {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: #94a3b8;
+    }
+
+    .screen-recorder-project-heading p i { color: #34d399; }
+
+    .screen-recorder-top-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .screen-recorder-icon-button,
+    .screen-recorder-secondary-button,
+    .screen-recorder-primary-button,
+    .screen-recorder-export-button,
+    .screen-recorder-record-button {
+        display: inline-flex;
+        min-height: 42px;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        border-radius: 0.7rem;
+        padding-inline: 0.78rem;
+        font-size: 0.78rem;
+        font-weight: 900;
+        transition: border-color 150ms ease, background 150ms ease, color 150ms ease, transform 150ms ease, opacity 150ms ease;
+    }
+
+    .screen-recorder-icon-button {
+        min-width: 42px;
+        border: 1px solid #334155;
+        background: #1e293b;
+        color: #cbd5e1;
+        padding-inline: 0.6rem;
+    }
+
+    .screen-recorder-top-actions :is(.screen-recorder-icon-button, .screen-recorder-secondary-button, .screen-recorder-primary-button, .screen-recorder-export-button) i {
+        width: 1.15rem;
+        font-size: 1rem;
+        text-align: center;
+    }
+
+    .screen-recorder-secondary-button { border: 1px solid #334155; background: #1e293b; color: #e2e8f0; }
+    .screen-recorder-primary-button { border: 1px solid #7c3aed; background: #6d28d9; color: white; }
+    .screen-recorder-export-button { border: 1px solid #059669; background: #059669; color: white; box-shadow: 0 8px 20px rgb(5 150 105 / 20%); }
+    .screen-recorder-record-button { min-height: 48px; border: 0; background: #dc2626; padding-inline: 1.35rem; color: white; box-shadow: 0 10px 24px rgb(220 38 38 / 28%); }
+    .screen-recorder-record-button i { font-size: 0.7rem; }
+
+    .screen-recorder-app button:is(:hover, :focus-visible):not(:disabled),
+    .screen-recorder-app label[for]:is(:hover, :focus-within) { filter: brightness(1.12); }
+    .screen-recorder-app button:focus-visible,
+    .screen-recorder-app input:focus-visible,
+    .screen-recorder-app select:focus-visible,
+    .screen-recorder-app textarea:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+    .screen-recorder-app button:disabled { cursor: not-allowed; opacity: 0.38; }
+
+    .screen-recorder-editor-shell {
+        display: grid;
+        min-width: 0;
+        min-height: 0;
+        grid-template-columns: var(--recorder-rail-width) var(--recorder-library-width) minmax(320px, 1fr) var(--recorder-inspector-width);
+        overflow: hidden;
+        direction: rtl;
+    }
+
+    .screen-recorder-app.is-library-collapsed { --recorder-library-width: 0px; }
+    .screen-recorder-app.is-library-collapsed .screen-recorder-library-panel { visibility: hidden; opacity: 0; }
+    .screen-recorder-app.is-inspector-collapsed { --recorder-inspector-width: 0px; }
+    .screen-recorder-app.is-inspector-collapsed .screen-recorder-inspector { visibility: hidden; opacity: 0; }
+    .screen-recorder-app.is-preview-focused { --recorder-rail-width: 0px; --recorder-library-width: 0px; --recorder-inspector-width: 0px; --recorder-timeline-height: 0px; }
+    .screen-recorder-app.is-preview-focused :is(.screen-recorder-tool-rail, .screen-recorder-library-panel, .screen-recorder-inspector, .screen-recorder-timeline) { visibility: hidden; opacity: 0; pointer-events: none; }
+
+    .screen-recorder-tool-rail {
+        z-index: 30;
+        display: flex;
+        min-height: 0;
+        flex-direction: column;
+        gap: 0.3rem;
+        overflow-y: auto;
+        border-left: 1px solid rgb(148 163 184 / 13%);
+        background: #111827;
+        padding: 0.65rem 0.45rem;
+        scrollbar-width: none;
+    }
+
+    .screen-recorder-tool-button {
+        display: grid;
+        min-height: 66px;
+        grid-template-rows: 30px auto;
+        place-items: center;
+        gap: 0.2rem;
+        border: 1px solid transparent;
+        border-radius: 0.65rem;
+        color: #94a3b8;
+        padding: 0.35rem 0.2rem;
+        font-size: 0.66rem;
+        font-weight: 800;
+    }
+
+    .screen-recorder-tool-button i { display: grid; width: 32px; height: 30px; place-items: center; font-size: 1.3rem; line-height: 1; }
+    .screen-recorder-tool-button:is(:hover, .is-active) { border-color: rgb(139 92 246 / 32%); background: rgb(109 40 217 / 17%); color: #c4b5fd; }
+
+    .screen-recorder-library-panel,
+    .screen-recorder-inspector {
+        min-width: 0;
+        min-height: 0;
+        overflow-y: auto;
+        border-left: 1px solid rgb(148 163 184 / 13%);
+        background: #0f172a;
+        transition: opacity 180ms ease;
+        scrollbar-width: none;
+    }
+
+    .screen-recorder-library-panel::-webkit-scrollbar,
+    .screen-recorder-inspector::-webkit-scrollbar { display: none; }
+
+    .screen-recorder-inspector { border-right: 1px solid rgb(148 163 184 / 13%); border-left: 0; }
+
+    .screen-recorder-panel-heading {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        display: flex;
+        min-height: 64px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.7rem;
+        border-bottom: 1px solid rgb(148 163 184 / 12%);
+        background: rgb(15 23 42 / 95%);
+        padding: 0.75rem;
+        backdrop-filter: blur(12px);
+    }
+
+    .screen-recorder-panel-heading div { display: grid; gap: 0.06rem; }
+    .screen-recorder-panel-heading small { font-size: 0.62rem; font-weight: 800; color: #8b5cf6; }
+    .screen-recorder-panel-heading h2 { font-size: 0.95rem; font-weight: 900; color: #f8fafc; }
+    .screen-recorder-panel-heading > i { width: 24px; font-size: 1.15rem; text-align: center; color: #8b5cf6; }
+    .screen-recorder-panel-close { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 0.55rem; background: #1e293b; color: #94a3b8; }
+
+    .screen-recorder-tool-pane { display: grid; gap: 0.65rem; padding: 0.8rem; }
+    .screen-recorder-tool-pane[hidden] { display: none; }
+
+    .screen-recorder-library-action {
+        display: flex;
+        min-height: 68px;
+        cursor: pointer;
+        align-items: center;
+        gap: 0.7rem;
+        border: 1px solid #263348;
+        border-radius: 0.8rem;
+        background: #151f32;
+        padding: 0.7rem;
+        text-align: right;
+        color: #e2e8f0;
+    }
+
+    .screen-recorder-action-icon { display: flex; width: 46px; height: 46px; flex: 0 0 46px; align-items: center; justify-content: center; align-self: center; border-radius: 0.72rem; background: #273449; color: #a78bfa; }
+    .screen-recorder-action-icon i { display: block; width: 24px; font-size: 1.2rem; line-height: 1; text-align: center; }
+    .screen-recorder-action-copy { display: grid; min-width: 0; flex: 1; gap: 0.15rem; align-content: center; }
+    .screen-recorder-library-action strong { font-size: 0.78rem; }
+    .screen-recorder-library-action small { font-size: 0.63rem; color: #94a3b8; }
+    .screen-recorder-library-action.is-primary { border-color: rgb(124 58 237 / 55%); background: rgb(109 40 217 / 18%); }
+    .screen-recorder-library-action.is-primary .screen-recorder-action-icon { background: #6d28d9; color: white; }
+
+    .screen-recorder-source-list { display: grid; gap: 0.45rem; padding-top: 0.25rem; }
+    .screen-recorder-source-item { display: grid; grid-template-columns: 42px minmax(0, 1fr); grid-template-rows: auto auto; gap: 0.12rem 0.55rem; border: 1px solid #263348; border-radius: 0.7rem; background: #111b2e; padding: 0.55rem; text-align: right; color: #e2e8f0; }
+    .screen-recorder-source-item > span { display: grid; grid-row: 1 / 3; width: 42px; height: 42px; place-items: center; border-radius: 0.55rem; background: linear-gradient(145deg, #312e81, #5b21b6); }
+    .screen-recorder-source-item b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.72rem; }
+    .screen-recorder-source-item small { font-size: 0.6rem; color: #94a3b8; direction: ltr; text-align: right; }
+    .screen-recorder-empty-list { display: grid; min-height: 140px; place-items: center; align-content: center; gap: 0.5rem; border: 1px dashed #334155; border-radius: 0.8rem; padding: 1rem; text-align: center; color: #64748b; }
+    .screen-recorder-empty-list i { font-size: 1.7rem; }
+    .screen-recorder-empty-list p { font-size: 0.68rem; }
+
+    .screen-recorder-text-preset { display: grid; min-height: 86px; align-content: center; gap: 0.22rem; border: 1px solid #263348; border-radius: 0.75rem; background: #111b2e; padding: 0.8rem; text-align: center; color: #f8fafc; }
+    .screen-recorder-text-preset strong { font-size: 1.2rem; }
+    .screen-recorder-text-preset b { font-size: 0.9rem; }
+    .screen-recorder-text-preset span { font-size: 0.62rem; color: #94a3b8; }
+    .screen-recorder-text-preset.is-callout { background: #5b21b6; }
+
+    .screen-recorder-shape-grid,
+    .screen-recorder-color-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
+    .screen-recorder-shape-grid button { display: grid; aspect-ratio: 1; place-items: center; border: 1px solid #334155; border-radius: 0.7rem; background: #172033; font-size: 1.5rem; color: #c4b5fd; }
+    .screen-recorder-color-presets button { display: grid; aspect-ratio: 1.3; place-items: center; border: 2px solid #334155; border-radius: 0.7rem; padding: 0.25rem; }
+    .screen-recorder-color-presets span { width: 100%; height: 100%; border-radius: 0.45rem; background: var(--swatch); }
+    .screen-recorder-color-presets button[aria-pressed="true"] { border-color: #a78bfa; box-shadow: 0 0 0 2px rgb(124 58 237 / 22%); }
+    .screen-recorder-color-presets .screen-recorder-no-background span { display: grid; place-items: center; background-color: #f8fafc; background-image: linear-gradient(45deg, #cbd5e1 25%, transparent 25%), linear-gradient(-45deg, #cbd5e1 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #cbd5e1 75%), linear-gradient(-45deg, transparent 75%, #cbd5e1 75%); background-position: 0 0, 0 6px, 6px -6px, -6px 0; background-size: 12px 12px; color: #ef4444; }
+    .screen-recorder-color-presets .screen-recorder-no-background i { border-radius: 999px; background: white; padding: 0.2rem; }
+
+    .screen-recorder-preview-panel {
+        display: grid;
+        min-width: 0;
+        min-height: 0;
+        grid-template-rows: 38px minmax(0, 1fr) 46px;
+        background: #080c15;
+        direction: ltr;
+    }
+
+    .screen-recorder-preview-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.8rem;
+        border-bottom: 1px solid rgb(148 163 184 / 10%);
+        background: #0d1321;
+        padding-inline: 0.6rem;
+        font-size: 0.65rem;
+        color: #94a3b8;
+    }
+
+    .screen-recorder-preview-toolbar button { display: flex; align-items: center; gap: 0.35rem; border-radius: 0.45rem; background: #1e293b; padding: 0.35rem 0.55rem; font-weight: 800; color: #cbd5e1; }
+    .screen-recorder-preview-toolbar button[aria-pressed="true"] { background: #6d28d9; color: white; }
+    .screen-recorder-preview-toolbar label { display: flex; align-items: center; gap: 0.35rem; }
+    .screen-recorder-preview-toolbar input { width: 90px; accent-color: #8b5cf6; }
+
+    .screen-recorder-preview-viewport {
+        display: grid;
+        min-height: 0;
+        overflow: hidden;
+        place-items: center;
+        padding: 0.6rem;
+        background-color: #080c15;
+        background-image: radial-gradient(circle, rgb(148 163 184 / 12%) 1px, transparent 1px);
+        background-size: 20px 20px;
+    }
+
+    .screen-recorder-canvas-shell {
+        position: relative;
+        width: min(80%, 960px);
+        aspect-ratio: 16 / 9;
+        flex: 0 0 auto;
+        overflow: hidden;
+        border: 1px solid #334155;
+        border-radius: 0.45rem;
+        background: #111827;
+        box-shadow: 0 24px 70px rgb(0 0 0 / 55%);
+    }
+    .screen-recorder-app.has-transparent-background .screen-recorder-canvas-shell { background-color: #f8fafc; background-image: linear-gradient(45deg, #cbd5e1 25%, transparent 25%), linear-gradient(-45deg, #cbd5e1 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #cbd5e1 75%), linear-gradient(-45deg, transparent 75%, #cbd5e1 75%); background-position: 0 0, 0 14px, 14px -14px, -14px 0; background-size: 28px 28px; }
+
+    .screen-recorder-canvas-shell[data-aspect-ratio="9:16"] { aspect-ratio: 9 / 16; }
+    .screen-recorder-canvas-shell[data-aspect-ratio="1:1"] { aspect-ratio: 1; }
+    .screen-recorder-canvas-shell[data-aspect-ratio="4:3"] { aspect-ratio: 4 / 3; }
+    .screen-recorder-canvas-shell canvas { display: block; width: 100%; height: 100%; cursor: default; object-fit: contain; touch-action: none; user-select: none; }
+    .screen-recorder-canvas-shell canvas.is-manipulating-overlay { cursor: move; }
+
+    .screen-recorder-empty-preview {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        align-content: center;
+        gap: 0.55rem;
+        background: radial-gradient(circle at 50% 30%, rgb(91 33 182 / 34%), transparent 38%), linear-gradient(145deg, #111827, #0f172a);
+        padding: 1.5rem;
+        text-align: center;
+        direction: rtl;
+    }
+
+    .screen-recorder-empty-preview[hidden] { display: none; }
+    .screen-recorder-empty-preview > span { display: grid; width: 70px; height: 70px; place-items: center; border: 1px solid rgb(167 139 250 / 30%); border-radius: 1.2rem; background: rgb(109 40 217 / 22%); font-size: 1.7rem; color: #c4b5fd; }
+    .screen-recorder-empty-preview h1 { font-size: clamp(1.05rem, 2.2vw, 1.8rem); font-weight: 900; color: white; }
+    .screen-recorder-empty-preview p { max-width: 480px; font-size: clamp(0.65rem, 1vw, 0.82rem); font-weight: 600; color: #94a3b8; }
+    .screen-recorder-empty-preview button { margin-top: 0.4rem; }
+
+    .screen-recorder-playback-controls { display: flex; align-items: center; justify-content: center; gap: 0.45rem; border-top: 1px solid rgb(148 163 184 / 10%); background: #0d1321; direction: ltr; }
+    .screen-recorder-playback-controls button { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 999px; color: #cbd5e1; }
+    .screen-recorder-playback-controls button.is-main { width: 40px; height: 40px; background: #6d28d9; color: white; }
+    .screen-recorder-playback-controls output { min-width: 150px; margin-left: 0.5rem; font-family: ui-monospace, monospace; font-size: 0.66rem; color: #94a3b8; }
+
+    .screen-recorder-inspector-content { display: grid; gap: 0.7rem; padding: 0.8rem; }
+    .screen-recorder-inspector-empty { display: grid; min-height: 220px; place-items: center; align-content: center; gap: 0.65rem; padding: 1.3rem; text-align: center; color: #64748b; }
+    .screen-recorder-inspector-empty i { font-size: 1.8rem; }
+    .screen-recorder-inspector-empty p { font-size: 0.72rem; line-height: 1.8; }
+    .screen-recorder-inspector-section { display: grid; gap: 0.75rem; }
+    .screen-recorder-inspector-section h3 { display: flex; align-items: center; gap: 0.45rem; border-radius: 0.65rem; background: #172033; padding: 0.65rem; font-size: 0.78rem; color: #f8fafc; }
+    .screen-recorder-inspector-section h3 i { color: #a78bfa; }
+    .screen-recorder-trim-help { display: flex; align-items: flex-start; gap: 0.5rem; border: 1px solid rgb(139 92 246 / 28%); border-radius: 0.65rem; background: rgb(109 40 217 / 12%); padding: 0.65rem; font-size: 0.63rem; line-height: 1.65; color: #c4b5fd; }
+    .screen-recorder-trim-help i { margin-top: 0.16rem; color: #a78bfa; }
+
+    .screen-recorder-field { display: grid; gap: 0.35rem; font-size: 0.68rem; font-weight: 800; color: #cbd5e1; }
+    .screen-recorder-field > span { display: flex; align-items: center; gap: 0.35rem; }
+    .screen-recorder-field :is(select, input:not([type="range"]), textarea) { width: 100%; min-height: 40px; border: 1px solid #334155; border-radius: 0.6rem; background: #111827; padding: 0.55rem 0.65rem; color: #f8fafc; outline: none; }
+    .screen-recorder-field textarea { resize: vertical; }
+    .screen-recorder-field input[type="range"] { width: 100%; accent-color: #8b5cf6; }
+    .screen-recorder-field input[type="color"] { padding: 0.25rem; cursor: pointer; }
+    .screen-recorder-field output { justify-self: end; color: #a78bfa; }
+    .screen-recorder-check { display: flex; min-height: 42px; align-items: center; gap: 0.5rem; border-radius: 0.6rem; background: #172033; padding: 0.55rem; font-size: 0.68rem; font-weight: 800; }
+    .screen-recorder-check input { accent-color: #7c3aed; }
+    .screen-recorder-time-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+
+    .screen-recorder-audio-mixer { display: grid; gap: 0.65rem; }
+    .screen-recorder-audio-mixer section { display: grid; gap: 0.6rem; border: 1px solid #263348; border-radius: 0.75rem; background: #111b2e; padding: 0.7rem; }
+    .screen-recorder-audio-mixer header { display: flex; align-items: center; gap: 0.45rem; }
+    .screen-recorder-audio-mixer header > i { color: #a78bfa; }
+    .screen-recorder-audio-mixer header strong { flex: 1; font-size: 0.75rem; }
+    .screen-recorder-audio-mixer header button { color: #94a3b8; }
+    .screen-recorder-audio-mixer label { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.4rem; font-size: 0.62rem; color: #94a3b8; }
+    .screen-recorder-audio-mixer input { accent-color: #8b5cf6; }
+
+    .screen-recorder-timeline {
+        z-index: 50;
+        display: grid;
+        min-width: 0;
+        min-height: 0;
+        grid-template-rows: 40px minmax(0, 1fr);
+        border-top: 1px solid rgb(148 163 184 / 16%);
+        background: #0c1322;
+        box-shadow: 0 -12px 34px rgb(0 0 0 / 18%);
+        direction: ltr;
+    }
+
+    .screen-recorder-timeline > header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgb(148 163 184 / 12%); padding-inline: 0.65rem; }
+    .screen-recorder-timeline-actions,
+    .screen-recorder-timeline-zoom { display: flex; align-items: center; gap: 0.3rem; }
+    .screen-recorder-timeline-actions button { display: grid; width: 34px; height: 30px; place-items: center; border-radius: 0.5rem; font-size: 0.88rem; color: #94a3b8; }
+    .screen-recorder-timeline-actions button:is(:hover, .is-active) { background: #273449; color: #c4b5fd; }
+    .screen-recorder-timeline-actions button.is-ready { background: rgb(109 40 217 / 28%); color: #c4b5fd; }
+    .screen-recorder-timeline-actions .screen-recorder-split-button { display: inline-flex; width: auto; min-width: 112px; align-items: center; justify-content: center; gap: 0.38rem; border: 1px solid #334155; padding-inline: 0.62rem; direction: rtl; font-size: 0.68rem; font-weight: 900; }
+    .screen-recorder-split-button kbd { border: 1px solid #475569; border-radius: 0.25rem; background: #111827; padding: 0.05rem 0.25rem; font-family: ui-monospace, monospace; font-size: 0.55rem; color: #94a3b8; }
+    .screen-recorder-timeline-actions .screen-recorder-split-button.is-ready { border-color: #8b5cf6; background: #6d28d9; color: white; box-shadow: 0 0 0 3px rgb(124 58 237 / 14%); }
+    .screen-recorder-split-button.is-ready kbd { border-color: rgb(255 255 255 / 28%); background: rgb(15 23 42 / 38%); color: white; }
+    .screen-recorder-split-hint { display: flex; align-items: center; gap: 0.35rem; margin-inline-start: 0.25rem; direction: rtl; font-size: 0.58rem; font-weight: 700; color: #64748b; }
+    .screen-recorder-split-hint.is-ready { color: #c4b5fd; }
+    .screen-recorder-split-hint.is-ready i { color: #a78bfa; }
+    .screen-recorder-timeline-zoom { font-size: 0.7rem; color: #64748b; }
+    .screen-recorder-timeline-zoom input { width: 110px; accent-color: #8b5cf6; }
+
+    .screen-recorder-timeline-body { display: grid; min-width: 0; min-height: 0; grid-template-columns: 132px minmax(0, 1fr); }
+    .screen-recorder-track-labels { display: grid; grid-template-rows: repeat(6, 28px); align-content: start; gap: 1px; overflow: hidden; border-right: 1px solid #243044; padding-top: 24px; direction: rtl; }
+    .screen-recorder-track-label { display: flex; min-width: 0; align-items: center; gap: 0.4rem; background: #111a2b; padding-inline: 0.55rem; font-size: 0.62rem; color: #cbd5e1; }
+    .screen-recorder-track-label > i { width: 16px; text-align: center; color: #8b5cf6; }
+    .screen-recorder-track-label span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .screen-recorder-track-label button { color: #64748b; }
+
+    .screen-recorder-track-scroll { position: relative; min-width: 0; min-height: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: #475569 transparent; }
+    .screen-recorder-ruler { position: sticky; top: 0; z-index: 8; height: 24px; min-width: 100%; border-bottom: 1px solid #243044; background: #0c1322; }
+    .screen-recorder-ruler span { position: absolute; left: var(--timeline-x); bottom: 0; width: 1px; height: 8px; background: #475569; }
+    .screen-recorder-ruler b { position: absolute; bottom: 8px; left: 4px; font-family: ui-monospace, monospace; font-size: 0.55rem; font-weight: 600; color: #64748b; }
+    .screen-recorder-tracks { position: relative; display: grid; min-width: 100%; grid-template-rows: repeat(6, 28px); align-content: start; gap: 1px; }
+    .screen-recorder-track-row { position: relative; min-width: 100%; height: 28px; background: #0f1727; }
+    .screen-recorder-track-row:nth-child(even) { background: #101a2c; }
+
+    .screen-recorder-timeline-clip { position: absolute; top: 2px; left: var(--clip-start); display: flex; width: var(--clip-width); height: 24px; min-width: 24px; cursor: grab; align-items: center; gap: 0.3rem; overflow: hidden; border: 1px solid rgb(255 255 255 / 15%); border-radius: 0.35rem; padding-inline: 0.35rem; text-align: left; font-size: 0.56rem; color: white; touch-action: none; }
+    .screen-recorder-timeline-clip:active { cursor: grabbing; }
+    .screen-recorder-timeline-clip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .screen-recorder-timeline-clip.is-screen { background: #4338ca; }
+    .screen-recorder-timeline-clip.is-camera { background: #0f766e; }
+    .screen-recorder-timeline-clip.is-microphone { background: #b45309; }
+    .screen-recorder-timeline-clip.is-system-audio { background: #0369a1; }
+    .screen-recorder-timeline-clip.is-overlay { background: #7e22ce; }
+    .screen-recorder-timeline-clip.is-captions { background: #be123c; }
+    .screen-recorder-timeline-clip.is-selected { border-color: white; box-shadow: 0 0 0 2px #a78bfa; }
+    .screen-recorder-timeline-clip.is-selected { padding-inline: 0.7rem; }
+    .screen-recorder-timeline-clip.is-split-target { border-color: #f0abfc; box-shadow: 0 0 0 2px rgb(192 132 252 / 45%); }
+    .screen-recorder-trim-handle { position: absolute; z-index: 4; top: 0; bottom: 0; width: 8px; cursor: ew-resize; background: #f8fafc; touch-action: none; }
+    .screen-recorder-timeline-clip:not(.is-selected) .screen-recorder-trim-handle { opacity: 0.68; }
+    .screen-recorder-trim-handle::after { position: absolute; top: 50%; left: 50%; width: 2px; height: 11px; border-radius: 999px; background: #7c3aed; content: ""; translate: -50% -50%; }
+    .screen-recorder-trim-handle.is-start { left: 0; border-radius: 0.25rem 0 0 0.25rem; }
+    .screen-recorder-trim-handle.is-end { right: 0; border-radius: 0 0.25rem 0.25rem 0; }
+    .screen-recorder-playhead { position: absolute; z-index: 20; top: 0; bottom: 0; left: 0; width: 11px; margin-left: -5px; cursor: ew-resize; touch-action: none; }
+    .screen-recorder-playhead::before { position: absolute; top: 0; bottom: 0; left: 5px; width: 1px; background: #fb7185; content: ""; }
+    .screen-recorder-playhead span { position: absolute; top: -1px; left: 0; width: 11px; height: 8px; border-radius: 0 0 4px 4px; background: #fb7185; transition: scale 120ms ease; }
+    .screen-recorder-playhead:is(:hover, .is-scrubbing) span { scale: 1.22; }
+    .screen-recorder-playhead.is-scrubbing { cursor: grabbing; }
+    .screen-recorder-playhead.is-split-ready::before { width: 2px; background: #c084fc; box-shadow: 0 0 10px #a855f7; }
+    .screen-recorder-playhead.is-split-ready span { background: #a855f7; scale: 1.15; }
+    .screen-recorder-timeline-marker { position: absolute; z-index: 6; top: 0; bottom: 0; width: 1px; background: #facc15; pointer-events: none; }
+    .screen-recorder-timeline-marker::before { position: absolute; top: 0; left: -4px; width: 8px; height: 8px; rotate: 45deg; background: #facc15; content: ""; }
+
+    .screen-recorder-dialog {
+        width: min(94vw, 840px);
+        max-height: 90vh;
+        overflow: auto;
+        border: 1px solid #334155;
+        border-radius: 1.2rem;
+        background: #111827;
+        padding: 0;
+        color: #e2e8f0;
+        box-shadow: 0 35px 100px rgb(0 0 0 / 58%);
+    }
+
+    .screen-recorder-dialog::backdrop { background: rgb(2 6 23 / 75%); backdrop-filter: blur(8px); }
+    .screen-recorder-dialog > form { padding: 1.15rem; }
+    .screen-recorder-dialog-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; padding-bottom: 0.9rem; }
+    .screen-recorder-dialog-heading p { font-size: 0.68rem; font-weight: 900; color: #8b5cf6; }
+    .screen-recorder-dialog-heading h2 { font-size: 1.35rem; font-weight: 900; color: white; }
+    .screen-recorder-dialog-close { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid #475569; border-radius: 0.7rem; background: #1e293b; color: #e2e8f0; }
+    .screen-recorder-dialog-close > span { display: block; font-family: Arial, sans-serif; font-size: 1.75rem; font-weight: 300; line-height: 1; transform: translateY(-1px); }
+
+    .screen-recorder-mode-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; }
+    .screen-recorder-mode-card { position: relative; display: grid; min-height: 150px; cursor: pointer; place-items: center; align-content: center; gap: 0.3rem; border: 2px solid #263348; border-radius: 0.9rem; background: #0f172a; padding: 0.8rem; text-align: center; }
+    .screen-recorder-mode-card input { position: absolute; opacity: 0; }
+    .screen-recorder-mode-icon { position: relative; display: grid; width: 60px; height: 60px; place-items: center; border: 1px solid rgb(167 139 250 / 18%); border-radius: 1rem; background: #1e293b; color: #a78bfa; }
+    .screen-recorder-mode-icon svg { width: 29px; height: 29px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .screen-recorder-mode-icon.is-combined .screen-recorder-mode-icon-primary { transform: translate(-4px, -3px); }
+    .screen-recorder-mode-icon.is-combined .screen-recorder-mode-icon-badge { position: absolute; right: 6px; bottom: 7px; width: 22px; height: 22px; border: 2px solid #1e293b; border-radius: 0.35rem; background: #1e293b; padding: 2px; }
+    .screen-recorder-mode-card strong { font-size: 0.86rem; color: #f8fafc; }
+    .screen-recorder-mode-card .screen-recorder-mode-description { font-size: 0.65rem; color: #94a3b8; }
+    .screen-recorder-mode-card.is-selected { border-color: #8b5cf6; background: rgb(91 33 182 / 18%); }
+    .screen-recorder-mode-card.is-selected .screen-recorder-mode-icon { border-color: #8b5cf6; background: #6d28d9; color: white; }
+    .screen-recorder-mode-card.is-selected .screen-recorder-mode-icon-badge { border-color: #6d28d9; background: #6d28d9; }
+
+    .screen-recorder-setup-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; margin-top: 1rem; }
+    .screen-recorder-setup-toggles { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.8rem; }
+    .screen-recorder-setup-toggles label { position: relative; cursor: pointer; }
+    .screen-recorder-setup-toggles input { position: absolute; opacity: 0; }
+    .screen-recorder-setup-toggles span { display: flex; min-height: 42px; align-items: center; gap: 0.4rem; border: 1px solid #334155; border-radius: 0.65rem; background: #172033; padding-inline: 0.7rem; font-size: 0.66rem; font-weight: 800; }
+    .screen-recorder-setup-toggles input:checked + span { border-color: #7c3aed; background: rgb(109 40 217 / 22%); color: #ddd6fe; }
+    .screen-recorder-storage-status { display: flex; align-items: center; gap: 0.45rem; margin-top: 0.8rem; border-radius: 0.65rem; background: rgb(5 150 105 / 12%); padding: 0.65rem; font-size: 0.65rem; font-weight: 700; color: #6ee7b7; }
+    .screen-recorder-storage-status.is-error { background: rgb(220 38 38 / 12%); color: #fca5a5; }
+    .screen-recorder-dialog-actions { display: flex; align-items: center; gap: 0.7rem; margin-top: 1rem; }
+    .screen-recorder-dialog-actions p { display: flex; align-items: center; gap: 0.35rem; font-size: 0.62rem; color: #94a3b8; }
+    .screen-recorder-dialog-actions p i { color: #34d399; }
+
+    .screen-recorder-countdown { position: fixed; z-index: 200; inset: 0; display: grid; place-items: center; align-content: center; gap: 0.5rem; background: rgb(2 6 23 / 82%); backdrop-filter: blur(10px); }
+    .screen-recorder-countdown[hidden] { display: none; }
+    .screen-recorder-countdown strong { font-size: clamp(6rem, 18vw, 12rem); line-height: 1; color: white; text-shadow: 0 0 70px #7c3aed; }
+    .screen-recorder-countdown span { font-weight: 900; color: #c4b5fd; }
+
+    .screen-recorder-floating-controls { position: fixed; z-index: 180; top: 1rem; left: 50%; display: flex; align-items: center; gap: 0.35rem; translate: -50% 0; border: 1px solid #334155; border-radius: 999px; background: rgb(15 23 42 / 96%); padding: 0.38rem; box-shadow: 0 18px 50px rgb(0 0 0 / 45%); backdrop-filter: blur(16px); direction: ltr; }
+    .screen-recorder-floating-controls[hidden] { display: none; }
+    .screen-recorder-floating-controls > span { display: flex; min-width: 105px; align-items: center; justify-content: center; gap: 0.45rem; padding-inline: 0.55rem; font-family: ui-monospace, monospace; font-size: 0.7rem; color: white; }
+    .screen-recorder-floating-controls > span i { width: 8px; height: 8px; border-radius: 999px; background: #ef4444; box-shadow: 0 0 0 5px rgb(239 68 68 / 15%); animation: screen-recorder-pulse 1.4s infinite; }
+    .screen-recorder-recording-storage { max-width: 120px; overflow: hidden; border-left: 1px solid #334155; padding-inline: 0.65rem; text-overflow: ellipsis; white-space: nowrap; font-size: 0.62rem; color: #94a3b8; direction: rtl; }
+    .screen-recorder-floating-controls button { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 999px; background: #1e293b; color: #e2e8f0; }
+    .screen-recorder-floating-controls button.is-stop { background: #dc2626; color: white; }
+    .screen-recorder-floating-controls button.is-muted { color: #f87171; }
+    .screen-recorder-level { display: block; height: 5px; overflow: hidden; border-radius: 999px; background: #1e293b; }
+    .screen-recorder-level b { display: block; width: var(--audio-level, 0%); height: 100%; border-radius: inherit; background: linear-gradient(90deg, #22c55e, #facc15, #ef4444); transition: width 80ms linear; }
+
+    @keyframes screen-recorder-pulse { 50% { opacity: .45; scale: .82; } }
+
+    .screen-recorder-projects-list { display: grid; gap: 0.55rem; }
+    .screen-recorder-projects-list article { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto 38px; align-items: center; gap: 0.65rem; border: 1px solid #263348; border-radius: 0.8rem; background: #0f172a; padding: 0.65rem; }
+    .screen-recorder-projects-list article > span { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 0.7rem; background: #312e81; color: #c4b5fd; }
+    .screen-recorder-projects-list article > div { display: grid; gap: 0.12rem; }
+    .screen-recorder-projects-list article strong { font-size: 0.78rem; }
+    .screen-recorder-projects-list article small { font-size: 0.62rem; color: #94a3b8; }
+    .screen-recorder-projects-list article button { min-height: 36px; border-radius: 0.55rem; background: #6d28d9; padding-inline: 0.75rem; font-size: 0.65rem; font-weight: 900; color: white; }
+    .screen-recorder-projects-list article button.is-danger { background: #3f1d2a; padding-inline: 0; color: #fb7185; }
+    .screen-recorder-dialog-loading,
+    .screen-recorder-dialog-empty { display: grid; min-height: 240px; place-items: center; align-content: center; gap: 0.55rem; text-align: center; color: #94a3b8; }
+    .screen-recorder-dialog-empty i { font-size: 2.4rem; color: #64748b; }
+    .screen-recorder-dialog-empty h3 { color: #f8fafc; }
+    .screen-recorder-dialog-empty p { font-size: 0.7rem; }
+
+    .screen-recorder-export-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .screen-recorder-export-settings { display: grid; gap: 0.7rem; }
+    .screen-recorder-export-summary { display: grid; place-items: center; align-content: center; gap: 0.55rem; border: 1px solid #263348; border-radius: 0.9rem; background: radial-gradient(circle at 50% 15%, rgb(109 40 217 / 28%), transparent 45%), #0f172a; padding: 1rem; text-align: center; }
+    .screen-recorder-export-summary > i { font-size: 3rem; color: #a78bfa; }
+    .screen-recorder-export-summary h3 { font-size: 0.95rem; }
+    .screen-recorder-export-summary p { font-size: 0.65rem; color: #94a3b8; }
+    .screen-recorder-export-estimate { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 0.4rem; border-radius: 0.65rem; background: #172033; padding: 0.65rem; font-size: 0.68rem; }
+    .screen-recorder-export-estimate i { color: #34d399; }
+    .screen-recorder-export-estimate strong { direction: ltr; color: #6ee7b7; }
+    .screen-recorder-export-progress { display: grid; width: 100%; gap: 0.35rem; margin-top: 0.5rem; }
+    .screen-recorder-export-progress[hidden] { display: none; }
+    .screen-recorder-export-progress > span { height: 8px; overflow: hidden; border-radius: 999px; background: #1e293b; }
+    .screen-recorder-export-progress b { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7c3aed, #22c55e); transition: width 200ms ease; }
+    .screen-recorder-export-progress output { font-size: 0.62rem; color: #cbd5e1; }
+
+    .screen-recorder-toast { position: fixed; z-index: 250; right: 50%; bottom: 1.2rem; max-width: min(90vw, 520px); translate: 50% 24px; border: 1px solid rgb(255 255 255 / 12%); border-radius: 0.8rem; background: #047857; padding: 0.75rem 1rem; text-align: center; font-size: 0.75rem; font-weight: 800; color: white; opacity: 0; pointer-events: none; box-shadow: 0 18px 50px rgb(0 0 0 / 35%); transition: opacity 180ms ease, translate 180ms ease; }
+    .screen-recorder-toast.is-visible { translate: 50% 0; opacity: 1; }
+    .screen-recorder-toast.is-error { background: #b91c1c; }
+
+    .screen-recorder-mobile-blocker { position: fixed; z-index: 400; inset: 0; display: grid; place-items: center; align-content: center; gap: 0.8rem; background: #0f172a; padding: 2rem; text-align: center; }
+    .screen-recorder-mobile-blocker[hidden] { display: none; }
+    .screen-recorder-mobile-blocker > i { font-size: 3rem; color: #a78bfa; }
+    .screen-recorder-mobile-blocker h1 { font-size: 1.5rem; font-weight: 900; color: white; }
+    .screen-recorder-mobile-blocker p { max-width: 520px; color: #94a3b8; }
+    .screen-recorder-mobile-blocker a { border-radius: 0.7rem; background: #6d28d9; padding: 0.7rem 1rem; font-weight: 900; color: white; }
+}
+
+@media (max-width: 1320px) {
+    .screen-recorder-app { --recorder-rail-width: 82px; --recorder-library-width: 244px; --recorder-inspector-width: 250px; }
+    .screen-recorder-top-actions :is(.screen-recorder-secondary-button, .screen-recorder-primary-button, .screen-recorder-export-button) span { display: none; }
+    .screen-recorder-top-actions :is(.screen-recorder-secondary-button, .screen-recorder-primary-button, .screen-recorder-export-button) { min-width: 42px; padding-inline: 0.6rem; }
+    .screen-recorder-split-hint { display: none; }
+}
+
+@media (max-height: 760px) {
+    .screen-recorder-app { --recorder-timeline-height: 240px; --recorder-topbar-height: 58px; }
+    .screen-recorder-tool-button { min-height: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .screen-recorder-app *,
+    .screen-recorder-app *::before,
+    .screen-recorder-app *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
 @font-face {
     font-family: "RB";
     src: url("../fonts/rb/RB-Bold.ttf") format("truetype");

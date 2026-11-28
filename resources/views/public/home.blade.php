@@ -137,6 +137,26 @@
                         </span>
                     </a>
 
+                    <a class="group flex h-fit flex-col rounded-2xl border border-rose-200 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.08)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_24px_65px_rgba(76,29,149,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-600" href="{{ route('tools.screen-recorder') }}" data-tool-card="screen-recorder" data-reveal data-lift-card>
+                        <div class="flex items-center gap-3">
+                            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-rose-100 text-xl text-rose-700"><i class="fa-solid fa-video" aria-hidden="true"></i></span>
+                            <h3 class="text-lg font-black text-[#111a35]">تسجيل الشاشة والمونتاج</h3>
+                        </div>
+                        <p class="mt-2.5 text-sm font-medium leading-7 text-slate-500">سجّل الشاشة والكاميرا والصوت، ثم قصّ الدرس وأضف النصوص والكابتشن وصدّره محليًا دون رفع الفيديو.</p>
+                        <div class="mt-3 mb-3 grid h-32 shrink-0 grid-rows-[1fr_auto] gap-2 overflow-hidden rounded-xl bg-[#0f172a] p-3 sm:h-36" aria-hidden="true">
+                            <div class="relative overflow-hidden rounded-lg bg-linear-to-br from-violet-800 to-slate-900">
+                                <span class="absolute inset-3 rounded-md border border-white/20 bg-white/10"></span>
+                                <span class="absolute right-5 bottom-4 grid size-8 place-items-center rounded-full border-2 border-white bg-rose-500 text-[10px] text-white"><i class="fa-solid fa-user"></i></span>
+                                <span class="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-rose-600 px-2 py-1 text-[9px] font-black text-white"><i class="fa-solid fa-circle text-[5px]"></i> REC</span>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1"><span class="h-3 rounded bg-violet-600"></span><span class="h-3 rounded bg-sky-600"></span><span class="h-3 rounded bg-amber-500"></span><span class="h-3 rounded bg-rose-500"></span></div>
+                        </div>
+                        <span class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white transition-colors group-hover:bg-violet-800">
+                            افتح الاستوديو
+                            <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+                        </span>
+                    </a>
+
                     <a class="group flex h-fit flex-col rounded-2xl border border-violet-200 bg-white p-4 shadow-[0_16px_50px_rgba(49,46,129,0.08)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_24px_65px_rgba(76,29,149,0.14)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-600" href="{{ route('tools.smart-board') }}" data-tool-card="smart-board" data-reveal data-lift-card>
                         <div class="flex items-center gap-3">
                             <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-fuchsia-100 text-xl text-fuchsia-700"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i></span>
