@@ -39,7 +39,7 @@ class TeacherController extends Controller
         $audit->record($request, 'teacher.created', $teacher, null, $teacher->toArray());
         $invitations->send($teacher);
 
-        return redirect()->route('admin.users.index', ['role' => UserRole::Teacher->value])
+        return redirect()->route('admin.users.index', ['tab' => 'teachers'])
             ->with('status', 'أُنشئ حساب المعلم وأُرسلت الدعوة.');
     }
 }

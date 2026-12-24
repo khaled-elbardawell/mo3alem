@@ -18,7 +18,7 @@
 @php
     $adminNavigation = [
         ['route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'icon' => 'fa-chart-pie', 'label' => 'نظرة عامة'],
-        ['route' => 'admin.users.index', 'active' => 'admin.users.*', 'icon' => 'fa-users', 'label' => 'المستخدمون'],
+        ['route' => 'admin.users.index', 'active' => ['admin.users.*', 'admin.teachers.*'], 'icon' => 'fa-users', 'label' => 'إدارة الحسابات'],
         [
             'route' => 'admin.saved-wheels.index',
             'active' => 'admin.saved-wheels.*',
@@ -144,9 +144,9 @@
             @foreach ($adminNavigation as $item)
                 <a @class([
                     'flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-extrabold transition-colors',
-                    'bg-violet-700 text-white' => request()->routeIs($item['active']),
+                    'bg-violet-700 text-white' => request()->routeIs(...(array) $item['active']),
                     'text-slate-600 hover:bg-violet-50 hover:text-violet-700' => !request()->routeIs(
-                        $item['active']),
+                        ...(array) $item['active']),
                 ]) href="{{ route($item['route']) }}">
                     <i class="fa-solid {{ $item['icon'] }} w-5 text-center"></i>
                     {{ $item['label'] }}
@@ -174,14 +174,14 @@
                 <a @class([
                     'flex min-h-12 items-center gap-3 rounded-xl px-3.5 text-sm font-extrabold transition-[color,background,transform,box-shadow]',
                     'bg-violet-700 text-white shadow-[0_10px_25px_rgba(109,40,217,0.2)]' => request()->routeIs(
-                        $item['active']),
+                        ...(array) $item['active']),
                     'text-slate-600 hover:translate-x-[-2px] hover:bg-violet-50 hover:text-violet-700' => !request()->routeIs(
-                        $item['active']),
+                        ...(array) $item['active']),
                 ]) href="{{ route($item['route']) }}">
                     <span @class([
                         'grid h-8 w-8 place-items-center rounded-lg',
-                        'bg-white/15' => request()->routeIs($item['active']),
-                        'bg-violet-100 text-violet-700' => !request()->routeIs($item['active']),
+                        'bg-white/15' => request()->routeIs(...(array) $item['active']),
+                        'bg-violet-100 text-violet-700' => !request()->routeIs(...(array) $item['active']),
                     ])>
                         <i class="fa-solid {{ $item['icon'] }}"></i>
                     </span>

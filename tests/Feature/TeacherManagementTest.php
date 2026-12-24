@@ -57,7 +57,7 @@ test('admin creates and reinvites a teacher and may suspend their account', func
     $this->actingAs($admin)->post(route('admin.teachers.store'), [
         'name' => 'معلم',
         'email' => 'invite@example.com',
-    ])->assertRedirect(route('admin.users.index', ['role' => 'teacher']));
+    ])->assertRedirect(route('admin.users.index', ['tab' => 'teachers']));
 
     $teacher = User::where('email', 'invite@example.com')->firstOrFail();
     expect($teacher->role)->toBe(UserRole::Teacher);

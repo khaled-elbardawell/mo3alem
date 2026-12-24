@@ -21,21 +21,26 @@ class UserController extends Controller
 {
     public function index(Request $request): View
     {
+        $isAdminTab = $request->string('tab')->toString() === 'admins'
+            || ($request->missing('tab') && $request->string('role')->toString() === UserRole::Admin->value);
+        $tab = $isAdminTab ? 'admins' : 'teachers';
+        $role = $tab === 'admins' ? UserRole::Admin : UserRole::Teacher;
+
         $users = User::withTrashed()
             ->withCount('savedWheels')
+            ->where('role', $role->value)
             ->when($request->filled('search'), function (Builder $query) use ($request): void {
                 $search = $request->string('search')->trim()->toString();
                 $query->where(fn (Builder $query) => $query
                     ->where('name', 'like', '%'.$search.'%')
                     ->orWhere('email', 'like', '%'.$search.'%'));
             })
-            ->when($request->filled('role'), fn (Builder $query) => $query->where('role', $request->string('role')))
             ->when($request->filled('status'), fn (Builder $query) => $query->where('status', $request->string('status')))
             ->latest()
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.users.index', compact('users'));
+        return view('admin.users.index', compact('users', 'tab'));
     }
 
     public function create(): View
@@ -54,7 +59,8 @@ class UserController extends Controller
         $metrics->increment('registrations');
         $audit->record($request, 'user.created', $user, null, $user->toArray());
 
-        return redirect()->route('admin.users.index')->with('status', 'تم إنشاء الحساب بنجاح.');
+        return redirect()->route('admin.users.index', $this->indexParametersFor($user))
+            ->with('status', 'تم إنشاء الحساب بنجاح.');
     }
 
     public function edit(User $user): View
@@ -98,7 +104,8 @@ class UserController extends Controller
 
         $audit->record($request, 'user.updated', $user, $before, $user->fresh()->toArray());
 
-        return redirect()->route('admin.users.index')->with('status', 'تم تحديث المستخدم.');
+        return redirect()->route('admin.users.index', $this->indexParametersFor($user))
+            ->with('status', 'تم تحديث الحساب.');
     }
 
     public function destroy(Request $request, User $user, AdminAuditService $audit): RedirectResponse
@@ -124,5 +131,15 @@ class UserController extends Controller
     private function endSessions(User $user): void
     {
         DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+    }
+
+    /** @return array{tab?: string} */
+    private function indexParametersFor(User $user): array
+    {
+        return match ($user->role) {
+            UserRole::Admin => ['tab' => 'admins'],
+            UserRole::Teacher => ['tab' => 'teachers'],
+            UserRole::User => [],
+        };
     }
 }
