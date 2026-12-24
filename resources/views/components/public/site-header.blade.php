@@ -52,6 +52,10 @@
                             <i class="fa-regular fa-user w-5 text-center text-violet-600" aria-hidden="true"></i>
                             الملف الشخصي
                         </a>
+                        @if (auth()->user()->isTeacher())
+                            <a class="rounded-xl px-3.5 py-3 hover:bg-violet-50" href="{{ route('teacher.classrooms.index') }}">صفوفي</a>
+                            <a class="rounded-xl px-3.5 py-3 hover:bg-violet-50" href="{{ route('teacher.students.index') }}">سجل الطلاب</a>
+                        @endif
                         @if (auth()->user()->isAdmin())
                             <a class="flex items-center gap-3 rounded-xl px-3.5 py-3 hover:bg-violet-50"
                                 href="{{ route('admin.dashboard') }}">
@@ -115,6 +119,9 @@
                     href="{{ route('dashboard') }}">لوحة التحكم</a>
                 <a class="rounded-xl border border-violet-200 px-4 py-3 text-center font-extrabold text-violet-800"
                     href="{{ route('profile.edit') }}">حسابي</a>
+                @if (auth()->user()->isTeacher())
+                    <a class="rounded-xl border border-violet-200 px-4 py-3 text-center font-extrabold text-violet-800" href="{{ route('teacher.classrooms.index') }}">صفوفي</a>
+                @endif
             @else
                 <a class="rounded-xl bg-violet-700 px-4 py-3 text-center font-extrabold text-white"
                     href="{{ route('login') }}">تسجيل الدخول</a>

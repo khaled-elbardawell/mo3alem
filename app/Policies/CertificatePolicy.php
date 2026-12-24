@@ -12,7 +12,7 @@ class CertificatePolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->isActive();
+        return $user->isActive() && ($user->isTeacher() || $user->isAdmin());
     }
 
     /**
@@ -20,7 +20,7 @@ class CertificatePolicy
      */
     public function view(User $user, Certificate $certificate): bool
     {
-        return $user->id === $certificate->user_id;
+        return $this->viewAny($user) && $user->id === $certificate->user_id;
     }
 
     /**
@@ -28,7 +28,7 @@ class CertificatePolicy
      */
     public function create(User $user): bool
     {
-        return $user->isActive() && $user->hasVerifiedEmail();
+        return $this->viewAny($user) && $user->hasVerifiedEmail();
     }
 
     /**

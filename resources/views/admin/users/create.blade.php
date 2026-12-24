@@ -39,6 +39,7 @@
                 الصلاحية
                 <select class="min-h-12 rounded-xl border border-slate-200 bg-white px-4 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100" name="role" required>
                     <option value="user" @selected(old('role', 'user') === 'user')>مستخدم</option>
+                    <option value="teacher" @selected(old('role') === 'teacher')>معلم</option>
                     <option value="admin" @selected(old('role') === 'admin')>أدمن</option>
                 </select>
             </label>

@@ -4,6 +4,7 @@ namespace App\Actions\Fortify;
 
 use App\Models\User;
 use App\Services\MetricService;
+use App\UserRole;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
@@ -55,6 +56,7 @@ class CreateNewUser implements CreatesNewUsers
             'name' => $input['name'],
             'email' => Str::lower($input['email']),
             'password' => Hash::make($input['password']),
+            'role' => UserRole::Teacher,
         ]);
 
         $user->forceFill([

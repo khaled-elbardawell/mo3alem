@@ -12,7 +12,7 @@ class SmartBoardPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->isActive();
+        return $user->isActive() && ($user->isTeacher() || $user->isAdmin());
     }
 
     /**
@@ -20,7 +20,7 @@ class SmartBoardPolicy
      */
     public function view(User $user, SmartBoard $smartBoard): bool
     {
-        return $user->id === $smartBoard->user_id;
+        return $this->viewAny($user) && $user->id === $smartBoard->user_id;
     }
 
     /**
@@ -28,7 +28,7 @@ class SmartBoardPolicy
      */
     public function create(User $user): bool
     {
-        return $user->isActive() && $user->hasVerifiedEmail();
+        return $this->viewAny($user) && $user->hasVerifiedEmail();
     }
 
     /**

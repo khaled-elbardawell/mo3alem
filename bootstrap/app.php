@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureTrustedApiClient;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\EnsureUserIsTeacher;
 use App\Http\Responses\ApiExceptionResponse;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -23,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureUserIsAdmin::class,
             'password.changed' => EnsurePasswordIsChanged::class,
             'trusted-api-client' => EnsureTrustedApiClient::class,
+            'teacher' => EnsureUserIsTeacher::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

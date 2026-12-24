@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Competition;
+use App\Models\SavedWheel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -11,9 +14,10 @@ class DashboardController extends Controller
     public function __invoke(Request $request): View
     {
         $requestedSection = $request->string('section')->toString();
-        $section = in_array($requestedSection, ['competitions', 'lists', 'links', 'qr', 'certificates','boards'], true)
+        $section = in_array($requestedSection, ['competitions', 'lists', 'links', 'qr', 'certificates', 'boards'], true)
             ? $requestedSection
             : 'competitions';
+        Gate::authorize('viewAny', $section === 'lists' ? SavedWheel::class : Competition::class);
         $search = $request->string('search')->trim()->toString();
         $sort = $request->string('sort')->toString();
 

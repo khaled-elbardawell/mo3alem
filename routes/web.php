@@ -36,6 +36,7 @@ use App\Http\Controllers\SmartBoardController;
 use App\Http\Controllers\SmartBoardJoinController;
 use App\Http\Controllers\SmartBoardPollResponseController;
 use App\Http\Controllers\SmartBoardSessionController;
+use App\Http\Controllers\Teacher;
 use App\Http\Controllers\User\CompetitionController as UserCompetitionController;
 use App\Http\Controllers\User\CompetitionNameController;
 use App\Http\Controllers\User\SavedWheelController as UserSavedWheelController;
@@ -195,6 +196,19 @@ Route::middleware(['auth', 'active', 'password.changed'])->group(function (): vo
         ->only(['index', 'show', 'update', 'destroy']);
 });
 
+Route::prefix('teacher')
+    ->name('teacher.')
+    ->middleware(['auth', 'active', 'password.changed', 'teacher'])
+    ->group(function (): void {
+        Route::patch('classrooms/{classroom}/restore', [Teacher\ClassroomController::class, 'restore'])->withTrashed()->name('classrooms.restore');
+        Route::resource('classrooms', Teacher\ClassroomController::class)->except('create');
+        Route::post('classrooms/{classroom}/students', [Teacher\ClassroomStudentController::class, 'store'])->name('classrooms.students.store');
+        Route::delete('classrooms/{classroom}/students/{student}', [Teacher\ClassroomStudentController::class, 'destroy'])->name('classrooms.students.destroy');
+        Route::post('classrooms/{classroom}/import', Teacher\StudentImportController::class)->middleware('throttle:10,60')->name('classrooms.import');
+        Route::patch('students/{student}/restore', [Teacher\StudentController::class, 'restore'])->withTrashed()->name('students.restore');
+        Route::resource('students', Teacher\StudentController::class)->except(['create', 'show']);
+    });
+
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'active', 'password.changed', 'admin'])
@@ -207,6 +221,9 @@ Route::prefix('admin')
         Route::resource('users', Admin\UserController::class)
             ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
             ->withTrashed();
+        Route::get('/teachers/create', [Admin\TeacherController::class, 'create'])->name('teachers.create');
+        Route::post('/teachers', [Admin\TeacherController::class, 'store'])->name('teachers.store');
+        Route::post('/users/{user}/invite', Admin\TeacherInvitationController::class)->name('users.invite');
 
         Route::patch('/saved-wheels/{savedWheel}/restore', [Admin\SavedWheelController::class, 'restore'])
             ->withTrashed()

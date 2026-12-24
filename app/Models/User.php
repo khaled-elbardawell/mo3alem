@@ -22,7 +22,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasFactory, Notifiable, SoftDeletes;
 
     protected $attributes = [
-        'role' => UserRole::User->value,
+        'role' => UserRole::Teacher->value,
         'status' => UserStatus::Active->value,
     ];
 
@@ -64,6 +64,21 @@ class User extends Authenticatable implements MustVerifyEmail
     public function externalUserLinks(): HasMany
     {
         return $this->hasMany(ExternalUserLink::class);
+    }
+
+    public function classrooms(): HasMany
+    {
+        return $this->hasMany(Classroom::class, 'teacher_id');
+    }
+
+    public function students(): HasMany
+    {
+        return $this->hasMany(Student::class, 'teacher_id');
+    }
+
+    public function isTeacher(): bool
+    {
+        return $this->role === UserRole::Teacher;
     }
 
     public function isAdmin(): bool
