@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" href="{{ asset('assets/icon.png') }}" sizes="32x32">
-    <title>@isset($seo){{ $seo->title }}@else @yield('title', 'لوحة التحكم') | معلم @endisset</title>
+    <title>@isset($seo){{ $seo->title }}@else @yield('title', 'لوحة المعلم') | معلم @endisset</title>
     @isset($seo)
         @php
             $canonicalUrl = $seo->canonical_url ?: url()->current();

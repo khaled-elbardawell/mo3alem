@@ -33,7 +33,7 @@ class TeacherInvitation extends Notification
         return (new MailMessage)
             ->subject('دعوة الانضمام إلى منصة معلّم')
             ->line('أنشأ مسؤول المنصة حساب معلم لك. عيّن كلمة مرورك لتبدأ باستخدامه.')
-            ->action('تعيين كلمة المرور', route('password.reset', ['token' => $this->token, 'email' => $notifiable->email]))
+            ->action('تعيين كلمة المرور', route('teacher-invitations.edit', ['token' => $this->token, 'email' => $notifiable->email]))
             ->line('تنتهي صلاحية الرابط بعد ساعة. بعد تعيين كلمة المرور، فعّل بريدك الإلكتروني.');
     }
 }

@@ -5,6 +5,7 @@ use App\Http\Controllers\AdClickController;
 use App\Http\Controllers\AdImpressionController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth\SocialAuthenticationController;
+use App\Http\Controllers\Auth\TeacherInvitationController;
 use App\Http\Controllers\CertificateAuthRedirectController;
 use App\Http\Controllers\CertificateBackgroundController;
 use App\Http\Controllers\CertificateController;
@@ -112,6 +113,13 @@ Route::middleware(['guest', 'throttle:social-authentication'])
             ->name('social.callback');
     });
 
+Route::middleware(['guest', 'throttle:6,1'])->group(function (): void {
+    Route::get('/teacher-invitation/{token}', [TeacherInvitationController::class, 'edit'])
+        ->name('teacher-invitations.edit');
+    Route::post('/teacher-invitation', [TeacherInvitationController::class, 'update'])
+        ->name('teacher-invitations.update');
+});
+
 Route::middleware(['auth', 'active', 'password.changed'])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/dashboard/competitions/{competition}', [UserCompetitionController::class, 'show'])
@@ -201,12 +209,15 @@ Route::prefix('teacher')
     ->middleware(['auth', 'active', 'password.changed', 'teacher'])
     ->group(function (): void {
         Route::patch('classrooms/{classroom}/restore', [Teacher\ClassroomController::class, 'restore'])->withTrashed()->name('classrooms.restore');
-        Route::resource('classrooms', Teacher\ClassroomController::class)->except('create');
-        Route::post('classrooms/{classroom}/students', [Teacher\ClassroomStudentController::class, 'store'])->name('classrooms.students.store');
+        Route::resource('classrooms', Teacher\ClassroomController::class)->except(['create', 'edit']);
+        Route::post('classrooms/{classroom}/students', [Teacher\StudentController::class, 'store'])->name('classrooms.students.store');
+        Route::post('classrooms/{classroom}/students/attach', [Teacher\ClassroomStudentController::class, 'store'])->name('classrooms.students.attach');
+        Route::get('classrooms/{classroom}/students/{student}/edit', [Teacher\StudentController::class, 'edit'])->name('classrooms.students.edit');
+        Route::put('classrooms/{classroom}/students/{student}', [Teacher\StudentController::class, 'update'])->name('classrooms.students.update');
         Route::delete('classrooms/{classroom}/students/{student}', [Teacher\ClassroomStudentController::class, 'destroy'])->name('classrooms.students.destroy');
         Route::post('classrooms/{classroom}/import', Teacher\StudentImportController::class)->middleware('throttle:10,60')->name('classrooms.import');
         Route::patch('students/{student}/restore', [Teacher\StudentController::class, 'restore'])->withTrashed()->name('students.restore');
-        Route::resource('students', Teacher\StudentController::class)->except(['create', 'show']);
+        Route::delete('students/{student}', [Teacher\StudentController::class, 'destroy'])->name('students.destroy');
     });
 
 Route::prefix('admin')

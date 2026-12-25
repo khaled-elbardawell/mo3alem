@@ -2,6 +2,10 @@ import "./qr-tool";
 import "./certificate-tool";
 import "./short-links";
 
+if (document.querySelector("[data-classroom-index]")) {
+  import("./teacher-classrooms.js");
+}
+
 if (document.querySelector("[data-typing-trainer]")) {
   import("./typing-trainer/index.js");
 }

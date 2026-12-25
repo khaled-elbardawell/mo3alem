@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\UserRole;
 use App\UserStatus;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Hash;
@@ -18,7 +19,7 @@ test('a guest may register without email verification', function () {
 
     $user = User::query()->where('email', 'ahmad@example.com')->firstOrFail();
 
-    $response->assertRedirect(route('home'));
+    $response->assertRedirect(route('dashboard'));
     $this->assertAuthenticatedAs($user);
     expect($user->hasVerifiedEmail())->toBeTrue();
     Notification::assertNotSentTo($user, VerifyEmail::class);
@@ -31,7 +32,7 @@ test('an active user may login and a suspended user may not', function () {
     $this->post(route('login'), [
         'email' => $activeUser->email,
         'password' => 'password',
-    ])->assertRedirect(route('home'));
+    ])->assertRedirect(route('dashboard'));
 
     $this->post(route('logout'))->assertRedirect(route('home'));
 
@@ -41,6 +42,23 @@ test('an active user may login and a suspended user may not', function () {
     ])->assertSessionHasErrors('email');
 
     $this->assertGuest();
+});
+
+test('admins open the admin dashboard and student accounts keep the public destination', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $studentAccount = User::factory()->studentAccount()->create();
+
+    $this->post(route('login'), [
+        'email' => $admin->email,
+        'password' => 'password',
+    ])->assertRedirect(route('admin.dashboard'));
+
+    $this->post(route('logout'))->assertRedirect(route('home'));
+
+    $this->post(route('login'), [
+        'email' => $studentAccount->email,
+        'password' => 'password',
+    ])->assertRedirect(route('home'));
 });
 
 test('a user with a temporary password must change it before using protected features', function () {

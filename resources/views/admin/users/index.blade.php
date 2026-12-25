@@ -7,11 +7,11 @@
         <div>
             <p class="text-sm font-black text-violet-600">إدارة الحسابات</p>
             <h1 class="mt-1 text-3xl font-black tracking-tight sm:text-4xl">إدارة الحسابات</h1>
-            <p class="mt-2 leading-7 text-slate-500">إدارة حسابات المعلمين والأدمنز وحالاتها من مكان واحد.</p>
+            <p class="mt-2 leading-7 text-slate-500">إدارة حسابات المعلمين والمديرين وحالاتها من مكان واحد.</p>
         </div>
         <a class="inline-flex min-h-12 items-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white shadow-[0_10px_24px_rgba(109,40,217,0.2)] transition hover:bg-violet-800" href="{{ $tab === 'teachers' ? route('admin.teachers.create') : route('admin.users.create') }}">
             <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
-            {{ $tab === 'teachers' ? 'إضافة معلم' : 'إضافة أدمن' }}
+            {{ $tab === 'teachers' ? 'إضافة معلم' : 'إضافة مدير' }}
         </a>
     </div>
 
@@ -25,7 +25,7 @@
             'border-b-2 px-5 py-3 text-sm font-black transition-colors',
             'border-violet-700 text-violet-700' => $tab === 'admins',
             'border-transparent text-slate-500 hover:text-violet-700' => $tab !== 'admins',
-        ]) href="{{ route('admin.users.index', ['tab' => 'admins']) }}" @if ($tab === 'admins') aria-current="page" @endif>الأدمنز</a>
+        ]) href="{{ route('admin.users.index', ['tab' => 'admins']) }}" @if ($tab === 'admins') aria-current="page" @endif>المديرون</a>
     </nav>
 
     <form class="mt-6 grid gap-4 rounded-3xl border border-slate-200/80 bg-white p-4 shadow-sm sm:grid-cols-2 xl:grid-cols-[2fr_1fr_auto] xl:items-end" method="GET">
@@ -48,7 +48,7 @@
     <section class="mt-6 overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
         <div class="hidden overflow-x-auto md:block">
             <table class="w-full min-w-3xl text-right text-sm">
-                <thead class="bg-slate-50 text-slate-500"><tr><th class="p-4">{{ $tab === 'teachers' ? 'المعلم' : 'الأدمن' }}</th><th class="p-4">الحالة</th><th class="p-4">القوائم</th><th class="p-4">الإجراءات</th></tr></thead>
+                <thead class="bg-slate-50 text-slate-500"><tr><th class="p-4">{{ $tab === 'teachers' ? 'المعلم' : 'المدير' }}</th><th class="p-4">الحالة</th><th class="p-4">القوائم</th><th class="p-4">الإجراءات</th></tr></thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($users as $user)
                         <tr class="{{ $user->trashed() ? 'bg-red-50/50' : 'hover:bg-violet-50/40' }}">
@@ -103,7 +103,7 @@
                         ])>{{ $user->trashed() ? 'محذوف' : ($user->status->value === 'active' ? 'نشط' : 'معلّق') }}</span>
                     </div>
                     <div class="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3 text-sm">
-                        <p><span class="block text-xs text-slate-500">نوع الحساب</span><strong>{{ $tab === 'teachers' ? 'معلم' : 'أدمن' }}</strong></p>
+                        <p><span class="block text-xs text-slate-500">نوع الحساب</span><strong>{{ $tab === 'teachers' ? 'معلم' : 'مدير' }}</strong></p>
                         <p><span class="block text-xs text-slate-500">القوائم</span><strong>{{ number_format($user->saved_wheels_count) }}</strong></p>
                     </div>
                     <div class="mt-3 grid grid-cols-2 gap-2">

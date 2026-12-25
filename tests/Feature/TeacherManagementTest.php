@@ -33,7 +33,7 @@ test('public registration creates teachers even when a different role is submitt
         'password' => 'password',
         'password_confirmation' => 'password',
         'role' => 'admin',
-    ])->assertRedirect(route('home'));
+    ])->assertRedirect(route('dashboard'));
 
     expect(User::where('email', 'teacher@example.com')->firstOrFail()->role)->toBe(UserRole::Teacher);
 
@@ -45,7 +45,7 @@ test('public registration creates teachers even when a different role is submitt
         'password' => 'password',
         'password_confirmation' => 'password',
         'role' => 'user',
-    ])->assertRedirect(route('home'));
+    ])->assertRedirect(route('dashboard'));
 
     expect(User::where('email', 'teacher2@example.com')->firstOrFail()->role)->toBe(UserRole::Teacher);
 });
@@ -99,12 +99,12 @@ test('a teacher manages a student across two of their classrooms', function () {
     $first = Classroom::factory()->for($teacher, 'teacher')->create();
     $second = Classroom::factory()->for($teacher, 'teacher')->create();
 
-    $this->actingAs($teacher)->post(route('teacher.students.store'), [
-        'name' => 'أحمد', 'classroom_id' => $first->id,
+    $this->actingAs($teacher)->post(route('teacher.classrooms.students.store', $first), [
+        'name' => 'أحمد',
     ])->assertRedirect(route('teacher.classrooms.show', $first));
 
     $student = $teacher->students()->firstOrFail();
-    $this->actingAs($teacher)->post(route('teacher.classrooms.students.store', $second), [
+    $this->actingAs($teacher)->post(route('teacher.classrooms.students.attach', $second), [
         'student_id' => $student->id,
     ])->assertRedirect();
 
@@ -118,6 +118,106 @@ test('a teacher manages a student across two of their classrooms', function () {
     $this->actingAs($teacher)->patch(route('teacher.students.restore', $student))->assertRedirect();
     $this->assertNotSoftDeleted($student->fresh());
     expect($student->classrooms()->count())->toBe(1);
+});
+
+test('teachers add and edit students only from a classroom', function () {
+    $teacher = User::factory()->create();
+    $this->actingAs($teacher)->post(route('teacher.classrooms.store'), ['name' => 'الصف الخامس'])->assertRedirect();
+    $classroom = $teacher->classrooms()->firstOrFail();
+    $otherClassroom = Classroom::factory()->for($teacher, 'teacher')->create();
+
+    $this->actingAs($teacher)->get(route('teacher.classrooms.show', $classroom))
+        ->assertOk()
+        ->assertSee('إضافة طالب يدويًا')
+        ->assertSee('استيراد طلاب من ملف')
+        ->assertDontSee('سجل الطلاب');
+
+    $this->actingAs($teacher)->post(route('teacher.classrooms.students.store', $classroom), ['name' => 'ليلى'])
+        ->assertRedirect(route('teacher.classrooms.show', $classroom));
+
+    $student = $classroom->students()->firstOrFail();
+    expect($student->name)->toBe('ليلى');
+
+    $this->actingAs($teacher)->get(route('teacher.classrooms.students.edit', [$classroom, $student]))->assertOk();
+    $this->actingAs($teacher)->put(route('teacher.classrooms.students.update', [$classroom, $student]), ['name' => 'ليلى أحمد'])
+        ->assertRedirect(route('teacher.classrooms.show', $classroom));
+    expect($student->fresh()->name)->toBe('ليلى أحمد');
+
+    $this->actingAs($teacher)->get(route('teacher.classrooms.students.edit', [$otherClassroom, $student]))->assertNotFound();
+    $this->actingAs($teacher)->put(route('teacher.classrooms.students.update', [$otherClassroom, $student]), ['name' => 'اسم آخر'])
+        ->assertForbidden();
+    expect($student->fresh()->name)->toBe('ليلى أحمد');
+
+    $this->actingAs($teacher)->post(route('teacher.classrooms.students.store', $classroom), ['name' => ''])
+        ->assertSessionHasErrors('name');
+    expect($classroom->students()->count())->toBe(1);
+
+    $this->actingAs($teacher)->get('/teacher/students')->assertNotFound();
+});
+
+test('the classroom table searches only the current teachers classrooms', function () {
+    $teacher = User::factory()->create();
+    $otherTeacher = User::factory()->create();
+    $matching = Classroom::factory()->for($teacher, 'teacher')->create(['name' => 'الصف الأول']);
+    Classroom::factory()->for($teacher, 'teacher')->create(['name' => 'الصف الثاني']);
+    Classroom::factory()->for($otherTeacher, 'teacher')->create(['name' => 'الصف الأول الخاص']);
+
+    $this->actingAs($teacher)->get(route('teacher.classrooms.index', ['search' => 'الأول']))
+        ->assertOk()
+        ->assertSee('<table', false)
+        ->assertSee('data-classroom-dialog', false)
+        ->assertSee('data-classroom-edit', false)
+        ->assertSee($matching->name)
+        ->assertDontSee('الصف الثاني')
+        ->assertDontSee('الصف الأول الخاص')
+        ->assertViewHas('classrooms', fn ($classrooms) => $classrooms->total() === 1);
+});
+
+test('classroom creation and editing use the table modal and keep validation context', function () {
+    $teacher = User::factory()->create();
+    $classroom = Classroom::factory()->for($teacher, 'teacher')->create(['name' => 'الصف القديم']);
+    $index = route('teacher.classrooms.index', ['search' => 'الصف']);
+    $this->actingAs($teacher);
+
+    $this->from($index)->post(route('teacher.classrooms.store'), [
+        'name' => '', 'form_context' => 'create',
+    ])->assertRedirect($index)->assertSessionHasErrors('name')->assertSessionHas('_old_input.form_context', 'create');
+
+    $this->from($index)->put(route('teacher.classrooms.update', $classroom), [
+        'name' => '', 'form_context' => 'edit', 'classroom_id' => $classroom->id,
+    ])->assertRedirect($index)->assertSessionHasErrors('name')
+        ->assertSessionHas('_old_input.form_context', 'edit')
+        ->assertSessionHas('_old_input.classroom_id', $classroom->id);
+
+    $this->from($index)->put(route('teacher.classrooms.update', $classroom), [
+        'name' => 'الصف الجديد',
+    ])->assertRedirect($index);
+    expect($classroom->fresh()->name)->toBe('الصف الجديد');
+
+    $this->get(route('teacher.classrooms.index'))->assertSee('الصف الجديد');
+    $this->get('/teacher/classrooms/'.$classroom->id.'/edit')->assertNotFound();
+});
+
+test('invalid classroom name reopens the creation dialog after redirect', function () {
+    $teacher = User::factory()->create();
+    $classroom = Classroom::factory()->for($teacher, 'teacher')->create();
+
+    $this->actingAs($teacher)
+        ->from(route('teacher.classrooms.index'))
+        ->followingRedirects()
+        ->post(route('teacher.classrooms.store'), ['name' => '', 'form_context' => 'create'])
+        ->assertOk()
+        ->assertSee('data-reopen="create"', false);
+
+    $this->actingAs($teacher)
+        ->from(route('teacher.classrooms.index'))
+        ->followingRedirects()
+        ->put(route('teacher.classrooms.update', $classroom), [
+            'name' => '', 'form_context' => 'edit', 'classroom_id' => $classroom->id,
+        ])
+        ->assertOk()
+        ->assertSee('data-reopen="edit"', false)
+        ->assertSee('data-reopen-id="'.$classroom->id.'"', false);
 });
 
 test('deleting a classroom leaves its students available in the teacher roster', function () {
@@ -142,7 +242,9 @@ test('teacher and admin screens render with their new management links', functio
 
     $this->actingAs($teacher)->get(route('teacher.classrooms.index'))->assertOk()->assertSee('صفوفي');
     $this->actingAs($teacher)->get(route('teacher.classrooms.show', $classroom))->assertOk()->assertSee('استيراد طلاب');
-    $this->actingAs($teacher)->get(route('teacher.students.index'))->assertOk()->assertSee($student->name);
+    $this->actingAs($teacher)->get(route('teacher.classrooms.show', $classroom))
+        ->assertOk()->assertSee('إضافة طالب يدويًا')->assertSee('استيراد طلاب من ملف')
+        ->assertDontSee('إضافة طالب من سجلك');
     $this->actingAs($admin)->get(route('admin.teachers.create'))->assertOk()->assertSee('إضافة معلم');
     $this->actingAs($admin)->get(route('admin.users.index', ['role' => 'teacher']))->assertOk()->assertSee($teacher->email)->assertDontSee($admin->email);
 });
@@ -154,9 +256,9 @@ test('teacher resources and links reject other teachers and student accounts', f
     $student = Student::factory()->for($owner, 'teacher')->create();
 
     $this->actingAs($other)->get(route('teacher.classrooms.show', $classroom))->assertForbidden();
-    $this->actingAs($other)->get(route('teacher.students.edit', $student))->assertForbidden();
-    $this->actingAs($other)->post(route('teacher.classrooms.students.store', $classroom), ['student_id' => $student->id])->assertForbidden();
-    $this->actingAs($other)->post(route('teacher.classrooms.students.store', Classroom::factory()->for($other, 'teacher')->create()), ['student_id' => $student->id])->assertSessionHasErrors('student_id');
+    $this->actingAs($other)->get(route('teacher.classrooms.students.edit', [$classroom, $student]))->assertForbidden();
+    $this->actingAs($other)->post(route('teacher.classrooms.students.store', $classroom), ['name' => 'طالب'])->assertForbidden();
+    $this->actingAs($other)->post(route('teacher.classrooms.students.attach', Classroom::factory()->for($other, 'teacher')->create()), ['student_id' => $student->id])->assertSessionHasErrors('student_id');
 
     $studentAccount = User::factory()->studentAccount()->create();
     $this->actingAs($studentAccount)->get(route('teacher.classrooms.index'))->assertForbidden();

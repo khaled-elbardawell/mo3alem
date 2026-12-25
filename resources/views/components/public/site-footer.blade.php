@@ -44,7 +44,7 @@
                 <h2 class="font-black">حسابك</h2>
                 <div class="mt-4 grid gap-3 text-sm font-medium text-slate-300">
                     @auth
-                        <a class="hover:text-white" href="{{ route('dashboard') }}">لوحة التحكم</a>
+                        <a class="hover:text-white" href="{{ route('dashboard') }}">{{ auth()->user()->isAdmin() ? 'مواردي' : 'لوحة المعلم' }}</a>
                         <a class="hover:text-white" href="{{ route('profile.edit') }}">الملف الشخصي</a>
                     @else
                         <a class="hover:text-white" href="{{ route('login') }}">تسجيل الدخول</a>

@@ -1,17 +1,17 @@
 @extends('layouts.admin')
 
-@section('title', 'إضافة أدمن')
+@section('title', 'إضافة مدير')
 
 @section('content')
     <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
             <p class="text-sm font-black text-violet-600">إدارة الحسابات</p>
-            <h1 class="mt-1 text-3xl font-black tracking-tight sm:text-4xl">إضافة أدمن</h1>
+            <h1 class="mt-1 text-3xl font-black tracking-tight sm:text-4xl">إضافة مدير</h1>
             <p class="mt-2 leading-7 text-slate-500">أنشئ حسابًا لإدارة المنصة وحدد حالته عند الإنشاء.</p>
         </div>
         <a class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-violet-200 bg-white px-4 font-bold text-violet-700 hover:bg-violet-50" href="{{ route('admin.users.index', ['tab' => 'admins']) }}">
             <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            الأدمنز
+            المديرون
         </a>
     </div>
 
@@ -52,7 +52,7 @@
 
         <div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row">
             <a class="min-h-12 rounded-xl border border-slate-200 px-6 py-3 text-center font-bold text-slate-600 hover:bg-slate-50" href="{{ route('admin.users.index', ['tab' => 'admins']) }}">إلغاء</a>
-            <button class="min-h-12 rounded-xl bg-violet-700 px-7 font-black text-white hover:bg-violet-800" type="submit">إنشاء أدمن</button>
+            <button class="min-h-12 rounded-xl bg-violet-700 px-7 font-black text-white hover:bg-violet-800" type="submit">إنشاء مدير</button>
         </div>
     </form>
 @endsection

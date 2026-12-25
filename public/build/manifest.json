@@ -32,7 +32,7 @@
     "name": "renderer"
   },
   "resources/css/app.css": {
-    "file": "assets/app-C_cDhVz_.css",
+    "file": "assets/app-DIRyYKEp.css",
     "name": "app",
     "names": [
       "app.css"
@@ -53,11 +53,12 @@
     "src": "resources/fonts/rb/RB-Regular.ttf"
   },
   "resources/js/app.js": {
-    "file": "assets/app-zMvmOD6C.js",
+    "file": "assets/app-CRMUzRHY.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "dynamicImports": [
+      "resources/js/teacher-classrooms.js",
       "resources/js/typing-trainer/index.js",
       "resources/js/smart-board/index.js",
       "resources/js/screen-recorder/index.js"
@@ -73,7 +74,7 @@
     ]
   },
   "resources/js/screen-recorder/index.js": {
-    "file": "assets/screen-recorder-Cc_HWgt7.js",
+    "file": "assets/screen-recorder-B_eW9vC7.js",
     "name": "screen-recorder",
     "src": "resources/js/screen-recorder/index.js",
     "isDynamicEntry": true,
@@ -89,6 +90,12 @@
     "file": "assets/smart-board-_GdShzCs.js",
     "name": "smart-board",
     "src": "resources/js/smart-board/index.js",
+    "isDynamicEntry": true
+  },
+  "resources/js/teacher-classrooms.js": {
+    "file": "assets/teacher-classrooms-DV4I-ZFb.js",
+    "name": "teacher-classrooms",
+    "src": "resources/js/teacher-classrooms.js",
     "isDynamicEntry": true
   },
   "resources/js/typing-trainer/index.js": {

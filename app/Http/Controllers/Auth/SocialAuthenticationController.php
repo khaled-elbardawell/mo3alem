@@ -65,7 +65,13 @@ class SocialAuthenticationController extends Controller
 
         $this->metrics->recordActiveUser($user);
 
-        return redirect()->intended(route('home'));
+        $destination = match (true) {
+            $user->isAdmin() => route('admin.dashboard'),
+            $user->isTeacher() => route('dashboard'),
+            default => route('home'),
+        };
+
+        return redirect()->intended($destination);
     }
 
     private function isConfigured(SocialProvider $provider): bool

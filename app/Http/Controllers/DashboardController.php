@@ -53,6 +53,14 @@ class DashboardController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        return view('users.dashboard', compact('items', 'search', 'section', 'sort'));
+        $summary = $request->user()->isTeacher() && $section === 'competitions'
+            ? [
+                'classrooms' => $request->user()->classrooms()->count(),
+                'students' => $request->user()->students()->count(),
+                'competitions' => $request->user()->competitions()->count(),
+            ]
+            : [];
+
+        return view('users.dashboard', compact('items', 'search', 'section', 'sort', 'summary'));
     }
 }

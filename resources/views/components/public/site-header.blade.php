@@ -45,7 +45,7 @@
                         <a class="flex items-center gap-3 rounded-xl px-3.5 py-3 hover:bg-violet-50"
                             href="{{ route('dashboard') }}">
                             <i class="fa-solid fa-table-columns w-5 text-center text-violet-600" aria-hidden="true"></i>
-                            لوحة التحكم
+                            {{ auth()->user()->isAdmin() ? 'مواردي' : 'لوحة المعلم' }}
                         </a>
                         <a class="flex items-center gap-3 rounded-xl px-3.5 py-3 hover:bg-violet-50"
                             href="{{ route('profile.edit') }}">
@@ -54,7 +54,6 @@
                         </a>
                         @if (auth()->user()->isTeacher())
                             <a class="rounded-xl px-3.5 py-3 hover:bg-violet-50" href="{{ route('teacher.classrooms.index') }}">صفوفي</a>
-                            <a class="rounded-xl px-3.5 py-3 hover:bg-violet-50" href="{{ route('teacher.students.index') }}">سجل الطلاب</a>
                         @endif
                         @if (auth()->user()->isAdmin())
                             <a class="flex items-center gap-3 rounded-xl px-3.5 py-3 hover:bg-violet-50"
@@ -116,7 +115,7 @@
         <div class="mt-2 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3">
             @auth
                 <a class="rounded-xl bg-violet-700 px-4 py-3 text-center font-extrabold text-white"
-                    href="{{ route('dashboard') }}">لوحة التحكم</a>
+                    href="{{ route('dashboard') }}">{{ auth()->user()->isAdmin() ? 'مواردي' : 'لوحة المعلم' }}</a>
                 <a class="rounded-xl border border-violet-200 px-4 py-3 text-center font-extrabold text-violet-800"
                     href="{{ route('profile.edit') }}">حسابي</a>
                 @if (auth()->user()->isTeacher())

@@ -3,7 +3,6 @@
 namespace App\Http\Responses;
 
 use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
-use Laravel\Fortify\Fortify;
 use Symfony\Component\HttpFoundation\Response;
 
 class LoginResponse implements LoginResponseContract
@@ -27,6 +26,12 @@ class LoginResponse implements LoginResponseContract
             );
         }
 
-        return redirect()->intended(Fortify::redirects('login'));
+        $destination = match (true) {
+            $request->user()?->isAdmin() => route('admin.dashboard'),
+            $request->user()?->isTeacher() => route('dashboard'),
+            default => route('home'),
+        };
+
+        return redirect()->intended($destination);
     }
 }

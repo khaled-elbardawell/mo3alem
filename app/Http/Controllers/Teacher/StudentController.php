@@ -4,55 +4,39 @@ namespace App\Http\Controllers\Teacher;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Teacher\StudentRequest;
+use App\Models\Classroom;
 use App\Models\Student;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class StudentController extends Controller
 {
-    public function index(Request $request): View
+    public function store(StudentRequest $request, Classroom $classroom): RedirectResponse
     {
-        Gate::authorize('viewAny', Student::class);
-
-        $students = $request->user()->students()->withTrashed()->withCount('classrooms')
-            ->orderBy('name')->paginate(30);
-
-        return view('teacher.students.index', compact('students'));
-    }
-
-    public function store(StudentRequest $request): RedirectResponse
-    {
-        $data = $request->validated();
-
-        DB::transaction(function () use ($request, $data): void {
-            $student = $request->user()->students()->create(['name' => $data['name']]);
-
-            if (! empty($data['classroom_id'])) {
-                $classroom = $request->user()->classrooms()->findOrFail($data['classroom_id']);
-                $classroom->students()->attach($student->id, ['teacher_id' => $request->user()->id]);
-            }
+        DB::transaction(function () use ($request, $classroom): void {
+            $student = $request->user()->students()->create($request->validated());
+            $classroom->students()->attach($student->id, ['teacher_id' => $request->user()->id]);
         });
 
-        return redirect()->to($request->filled('classroom_id')
-            ? route('teacher.classrooms.show', $request->integer('classroom_id'))
-            : route('teacher.students.index'))->with('status', 'أُضيف الطالب.');
+        return redirect()->route('teacher.classrooms.show', $classroom)->with('status', 'أُضيف الطالب إلى الصف.');
     }
 
-    public function edit(Student $student): View
+    public function edit(Classroom $classroom, Student $student): View
     {
+        Gate::authorize('view', $classroom);
         Gate::authorize('update', $student);
+        abort_unless($classroom->students()->whereKey($student->id)->exists(), 404);
 
-        return view('teacher.students.edit', compact('student'));
+        return view('teacher.students.edit', compact('classroom', 'student'));
     }
 
-    public function update(StudentRequest $request, Student $student): RedirectResponse
+    public function update(StudentRequest $request, Classroom $classroom, Student $student): RedirectResponse
     {
         $student->update(['name' => $request->validated('name')]);
 
-        return redirect()->route('teacher.students.index')->with('status', 'حُدّث الطالب.');
+        return redirect()->route('teacher.classrooms.show', $classroom)->with('status', 'حُدّث الطالب.');
     }
 
     public function destroy(Student $student): RedirectResponse
@@ -68,6 +52,6 @@ class StudentController extends Controller
         Gate::authorize('restore', $student);
         $student->restore();
 
-        return redirect()->route('teacher.students.index')->with('status', 'استُعيد الطالب.');
+        return redirect()->route('teacher.classrooms.index')->with('status', 'استُعيد الطالب.');
     }
 }

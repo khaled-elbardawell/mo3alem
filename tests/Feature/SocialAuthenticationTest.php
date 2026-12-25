@@ -60,7 +60,7 @@ test('a guest can register and login with a social provider', function (SocialPr
 
     $user = User::query()->where('email', "{$provider->value}@example.com")->firstOrFail();
 
-    $response->assertRedirect(route('home'));
+    $response->assertRedirect(route('dashboard'));
     $this->assertAuthenticatedAs($user);
     expect($user->hasVerifiedEmail())->toBeTrue()
         ->and($user->{$provider->userIdColumn()})->toBe("{$provider->value}-123")
@@ -78,7 +78,7 @@ test('an existing social identity can login without changing its local email', f
     ]));
 
     $this->get(route('social.callback', ['provider' => $provider->value]))
-        ->assertRedirect(route('home'));
+        ->assertRedirect(route('dashboard'));
 
     $this->assertAuthenticatedAs($user);
     expect($user->fresh()->email)->toBe($user->email);
@@ -93,7 +93,7 @@ test('an existing active account is linked and logged in by matching social emai
     ]));
 
     $this->get(route('social.callback', ['provider' => $provider->value]))
-        ->assertRedirect(route('home'));
+        ->assertRedirect(route('dashboard'));
 
     $this->assertAuthenticatedAs($user);
     $linkedUser = $user->fresh();

@@ -369,7 +369,7 @@
                         ما فائدة إنشاء حساب في المنصة؟
                         <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-violet-100 text-sm text-violet-700 transition-[transform,background-color,color] duration-300 group-open:rotate-45 group-open:bg-violet-700 group-open:text-white [.is-closing_&]:rotate-0"><i class="fa-solid fa-plus" aria-hidden="true"></i></span>
                     </summary>
-                    <p class="mt-4 overflow-hidden border-t border-violet-100 pt-4 font-medium leading-8 text-slate-600">يتيح لك الحساب حفظ قوائم العجلة ونتائجها ومسابقاتك ورموز QR والشهادات، ثم الرجوع إليها وتعديلها من لوحة التحكم بدل البدء من جديد في كل مرة.</p>
+                    <p class="mt-4 overflow-hidden border-t border-violet-100 pt-4 font-medium leading-8 text-slate-600">يتيح لك الحساب حفظ قوائم العجلة ونتائجها ومسابقاتك ورموز QR والشهادات، ثم الرجوع إليها وتعديلها من لوحة المعلم بدل البدء من جديد في كل مرة.</p>
                 </details>
                 <details class="group overflow-hidden rounded-2xl border border-violet-100 bg-[#fbfbff] p-5 transition-[transform,border-color,background-color,box-shadow] duration-300 open:-translate-y-0.5 open:border-violet-200 open:bg-white open:shadow-[0_16px_38px_rgba(76,29,149,0.09)]" data-reveal>
                     <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-black text-[#111a35] select-none [&::-webkit-details-marker]:hidden">
@@ -390,7 +390,7 @@
                         هل يمكنني تعديل ما حفظته بدل إنشائه من جديد؟
                         <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-violet-100 text-sm text-violet-700 transition-[transform,background-color,color] duration-300 group-open:rotate-45 group-open:bg-violet-700 group-open:text-white [.is-closing_&]:rotate-0"><i class="fa-solid fa-plus" aria-hidden="true"></i></span>
                     </summary>
-                    <p class="mt-4 overflow-hidden border-t border-violet-100 pt-4 font-medium leading-8 text-slate-600">نعم. بعد تسجيل الدخول يمكنك فتح العناصر المحفوظة من لوحة التحكم، تحديث القوائم أو التصميم والإعدادات، ثم حفظ النسخة المعدلة ومتابعة العمل عليها لاحقًا.</p>
+                    <p class="mt-4 overflow-hidden border-t border-violet-100 pt-4 font-medium leading-8 text-slate-600">نعم. بعد تسجيل الدخول يمكنك فتح العناصر المحفوظة من لوحة المعلم، تحديث القوائم أو التصميم والإعدادات، ثم حفظ النسخة المعدلة ومتابعة العمل عليها لاحقًا.</p>
                 </details>
             </div>
         </div>

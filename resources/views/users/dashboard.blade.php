@@ -1,11 +1,12 @@
-@extends('layouts.app')
+@extends(auth()->user()->isAdmin() ? 'layouts.admin' : 'layouts.teacher')
 
-@section('title', 'لوحة مواردي')
+@section('title', auth()->user()->isAdmin() ? 'مواردي' : 'لوحة المعلم')
 
 @section('content')
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-            <h1 class="text-3xl font-black">لوحة مواردي</h1>
+            <div class="text-sm font-black text-violet-600">{{ auth()->user()->isAdmin() ? 'مواردي' : 'مرحبًا، ' . auth()->user()->name }}</div>
+            <h1 class="mt-1 text-3xl font-black">{{ auth()->user()->isAdmin() ? 'مواردي' : 'لوحة المعلم' }}</h1>
             <p class="mt-2 text-slate-500">أدر مسابقاتك وقوائمك وروابطك وتصاميم QR وشهاداتك من مكان واحد.</p>
         </div>
         <a class="rounded-xl bg-violet-700 px-5 py-3 font-black text-white hover:bg-violet-800"
@@ -33,26 +34,32 @@
         </div>
     @endunless
 
-    <nav class="mt-7 grid grid-cols-2 gap-2 rounded-2xl border border-violet-100 bg-violet-50 p-2 sm:grid-cols-5"
-        aria-label="أقسام حسابي">
-        @foreach([
-            ['section' => 'competitions', 'label' => 'مسابقاتي', 'icon' => 'fa-trophy'],
-            ['section' => 'lists', 'label' => 'قوائم الأسماء', 'icon' => 'fa-list'],
-            ['section' => 'links', 'label' => 'روابطي', 'icon' => 'fa-link'],
-            ['section' => 'qr', 'label' => 'رموز QR', 'icon' => 'fa-qrcode'],
-            ['section' => 'certificates', 'label' => 'شهاداتي', 'icon' => 'fa-award'],
-            ['section' => 'boards', 'label' => 'سبوراتي', 'icon' => 'fa-chalkboard'],
-        ] as $tab)
-            <a @class([
-                'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-2 text-center text-sm font-black transition sm:px-4 sm:text-base',
-                'bg-white text-violet-700 shadow-sm' => $section === $tab['section'],
-                'text-slate-600 hover:bg-white/70' => $section !== $tab['section'],
-            ]) href="{{ route('dashboard', ['section' => $tab['section']]) }}">
-                <i class="fa-solid {{ $tab['icon'] }}" aria-hidden="true"></i>
-                <span>{{ $tab['label'] }}</span>
-            </a>
-        @endforeach
-    </nav>
+    @if($section === 'competitions' && auth()->user()->isTeacher())
+        <div class="mt-7 grid gap-3 sm:grid-cols-3">
+            @foreach([
+                ['label' => 'صفوفي', 'value' => $summary['classrooms'], 'route' => 'teacher.classrooms.index', 'icon' => 'fa-chalkboard-user'],
+                ['label' => 'طلابي', 'value' => $summary['students'], 'route' => 'teacher.classrooms.index', 'icon' => 'fa-user-graduate'],
+                ['label' => 'مسابقاتي', 'value' => $summary['competitions'], 'route' => 'dashboard', 'icon' => 'fa-trophy'],
+            ] as $stat)
+                <a class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-violet-300 hover:shadow-md" href="{{ route($stat['route']) }}">
+                    <div><p class="text-sm font-bold text-slate-500">{{ $stat['label'] }}</p><p class="mt-2 text-3xl font-black">{{ number_format($stat['value']) }}</p></div>
+                    <span class="grid size-12 place-items-center rounded-2xl bg-violet-100 text-lg text-violet-700"><i class="fa-solid {{ $stat['icon'] }}" aria-hidden="true"></i></span>
+                </a>
+            @endforeach
+        </div>
+        <div class="mt-5 flex flex-wrap gap-3">
+            <a class="rounded-xl border border-violet-200 bg-white px-4 py-3 text-sm font-black text-violet-700 hover:bg-violet-50" href="{{ route('teacher.classrooms.index') }}">إدارة الصفوف</a>
+            <a class="rounded-xl border border-violet-200 bg-white px-4 py-3 text-sm font-black text-violet-700 hover:bg-violet-50" href="{{ route('teacher.classrooms.index') }}">إضافة طلاب إلى صف</a>
+            <a class="rounded-xl border border-violet-200 bg-white px-4 py-3 text-sm font-black text-violet-700 hover:bg-violet-50" href="{{ route('tools.wheel') }}">إنشاء مسابقة</a>
+        </div>
+    @endif
+
+    <div class="mt-8 flex items-center justify-between gap-3">
+        <h2 class="text-xl font-black">{{ [
+            'competitions' => 'مسابقاتي', 'lists' => 'قوائم الأسماء', 'links' => 'روابطي',
+            'qr' => 'رموز QR', 'certificates' => 'شهاداتي', 'boards' => 'السبورات',
+        ][$section] }}</h2>
+    </div>
 
     <form class="mt-4 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-[1fr_220px_auto]" method="GET">
         <input type="hidden" name="section" value="{{ $section }}">
@@ -192,8 +199,12 @@
                     </div>
                     <div class="mt-5 grid gap-2">
                         <a class="rounded-xl bg-violet-700 px-4 py-2.5 text-center font-bold text-white hover:bg-violet-800" href="{{ $primaryUrl }}">
-                            {{ in_array($section, ['qr', 'certificates'], true) ? 'فتح وتعديل التصميم' : ($section === 'links' ? 'الإحصائيات والتعديل' : 'عرض التفاصيل') }}
-                            {{ $section === 'boards' ? 'فتح السبورة' : (in_array($section, ['qr', 'certificates'], true) ? 'فتح وتعديل التصميم' : 'عرض التفاصيل') }}
+                            {{ match ($section) {
+                                'boards' => 'فتح السبورة',
+                                'qr', 'certificates' => 'فتح وتعديل التصميم',
+                                'links' => 'الإحصائيات والتعديل',
+                                default => 'عرض التفاصيل',
+                            } }}
                         </a>
                         @if(in_array($section, ['competitions', 'lists'], true))
                             <a class="rounded-xl border border-violet-200 px-4 py-2.5 text-center font-bold text-violet-700 hover:bg-violet-50"

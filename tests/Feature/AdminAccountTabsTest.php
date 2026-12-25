@@ -15,7 +15,7 @@ test('account tabs show only teachers or admins and keep legacy role links usefu
         ->assertDontSee($admin->email)
         ->assertDontSee($studentAccount->email)
         ->assertSee('المعلمون')
-        ->assertSee('الأدمنز')
+        ->assertSee('المديرون')
         ->assertSee(route('admin.teachers.create'));
 
     $this->actingAs($admin)->get(route('admin.users.index', ['tab' => 'admins']))
@@ -40,7 +40,7 @@ test('admin creation screen creates an admin and returns to its tab', function (
 
     $this->actingAs($admin)->get(route('admin.users.create'))
         ->assertOk()
-        ->assertSee('إضافة أدمن')
+        ->assertSee('إضافة مدير')
         ->assertSee('name="role" value="admin"', false)
         ->assertDontSee('value="user"', false);
 

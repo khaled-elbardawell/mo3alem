@@ -2,11 +2,10 @@
 
 namespace App\Http\Requests\Teacher;
 
+use App\Models\Classroom;
 use App\Models\Student;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class StudentRequest extends FormRequest
 {
@@ -16,8 +15,18 @@ class StudentRequest extends FormRequest
     public function authorize(): bool
     {
         $student = $this->route('student');
+        $classroom = $this->route('classroom');
 
-        return $this->user()?->can($student instanceof Student ? 'update' : 'create', $student ?? Student::class) ?? false;
+        if (! $classroom instanceof Classroom || ! ($this->user()?->can('update', $classroom) ?? false)) {
+            return false;
+        }
+
+        if ($student instanceof Student) {
+            return $this->user()->can('update', $student)
+                && $classroom->students()->whereKey($student->id)->exists();
+        }
+
+        return $this->user()->can('create', Student::class);
     }
 
     /**
@@ -29,11 +38,6 @@ class StudentRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:120'],
-            'classroom_id' => [
-                'sometimes', 'nullable', 'integer',
-                Rule::exists('classrooms', 'id')->where(fn (Builder $query): Builder => $query
-                    ->where('teacher_id', $this->user()->id)->whereNull('deleted_at')),
-            ],
         ];
     }
 }
