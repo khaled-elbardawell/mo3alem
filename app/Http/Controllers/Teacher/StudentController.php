@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Teacher\StudentRequest;
 use App\Models\Classroom;
 use App\Models\Student;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -13,12 +14,18 @@ use Illuminate\View\View;
 
 class StudentController extends Controller
 {
-    public function store(StudentRequest $request, Classroom $classroom): RedirectResponse
+    public function store(StudentRequest $request, Classroom $classroom): RedirectResponse|JsonResponse
     {
-        DB::transaction(function () use ($request, $classroom): void {
+        $student = DB::transaction(function () use ($request, $classroom): Student {
             $student = $request->user()->students()->create($request->validated());
             $classroom->students()->attach($student->id, ['teacher_id' => $request->user()->id]);
+
+            return $student;
         });
+
+        if ($request->expectsJson()) {
+            return response()->json(['data' => ['id' => $student->id, 'name' => $student->name]], 201);
+        }
 
         return redirect()->route('teacher.classrooms.show', $classroom)->with('status', 'أُضيف الطالب إلى الصف.');
     }
@@ -32,9 +39,13 @@ class StudentController extends Controller
         return view('teacher.students.edit', compact('classroom', 'student'));
     }
 
-    public function update(StudentRequest $request, Classroom $classroom, Student $student): RedirectResponse
+    public function update(StudentRequest $request, Classroom $classroom, Student $student): RedirectResponse|JsonResponse
     {
         $student->update(['name' => $request->validated('name')]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['data' => ['id' => $student->id, 'name' => $student->name]]);
+        }
 
         return redirect()->route('teacher.classrooms.show', $classroom)->with('status', 'حُدّث الطالب.');
     }

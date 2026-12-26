@@ -5,6 +5,18 @@
         description="أضف الأسماء وأدر العجلة لاختيار اسم عشوائي بسرعة ووضوح داخل الصف." current="عجلة الأسماء"
         icon="fa-dharmachakra" />
 
+    @auth
+        @if(auth()->user()->isTeacher())
+            <x-public.teacher-workspace-drawer work-title="مسابقاتي" />
+        @endif
+    @else
+        <div class="mx-auto flex w-[min(calc(100%_-_2rem),1760px)] items-center justify-between gap-3 py-3 text-sm">
+            <span class="font-bold text-slate-600">استخدم العجلة مباشرة دون حساب.</span>
+            <a class="font-black text-violet-700 underline" href="{{ route('login') }}">استدعاء صف محفوظ</a>
+        </div>
+    @endauth
+
+
     <div
         class="m-0 max-w-full overflow-x-hidden bg-[radial-gradient(circle_at_18%_8%,rgba(124,58,237,0.08),transparent_32%),radial-gradient(circle_at_80%_16%,rgba(99,102,241,0.06),transparent_30%),#fff] font-['Tajawal',system-ui,-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[#111827] before:pointer-events-none before:fixed before:inset-0 before:content-[''] before:bg-[linear-gradient(rgba(109,40,217,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(109,40,217,0.035)_1px,transparent_1px)] before:bg-[size:44px_44px] before:[mask-image:linear-gradient(to_bottom,#000_0%,transparent_65%)] [&_a]:text-inherit [&_a]:no-underline [&_a]:[-webkit-tap-highlight-color:transparent] [&_button]:font-[inherit] [&_button]:[-webkit-tap-highlight-color:transparent] [&_input]:font-[inherit] [&_summary]:font-[inherit] [&_summary]:[-webkit-tap-highlight-color:transparent] [&_a:focus-visible]:outline-0 [&_a:focus-visible]:shadow-[0_0_0_4px_rgba(124,58,237,0.16)] [&_button:focus-visible]:outline-0 [&_button:focus-visible]:shadow-[0_0_0_4px_rgba(124,58,237,0.16)] [&_input:focus-visible]:outline-0 [&_input:focus-visible]:shadow-[0_0_0_4px_rgba(124,58,237,0.16)] [&_summary:focus-visible]:outline-0 [&_summary:focus-visible]:shadow-[0_0_0_4px_rgba(124,58,237,0.16)] [&_.confetti]:pointer-events-none [&_.confetti]:fixed [&_.confetti]:z-[109] [&_.confetti]:h-[18px] [&_.confetti]:w-2.5 [&_.confetti]:rounded-[3px] [&_.confetti]:opacity-0 [&_.confetti]:animate-confetti-burst min-h-[calc(100vh-5rem)] pb-12">
         <div id="wheelAppConfig" hidden
@@ -36,7 +48,7 @@
                     </span>
                     <span class="wheel-tool__copy grid min-w-0 gap-0.5 max-[620px]:gap-0">
                         <strong>مسابقة جديدة</strong>
-                        <small>ابدأ من قائمة أسماء</small>
+                        <small>اختر صفًا أو أضف أسماء</small>
                     </span>
                 </button>
 
@@ -195,7 +207,7 @@
                     <div class="mode-hint my-3 mb-3.5 rounded-[14px] bg-[#f4efff] px-[13px] py-[11px] text-sm leading-relaxed font-extrabold text-[#1e293b]"
                         id="modeHint">
                         @auth
-                            وضع الحفظ: ابدأ من «مسابقاتي»، ثم اختر قائمة الأسماء وشاهد سجل النتائج لكل لفة.
+                            اختر صفك من «إدارة» أو أضف أسماء مؤقتة، ثم ابدأ المسابقة.
                         @else
                             وضع الضيف: استخدم العجلة مباشرة بدون حفظ دائم.
                         @endauth
@@ -207,7 +219,7 @@
                             <h3 class="m-0 text-base font-black text-slate-900" id="cloudSaveTitle">تسجيل الدخول مطلوب</h3>
                             <div class="mt-3 grid gap-3" id="guestSaveActions">
                                 <div class="rounded-xl bg-violet-50 p-3 text-sm leading-6 text-slate-700">
-                                    سجّل الدخول لحفظ قوائم الأسماء وفتحها من أي جهاز. ستبقى مسودتك الحالية محفوظة
+                                    سجّل الدخول لاستدعاء صفوفك وحفظ مسابقاتك. ستبقى مسودتك الحالية محفوظة
                                     على هذا الجهاز بعد تسجيل الدخول.
                                 </div>
                                 <a class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-violet-700 px-3 py-2.5 text-center text-sm font-black text-white!"
@@ -225,21 +237,7 @@
                     @endguest
 
                     @auth
-                        <nav class="mb-3.5 grid grid-cols-2 gap-2 rounded-2xl border border-violet-100 bg-violet-50 p-2 [&_button]:inline-flex [&_button]:min-h-11 [&_button]:items-center [&_button]:justify-center [&_button]:gap-2 [&_button]:rounded-xl [&_button]:px-3 [&_button]:text-sm [&_button]:font-black [&_button]:text-slate-600 [&_button]:transition [&_button]:hover:bg-white/70 [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-2 [&_button]:focus-visible:outline-violet-600 [&_button.active]:bg-white [&_button.active]:text-violet-700 [&_button.active]:shadow-sm [&_button]:disabled:cursor-wait [&_button]:disabled:opacity-60"
-                            id="saveWorkspaceTabs" aria-label="أقسام وضع الحفظ">
-                            <button @class(['active' => blank($wheelConfig['savedWheel'])]) id="competitionsWorkspaceTab" type="button"
-                                data-save-workspace="competitions"
-                                aria-pressed="{{ blank($wheelConfig['savedWheel']) ? 'true' : 'false' }}">
-                                <i class="fa-solid fa-trophy" aria-hidden="true"></i>
-                                مسابقاتي
-                            </button>
-                            <button @class(['active' => filled($wheelConfig['savedWheel'])]) id="listsWorkspaceTab" type="button"
-                                data-save-workspace="lists"
-                                aria-pressed="{{ filled($wheelConfig['savedWheel']) ? 'true' : 'false' }}">
-                                <i class="fa-solid fa-list" aria-hidden="true"></i>
-                                قوائم الأسماء
-                            </button>
-                        </nav>
+
 
                         <section @class([
                             'grid gap-3.5',
@@ -300,76 +298,10 @@
                             </div>
                         </section>
 
-                        <section @class([
-                            'grid gap-3.5',
-                            'hidden' => blank($wheelConfig['savedWheel']),
-                        ]) id="savedWheelsBrowser"
-                            aria-labelledby="savedWheelsBrowserTitle">
-                            <div class="flex items-center justify-between gap-3">
-                                <div>
-                                    <h3 class="m-0 text-lg font-black text-slate-900" id="savedWheelsBrowserTitle">قوائمي
-                                        المحفوظة</h3>
-                                    <p class="mt-1 text-xs font-bold text-slate-500">ابحث عن قائمة أو أنشئ واحدة جديدة للبدء.
-                                    </p>
-                                </div>
-                                <button
-                                    class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-3.5 text-sm font-black text-white shadow-sm transition hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-55"
-                                    id="createSavedWheelBtn" type="button" @disabled(!auth()->user()->hasVerifiedEmail())>
-                                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                                    قائمة جديدة
-                                </button>
-                            </div>
 
-                            <label class="relative block">
-                                <span class="sr-only">البحث في القوائم المحفوظة</span>
-                                <i class="fa-solid fa-magnifying-glass pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-slate-400"
-                                    aria-hidden="true"></i>
-                                <input
-                                    class="min-h-12 w-full rounded-xl border border-slate-200 bg-white pr-10 pl-3.5 text-sm font-bold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
-                                    id="savedWheelsSearch" type="search" maxlength="120" autocomplete="off"
-                                    placeholder="ابحث باسم القائمة…" />
-                            </label>
-
-                            @unless (auth()->user()->hasVerifiedEmail())
-                                <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900"
-                                    id="unverifiedSaveActions">
-                                    يمكنك تحميل قوائمك، ولإنشاء قائمة أو حفظ تعديلاتك يلزم تفعيل بريدك أولًا.
-                                    <a class="font-black underline" href="{{ route('verification.notice') }}">تفعيل البريد</a>
-                                </div>
-                            @endunless
-
-                            <p class="m-0 min-h-5 text-xs font-bold text-slate-500" id="savedWheelsStatus" role="status"
-                                aria-live="polite"></p>
-
-                            <div class="grid max-h-[410px] gap-2.5 overflow-y-auto pe-1" id="savedWheelsCards"></div>
-
-                            <div class="hidden min-h-36 place-items-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 text-center"
-                                id="savedWheelsEmpty">
-                                <div class="grid justify-items-center gap-2 text-slate-500">
-                                    <span class="grid h-11 w-11 place-items-center rounded-full bg-violet-100 text-violet-700">
-                                        <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-                                    </span>
-                                    <strong class="text-sm font-black text-slate-800">لا توجد قوائم مطابقة</strong>
-                                    <span class="text-xs font-bold">أنشئ قائمة جديدة أو غيّر عبارة البحث.</span>
-                                </div>
-                            </div>
-
-                            <div class="hidden items-center justify-center gap-2 py-3 text-sm font-black text-violet-700"
-                                id="savedWheelsLoader" role="status">
-                                <i class="fa-solid fa-spinner animate-spin" aria-hidden="true"></i>
-                                جارٍ تحميل القوائم…
-                            </div>
-                            <div class="h-px" id="savedWheelsSentinel" aria-hidden="true"></div>
-                        </section>
                     @endauth
 
-                    <div @class([
-                        'wheel-editor',
-                        'hidden' =>
-                            auth()->check() &&
-                            blank($wheelConfig['savedWheel']) &&
-                            blank($wheelConfig['competition']),
-                    ]) id="wheelEditor">
+                    <div class="wheel-editor" id="wheelEditor">
                         @auth
                             <div class="mb-3.5 grid gap-2.5" id="savedWheelEditorHeader">
                                 <button
@@ -612,11 +544,11 @@
                         class="mt-3 mb-0 text-[clamp(24px,3vw,34px)] leading-[1.35] font-black text-[#1e293b] max-[620px]:text-2xl">
                         استخدم وضع الحفظ إذا كنت تستخدم العجلة باستمرار</h2>
                     <p class="mt-2.5 mb-5 leading-[1.8] font-bold text-[#475467]">
-                        احفظ القوائم والنتائج وارجع لها لاحقًا من أي جهاز بعد تسجيل الدخول.
+                        احفظ مسابقاتك ونتائجها وارجع لها لاحقًا من أي جهاز بعد تسجيل الدخول.
                     </p>
                     <div class="save-mode__flow mb-[18px] grid grid-cols-3 gap-2.5 max-[620px]:grid-cols-1 [&_span]:flex [&_span]:min-h-[58px] [&_span]:items-center [&_span]:gap-2.5 [&_span]:border-y [&_span]:border-[rgba(51,65,85,0.12)] [&_span]:px-[13px] [&_span]:py-[11px] [&_span]:leading-[1.4] [&_span]:font-black [&_span]:text-[#1e293b] [&_strong]:text-lg [&_strong]:font-black [&_strong]:text-[#f59e0b]"
                         aria-label="مميزات وضع الحفظ">
-                        <span><strong>01</strong> قوائمك تبقى جاهزة</span>
+                        <span><strong>01</strong> صفوفك تبقى جاهزة</span>
                         <span><strong>02</strong> النتائج تحفظ بالترتيب</span>
                         <span><strong>03</strong> الرجوع لها أسرع</span>
                     </div>
@@ -625,7 +557,7 @@
                         class="save-mode__actions flex flex-wrap items-center gap-3.5 max-[1180px]:justify-center max-[620px]:grid max-[620px]:justify-items-center">
                         @auth
                             <a class="btn btn--primary inline-flex min-h-11 items-center justify-center gap-[9px] rounded-xl bg-violet-700 px-5 py-2 font-extrabold text-white!"
-                                href="{{ route('dashboard') }}">إدارة مسابقاتي وقوائمي <i
+                                href="{{ route('teacher.classrooms.index') }}">إدارة صفوفي <i
                                     class="fa-solid fa-bookmark"></i></a>
                         @else
                             <a class="btn btn--primary inline-flex min-h-11 items-center justify-center gap-[9px] rounded-xl bg-violet-700 px-5 py-2 font-extrabold text-white!"
@@ -770,7 +702,7 @@
                             <h3 class="m-0 text-xl font-black text-slate-900" id="createCompetitionDialogTitle">مسابقة جديدة
                             </h3>
                             <p class="mt-1 text-sm font-bold leading-6 text-slate-500">
-                                اكتب اسم المسابقة، ثم اختر قائمة جاهزة أو أنشئ قائمة جديدة.
+                                اكتب اسم المسابقة؛ ستُحفظ أسماء الطلاب الحالية ونتائج اللفات.
                             </p>
                         </div>
                         <button
@@ -790,54 +722,8 @@
                                     placeholder="مثال: مسابقة حفظ سورة الملك">
                             </label>
 
-                            <fieldset class="grid gap-3">
-                                <legend class="mb-2 text-sm font-black text-slate-700">قائمة المشاركين</legend>
-                                <div class="grid grid-cols-2 gap-2">
-                                    <label
-                                        class="flex min-h-12 items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3 text-sm font-black text-violet-800">
-                                        <input class="accent-violet-700" type="radio" name="competitionListMode"
-                                            value="existing" checked>
-                                        اختيار قائمة محفوظة
-                                    </label>
-                                    <label
-                                        class="flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-black text-slate-700">
-                                        <input class="accent-violet-700" type="radio" name="competitionListMode"
-                                            value="new">
-                                        إنشاء قائمة جديدة
-                                    </label>
-                                </div>
-                            </fieldset>
-
-                            <div class="grid gap-2.5" id="competitionExistingListPanel">
-                                <label class="relative block">
-                                    <span class="sr-only">البحث عن قائمة للمسابقة</span>
-                                    <i class="fa-solid fa-magnifying-glass pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-slate-400"
-                                        aria-hidden="true"></i>
-                                    <input
-                                        class="min-h-11 w-full rounded-xl border border-slate-200 pr-10 pl-3 text-sm font-bold outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
-                                        id="competitionListSearch" type="search" maxlength="120" autocomplete="off"
-                                        placeholder="ابحث عن قائمة…" />
-                                </label>
-                                <div class="grid max-h-48 gap-2 overflow-y-auto rounded-xl border border-slate-100 bg-slate-50 p-2"
-                                    id="competitionListChoices" role="radiogroup" aria-label="القوائم المحفوظة"></div>
-                                <button
-                                    class="hidden min-h-10 rounded-xl border border-slate-200 bg-white text-sm font-black text-violet-700 hover:bg-violet-50"
-                                    id="loadMoreCompetitionListsBtn" type="button">تحميل المزيد</button>
-                                <p class="m-0 text-xs font-bold text-slate-500" id="competitionListsStatus" role="status"
-                                    aria-live="polite"></p>
-                            </div>
-
-                            <div class="hidden gap-1.5" id="competitionNewListPanel">
-                                <label class="grid gap-1.5 text-sm font-black text-slate-700">
-                                    اسم قائمة المشاركين الجديدة
-                                    <input
-                                        class="min-h-12 rounded-xl border border-slate-200 px-3.5 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
-                                        id="competitionNewListTitle" maxlength="120" autocomplete="off"
-                                        placeholder="مثال: طلاب الصف الخامس">
-                                </label>
-                                <p class="m-0 text-xs font-bold leading-5 text-slate-500">
-                                    ستُنشأ القائمة فارغة، وبعد فتح المسابقة يمكنك إضافة الأسماء يدويًا أو استيرادها من ملف.
-                                </p>
+                            <div class="rounded-xl border border-violet-100 bg-violet-50 p-3 text-sm font-bold leading-6 text-violet-900" id="competitionSourceSummary">
+                                ستُستخدم الأسماء الحالية. يمكنك استدعاء صف من زر «إدارة» قبل إنشاء المسابقة.
                             </div>
 
                             <p class="m-0 min-h-5 text-xs font-bold text-slate-500" id="createCompetitionStatus"
@@ -863,61 +749,7 @@
                 </form>
             </dialog>
 
-            <dialog
-                class="fixed inset-0 m-auto max-h-[calc(100dvh_-_32px)] overflow-y-auto rounded-3xl border-0 p-0 text-right shadow-[0_30px_100px_rgba(17,24,39,0.28)] backdrop:bg-slate-950/45 backdrop:backdrop-blur-[4px]"
-                id="createSavedWheelDialog" aria-labelledby="createSavedWheelDialogTitle">
-                <form class="w-[min(440px,calc(100vw_-_32px))] p-5 sm:p-6" id="createSavedWheelForm">
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <h3 class="m-0 text-xl font-black text-slate-900" id="createSavedWheelDialogTitle">إنشاء قائمة
-                                جديدة</h3>
-                            <p class="mt-1 text-sm font-bold leading-6 text-slate-500">
-                                اكتب اسمًا واضحًا للقائمة. ستُفتح فارغة لتضيف الأسماء يدويًا أو من ملف.
-                            </p>
-                        </div>
-                        <button
-                            class="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900"
-                            type="button" data-close-dialog aria-label="إغلاق نافذة إنشاء القائمة">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                    </div>
 
-                    @if (auth()->user()->hasVerifiedEmail())
-                        <div class="mt-5 grid gap-4">
-                            <div
-                                class="flex items-center gap-3 rounded-xl bg-violet-50 px-3 py-2.5 text-sm font-bold text-violet-800">
-                                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-                                <span>يمكنك حفظ حتى 2,000 اسم داخل كل قائمة.</span>
-                            </div>
-                            <label class="grid gap-1.5 text-sm font-black text-slate-700">
-                                اسم القائمة
-                                <input
-                                    class="min-h-12 rounded-xl border border-slate-200 px-3.5 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
-                                    id="savedWheelTitle" maxlength="120" autocomplete="off"
-                                    placeholder="مثال: الصف الثاني - الشعبة الأولى">
-                            </label>
-                            <p class="m-0 min-h-5 text-xs font-bold text-slate-500" id="createSavedWheelStatus"
-                                role="status" aria-live="polite"></p>
-                            <div class="grid grid-cols-2 gap-2.5">
-                                <button
-                                    class="min-h-11 rounded-xl border border-slate-200 bg-white px-4 font-black text-slate-600 hover:bg-slate-50"
-                                    type="button" data-close-dialog>إلغاء</button>
-                                <button
-                                    class="min-h-11 rounded-xl bg-violet-700 px-4 font-black text-white hover:bg-violet-800 disabled:cursor-wait disabled:opacity-60"
-                                    id="confirmCreateSavedWheelBtn" type="submit">
-                                    إنشاء وفتح القائمة
-                                </button>
-                            </div>
-                        </div>
-                    @else
-                        <div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-7 text-amber-900">
-                            فعّل بريدك الإلكتروني أولًا لتتمكن من إنشاء القوائم وحفظها.
-                            <a class="mt-3 flex min-h-11 items-center justify-center rounded-xl bg-amber-600 px-4 font-black text-white!"
-                                href="{{ route('verification.notice') }}">تفعيل البريد</a>
-                        </div>
-                    @endif
-                </form>
-            </dialog>
 
         @endauth
 

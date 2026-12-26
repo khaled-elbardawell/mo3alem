@@ -5,79 +5,38 @@ use App\Models\User;
 use App\Services\MetricService;
 use Illuminate\Support\Facades\Cache;
 
-test('the home page presents the muallem tools hub', function () {
+test('the home page presents a direct tool directory', function () {
     $this->get(route('home'))
         ->assertSuccessful()
         ->assertViewIs('public.home')
-        ->assertSee('معلم - الصفحة الرئيسية')
         ->assertSee(asset('assets/logo.png'), false)
-        ->assertSee('class="h-14 w-auto brightness-0 invert"', false)
+        ->assertSee('id="toolSearch"', false)
+        ->assertSee('data-tool-directory', false)
+        ->assertSeeInOrder(['</header>', 'id="tools"', 'id="toolSearch"'], false)
+        ->assertSee('<h1 class="text-3xl font-black text-[#111a35] sm:text-4xl">أدوات المعلم</h1>', false)
+        ->assertDontSee('اختر أداتك وابدأ حصتك')
+        ->assertDontSee('id="home"', false)
+        ->assertSee('id="faq"', false)
         ->assertSee('id="backToTopBtn"', false)
-        ->assertSee('كل ما يحتاجه المعلم')
-        ->assertSee('عجلة الأسماء العشوائية')
-        ->assertSee('إنشاء QR احترافي')
-        ->assertSee('اختصار الروابط')
-        ->assertSee('إنشاء الشهادات')
-        ->assertSee('مميزاتنا')
-        ->assertSee('نشاط المنصة')
-        ->assertSee('مرة تم تدوير العجلة')
-        ->assertSee('اسمًا تمت إضافته')
-        ->assertSee('عملية على رموز QR')
-        ->assertSee('عملية على الشهادات')
-        ->assertSee('خصّص الإعدادات')
-        ->assertSee('أنشئ وشارك')
-        ->assertSee('ما الأدوات المتوفرة في منصة معلم، ومتى أستخدم كل أداة؟')
-        ->assertSee('ما فائدة إنشاء حساب في المنصة؟')
-        ->assertSee('كيف تُحفظ بياناتي ومن يستطيع رؤيتها؟')
-        ->assertDontSee('هل تعمل المنصة على الهاتف؟')
-        ->assertDontSee('متى تتوفر أداتا QR والشهادات؟')
-        ->assertDontSee('قريبًا')
-        ->assertSee(route('tools.wheel'), false)
+        ->assertDontSee('id="activity"', false)
         ->assertDontSee('id="wheelCanvas"', false);
 });
 
-test('the features section presents four numbered feature cards', function () {
+test('the directory shows seven tools and four useful filters', function () {
     $response = $this->get(route('home'))->assertSuccessful();
-
-    foreach (['01', '02', '03', '04'] as $number) {
-        $response->assertSee("data-feature-card=\"{$number}\"", false);
+    expect(substr_count($response->getContent(), 'data-tool-card='))->toBe(7)
+        ->and(substr_count($response->getContent(), 'data-tool-filter='))->toBe(4);
+    foreach (['wheel', 'qr', 'certificates', 'short-url', 'smart-board', 'typing-trainer', 'screen-recorder'] as $tool) {
+        $response->assertSee('data-tool-card="'.$tool.'"', false);
     }
-
-    $featuresSection = (string) str($response->getContent())->after('id="features"')->before('id="activity"');
-
-    expect(substr_count($response->getContent(), 'data-feature-number'))->toBe(4)
-        ->and(substr_count($featuresSection, 'data-icon-tone="soft"'))->toBe(4)
-        ->and(substr_count($response->getContent(), 'data-section-surface="plain"'))->toBe(2);
 });
 
-test('the platform activity section presents the four activity metrics', function () {
-    DailyMetric::factory()->create([
-        ...array_fill_keys(DailyMetric::COLUMNS, 0),
-        'spins' => 1250,
-        'names_saved' => 2500,
-        'qr_generated' => 10,
-        'qr_saved' => 4,
-        'certificate_generated' => 1,
-        'certificate_saved' => 5,
-    ]);
-    Cache::forget(MetricService::PLATFORM_ACTIVITY_CACHE_KEY);
-
+test('the homepage omits global activity metrics', function () {
+    DailyMetric::factory()->create(['spins' => 1250]);
     $response = $this->get(route('home'))->assertSuccessful();
-
-    foreach (['spins', 'names', 'qr', 'certificates'] as $metric) {
-        $response->assertSee("data-activity-card=\"{$metric}\"", false);
-    }
-
-    $activitySection = (string) str($response->getContent())->after('id="activity"')->before('id="how"');
-
-    expect($response->viewData('platformActivity'))->toBe([
-        'spins' => 1250,
-        'names' => 2500,
-        'qrOperations' => 14,
-        'certificateOperations' => 6,
-    ])->and(substr_count($activitySection, 'data-icon-tone="soft"'))->toBe(4)
-        ->and($activitySection)->toContain('data-count-value="1250"')
-        ->toContain('>+1,250</strong>');
+    $response->assertDontSee('data-activity-card=', false)
+        ->assertDontSee('data-count-value=', false);
+    expect($response->original->getData())->not->toHaveKey('platformActivity');
 });
 
 test('platform activity cache is invalidated when a displayed metric changes', function () {
@@ -88,95 +47,54 @@ test('platform activity cache is invalidated when a displayed metric changes', f
     expect(Cache::has(MetricService::PLATFORM_ACTIVITY_CACHE_KEY))->toBeFalse();
 });
 
-test('the home hero and tool cards link directly to the three tools', function () {
-    $response = $this->get(route('home'))
-        ->assertSuccessful()
-        ->assertSeeInOrder(['data-primary-tools-action', 'data-guest-start'], false)
-        ->assertSee('href="'.route('login').'" data-guest-start', false);
-
-    foreach (['wheel', 'qr', 'certificates'] as $tool) {
-        $response
-            ->assertSee("data-hero-tool=\"{$tool}\"", false)
-            ->assertSee("data-tool-card=\"{$tool}\"", false);
-    }
-
-    $response->assertSee('data-tool-card="short-url"', false);
-
-    expect(substr_count($response->getContent(), 'motion-safe:animate-hero-tool-pulse'))->toBe(3);
-});
-
-test('the tools section presents the external services before the internal tools', function () {
+test('each tool card links directly to its tool', function () {
     $response = $this->get(route('home'))->assertSuccessful();
-    $toolsSection = (string) str($response->getContent())
-        ->after('id="tools"')
-        ->before('id="features"');
-
-    expect($toolsSection)
-        ->toContain('معلم الحاسب')
-        ->toContain('محك')
-        ->toContain('إنجازي')
-        ->toContain(asset('assets/external-services/maalem-alhaseb.png'))
-        ->toContain(asset('assets/external-services/mahak.png'))
-        ->toContain(asset('assets/external-services/enjazzy.svg'))
-        ->toContain('href="https://cmp-tch.com/"')
-        ->toContain('href="https://www.mahak-ksa.com/"')
-        ->toContain('href="https://enjazzy.com/"')
-        ->toContain('target="_blank" rel="noopener noreferrer"')
-        ->toContain('grid items-stretch gap-5')
-        ->not->toContain('flex h-fit flex-col')
-        ->and(substr_count($toolsSection, 'data-external-service='))->toBe(3)
-        ->and(substr_count($toolsSection, 'flex h-full flex-col'))->toBe(10)
-        ->and(substr_count($toolsSection, 'mt-auto inline-flex min-h-10'))->toBe(10)
-        ->and(strpos($toolsSection, 'data-external-service="maalem-alhaseb"'))->toBeLessThan(strpos($toolsSection, 'data-external-service="mahak"'))
-        ->and(strpos($toolsSection, 'data-external-service="mahak"'))->toBeLessThan(strpos($toolsSection, 'data-external-service="enjazzy"'))
-        ->and(strpos($toolsSection, 'data-external-service="enjazzy"'))->toBeLessThan(strpos($toolsSection, 'data-tool-card="wheel"'));
+    foreach (['tools.wheel', 'tools.qr', 'tools.certificates', 'tools.short-url', 'tools.smart-board', 'tools.typing-trainer', 'tools.screen-recorder'] as $routeName) {
+        $response->assertSee('href="'.route($routeName).'"', false);
+    }
+    $response->assertSee('href="'.route('register').'"', false);
 });
 
-test('the free start action is hidden from authenticated users', function () {
+test('external platforms appear after the tool directory', function () {
+    $html = $this->get(route('home'))->assertSuccessful()->getContent();
+    expect(strpos($html, 'id="tools"'))->toBeLessThan(strpos($html, 'id="platforms"'))
+        ->and(substr_count($html, 'target="_blank" rel="noopener noreferrer"'))->toBeGreaterThanOrEqual(3)
+        ->and(substr_count($html, 'h-20 w-40 max-w-full object-contain object-right'))->toBe(3);
+    foreach (['https://cmp-tch.com/', 'https://www.mahak-ksa.com/', 'https://enjazzy.com/'] as $url) {
+        expect($html)->toContain($url);
+    }
+    foreach (['شرح علوم الحاسب', 'اقرأ النتائج بوضوح', 'تابع إنجاز طلابك'] as $benefit) {
+        expect($html)->toContain($benefit);
+    }
+});
+
+test('the classroom shortcut appears for a signed in teacher', function () {
+    $this->get(route('home'))->assertSuccessful()->assertDontSee('data-classroom-card', false);
     $this->actingAs(User::factory()->create())
-        ->get(route('home'))
-        ->assertSuccessful()
-        ->assertSee('data-primary-tools-action', false)
-        ->assertDontSee('data-guest-start', false);
+        ->get(route('home'))->assertSuccessful()
+        ->assertSee('data-classroom-card', false)
+        ->assertSee('href="'.route('teacher.classrooms.index').'"', false);
 });
 
-test('the public header does not promote the wheel as a primary navigation item', function () {
-    $response = $this->get(route('home'))->assertSuccessful();
-    $header = (string) str($response->getContent())->between('<header', '</header>');
-
-    expect($header)
-        ->not->toContain('عجلة الأسماء')
-        ->toContain('مميزاتنا');
-});
-
-test('the home page includes scroll-aware navigation and reveal animation hooks', function () {
-    $response = $this->get(route('home'))->assertSuccessful();
-
-    foreach (['home', 'tools', 'features', 'activity', 'how', 'faq'] as $target) {
-        $response->assertSee("data-scrollspy-target=\"{$target}\"", false);
+test('the public header navigates to tools platforms and faq', function () {
+    $html = $this->get(route('home'))->assertSuccessful()->getContent();
+    $header = (string) str($html)->between('<header', '</header>');
+    foreach (['tools', 'platforms', 'faq'] as $section) {
+        expect($header)->toContain('data-scrollspy-target="'.$section.'"');
     }
+    expect($header)->not->toContain('href="'.route('tools.wheel').'"');
+});
 
-    $response
-        ->assertSee('data-reveal', false)
-        ->assertSee('data-reveal-group', false);
-
-    $script = file_get_contents(resource_path('js/app.js'));
-    $styles = file_get_contents(resource_path('css/app.css'));
-
-    expect($script)
+test('the shared entry loads the directory and campaign tracking separately', function () {
+    $entry = file_get_contents(resource_path('js/app.js'));
+    $directory = file_get_contents(resource_path('js/home/index.js'));
+    $campaigns = file_get_contents(resource_path('js/campaigns/tracking.js'));
+    expect($entry)->toContain('import("./home/index.js")')
+        ->toContain('import "./campaigns/tracking.js"')
         ->toContain('function setupPublicScrollSpy()')
-        ->toContain('function setupPageRevealAnimations()')
-        ->toContain('function setupActivityCountAnimations()')
-        ->toContain('setupActivityCountAnimations();')
-        ->toContain('function setupFaqToggleAnimations()')
-        ->toContain('cubic-bezier(0.16, 1, 0.3, 1)')
-        ->toContain('link.toggleAttribute("data-active", isActive)')
-        ->toContain('new IntersectionObserver((entries) => {')
-        ->and($styles)
-        ->toContain('--animate-hero-tool-pulse')
-        ->toContain('@keyframes hero-tool-pulse')
-        ->toContain('html.reveal-ready [data-reveal]')
-        ->toContain('@media (prefers-reduced-motion: reduce)');
+        ->and($directory)->toContain('[data-tool-search]')
+        ->toContain('[data-tool-filter]')
+        ->and($campaigns)->toContain('data-view-endpoint');
 });
 
 test('the wheel uses the shared public site shell', function () {

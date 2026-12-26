@@ -17,60 +17,20 @@ test('guests may choose guest mode or receive a login prompt for save mode', fun
         ->assertDontSee('id="loadSavedWheelDialog"', false);
 });
 
-test('authenticated users start from competitions and may switch to saved name lists', function () {
+test('authenticated teachers work directly in the wheel and manage classes in the drawer', function () {
     $user = User::factory()->create();
-
-    $response = $this->actingAs($user)->get(route('tools.wheel'));
-
-    $response
-        ->assertSuccessful()
-        ->assertDontSee('data-mode="guest"', false)
-        ->assertSee('id="saveWorkspaceTabs"', false)
-        ->assertSee('id="competitionsWorkspaceTab"', false)
-        ->assertSee('data-save-workspace="competitions"', false)
-        ->assertSee('id="listsWorkspaceTab"', false)
-        ->assertSee('data-save-workspace="lists"', false)
-        ->assertSeeInOrder(['مسابقاتي', 'قوائم الأسماء'])
-        ->assertSeeInOrder([
-            'id="competitionsWorkspaceTab"',
-            'aria-pressed="true"',
-            'id="listsWorkspaceTab"',
-            'aria-pressed="false"',
-        ], false)
+    $response = $this->actingAs($user)->get(route('tools.wheel'))->assertSuccessful();
+    $response->assertSee('id="teacherWorkspaceDialog"', false)
+        ->assertSee('data-workspace-open', false)
+        ->assertSee('data-workspace-panel="classes"', false)
+        ->assertSee('data-workspace-panel="works"', false)
         ->assertSee('id="competitionsBrowser"', false)
-        ->assertSee('id="competitionsSearch"', false)
-        ->assertSee('id="competitionsCards"', false)
-        ->assertSee('id="competitionsLoader"', false)
         ->assertSee('id="createCompetitionBtn"', false)
-        ->assertSee('id="createCompetitionDialog"', false)
-        ->assertSee('id="savedWheelsBrowser"', false)
-        ->assertSee('id="savedWheelsSearch"', false)
-        ->assertSee('id="savedWheelsCards"', false)
-        ->assertSee('id="savedWheelsLoader"', false)
-        ->assertSee('id="createSavedWheelBtn"', false)
-        ->assertSee('id="createSavedWheelDialog"', false)
-        ->assertSee('id="backToSavedWheelsBtn"', false)
+        ->assertSee('اختر صفًا أو أضف أسماء')
         ->assertSee('id="wheelEditor"', false)
-        ->assertSee('id="savedWheelActiveState"', false)
-        ->assertDontSee('id="loadSavedWheelDialog"', false)
-        ->assertDontSee('id="loadSavedWheelBtn"', false)
-        ->assertDontSee('id="guestSaveActions"', false);
-
-    expect(strpos($response->getContent(), 'id="createSavedWheelBtn"'))
-        ->toBeLessThan(strpos($response->getContent(), 'id="dataPage"'));
-
-    $wheelConfig = $response->viewData('wheelConfig');
-    $routes = $wheelConfig['routes'];
-
-    expect($routes['index'])->toBe(route('saved-wheels.index'))
-        ->and($routes['showBase'])->toBe(url('/saved-wheels'))
-        ->and($routes['competitions']['index'])->toBe(route('competitions.index'))
-        ->and($routes['competitions']['showBase'])->toBe(url('/competitions'))
-        ->and($wheelConfig['limits'])->toBe([
-            'savedWheels' => 5,
-            'namesPerSavedWheel' => 2000,
-        ])
-        ->and($wheelConfig['usage']['savedWheels'])->toBe(0);
+        ->assertDontSee('id="savedWheelsBrowser"', false)
+        ->assertDontSee('id="saveWorkspaceTabs"', false)
+        ->assertDontSee('id="createSavedWheelDialog"', false);
 });
 
 test('opening a competition exposes its participant snapshot and round history', function () {
@@ -106,32 +66,17 @@ test('opening a competition exposes its participant snapshot and round history',
         ->toBe(1);
 });
 
-test('opening a saved list exposes its names', function () {
+test('a legacy saved list link still exposes its names during migration', function () {
     $user = User::factory()->create();
     $wheel = SavedWheel::factory()->for($user)->create([
-        'names' => ['أحمد', 'سارة'],
+        'names' => ['First', 'Second'],
         'names_count' => 2,
     ]);
-
     $response = $this->actingAs($user)->get(route('tools.wheel', ['wheel' => $wheel->id]));
-
-    $response
-        ->assertSuccessful()
-        ->assertSee('id="backToSavedWheelsBtn"', false);
-
-    $response->assertSeeInOrder([
-        'id="competitionsWorkspaceTab"',
-        'aria-pressed="false"',
-        'id="listsWorkspaceTab"',
-        'aria-pressed="true"',
-    ], false);
-
+    $response->assertSuccessful()->assertSee('id="wheelEditor"', false)
+        ->assertDontSee('id="savedWheelsBrowser"', false);
     expect($response->viewData('wheelConfig')['savedWheel'])
-        ->toMatchArray([
-            'id' => $wheel->id,
-            'names' => ['أحمد', 'سارة'],
-        ])
-        ->not->toHaveKey('results');
+        ->toMatchArray(['id' => $wheel->id, 'names' => ['First', 'Second']]);
 });
 
 test('the wheel page includes an accessible progress loader for file imports', function () {
@@ -152,7 +97,7 @@ test('the wheel page includes an accessible progress loader for file imports', f
         ->assertSee('id="importProgressBar"', false)
         ->assertSee('aria-live="assertive"', false);
 
-    $script = file_get_contents(resource_path('js/app.js'));
+    $script = file_get_contents(resource_path('js/wheel/index.js'));
 
     expect($script)
         ->toContain('importTrigger?.addEventListener("click", () => importInput.click())')
@@ -179,7 +124,7 @@ test('names may be pasted from spreadsheets into the names list', function () {
         ->assertSee('aria-describedby="namesPasteHint" tabindex="0"', false)
         ->assertSee('لصق أسماء');
 
-    $script = file_get_contents(resource_path('js/app.js'));
+    $script = file_get_contents(resource_path('js/wheel/index.js'));
 
     expect($script)
         ->toContain('function parseNamesText(text, limit = maximumNames + 1)')
@@ -194,7 +139,7 @@ test('names may be pasted from spreadsheets into the names list', function () {
 
 test('wheel controls use move terminology', function () {
     $template = file_get_contents(resource_path('views/public/tools/wheel.blade.php'));
-    $script = file_get_contents(resource_path('js/app.js'));
+    $script = file_get_contents(resource_path('js/wheel/index.js'));
     $moveWheelLabel = "\u{062D}\u{0631}\u{0643} \u{0627}\u{0644}\u{0639}\u{062C}\u{0644}\u{0629}";
     $spinWheelLabel = "\u{0644}\u{0641} \u{0627}\u{0644}\u{0639}\u{062C}\u{0644}\u{0629}";
     $automaticSpinLabel = "\u{0644}\u{0641} \u{062A}\u{0644}\u{0642}\u{0627}\u{0626}\u{064A}";
@@ -225,7 +170,7 @@ test('automatic wheel movement delay is configurable', function () {
             'value="5"',
         ], false);
 
-    $script = file_get_contents(resource_path('js/app.js'));
+    $script = file_get_contents(resource_path('js/wheel/index.js'));
 
     expect($script)
         ->toContain('getAutoSpinDelayMilliseconds()')
@@ -235,7 +180,7 @@ test('automatic wheel movement delay is configurable', function () {
 });
 
 test('celebration sound uses the public asset path', function () {
-    $script = file_get_contents(resource_path('js/app.js'));
+    $script = file_get_contents(resource_path('js/wheel/index.js'));
 
     expect(file_exists(public_path('assets/voice.m4a')))->toBeTrue()
         ->and($script)
@@ -254,7 +199,7 @@ test('celebration asks whether to remove or keep the winner', function () {
         ->assertSee('id="keepCelebrationWinnerBtn"', false)
         ->assertSee('إبقاء الفائز');
 
-    $script = file_get_contents(resource_path('js/app.js'));
+    $script = file_get_contents(resource_path('js/wheel/index.js'));
     $spinFunction = substr(
         $script,
         strpos($script, 'function spinWheel()'),
@@ -289,7 +234,7 @@ test('celebration asks whether to remove or keep the winner', function () {
 });
 
 test('the client enforces the agreed list and autosave safeguards', function () {
-    $script = file_get_contents(resource_path('js/app.js'));
+    $script = file_get_contents(resource_path('js/wheel/index.js'));
 
     expect($script)
         ->toContain('const maximumSavedWheels = Number(wheelConfig.limits?.savedWheels) || 5;')
@@ -307,20 +252,19 @@ test('the client enforces the agreed list and autosave safeguards', function () 
         ->toContain('...(isCompetition ? { results: serializeResults() } : {})');
 });
 
-test('save workspace tabs preserve autosave before changing sections', function () {
-    $script = file_get_contents(resource_path('js/app.js'));
-
-    expect($script)
-        ->toContain('const saveWorkspaceTabs = document.querySelectorAll("[data-save-workspace]");')
-        ->toContain('async function openSaveWorkspace(workspace = currentCompetition ? "competitions" : "lists")')
-        ->toContain('const saved = await flushAutosave();')
-        ->toContain('button.addEventListener("click", () => openSaveWorkspace(button.dataset.saveWorkspace));')
-        ->not->toContain('manageSavedWheelsBtn')
-        ->not->toContain('backToCompetitionsFromListsBtn');
+test('the management drawer exposes class and competition events without navigation', function () {
+    $wheel = file_get_contents(resource_path('js/wheel/index.js'));
+    $drawer = file_get_contents(resource_path('js/common/teacher-workspace.js'));
+    expect($wheel)->toContain('const saved = await flushAutosave();')
+        ->toContain('workspace:classroom-selected')
+        ->toContain('workspace:works-opened')
+        ->and($drawer)->toContain('dialog.showModal()')
+        ->toContain('dialog.addEventListener("close", () => opener.focus())')
+        ->toContain('workspace:classroom-selected');
 });
 
 test('pressing enter confirms name list and competition inputs', function () {
-    $script = file_get_contents(resource_path('js/app.js'));
+    $script = file_get_contents(resource_path('js/wheel/index.js'));
 
     expect($script)
         ->toContain('nameInput.addEventListener("keydown", (event) => {')
@@ -332,16 +276,12 @@ test('pressing enter confirms name list and competition inputs', function () {
         ->toContain('event.isComposing || event.keyCode === 229');
 });
 
-test('the competition flow keeps results grouped by round and lists independent', function () {
-    $script = file_get_contents(resource_path('js/app.js'));
-
-    expect($script)
-        ->toContain('round: Number.isFinite(winner.round)')
-        ->toContain('اللفة ${formatNumber(winner.round || winners.length - index)}')
-        ->toContain('const canRunCompetition = !wheelConfig.authenticated || Boolean(currentCompetition);')
-        ->toContain('const isSavedList = Boolean(currentSavedWheel);')
-        ->toContain('activeWorkspaceHint.hidden = isSavedList;')
-        ->toContain('activeSavedWheelTitle.classList.toggle(className, isSavedList);');
+test('the competition flow snapshots the selected classroom or current names', function () {
+    $script = file_get_contents(resource_path('js/wheel/index.js'));
+    expect($script)->toContain('round: Number.isFinite(winner.round)')
+        ->toContain('selectedClassroomId ? { classroom_id: selectedClassroomId } : { names }')
+        ->toContain('selectedClassroomId = classroom.id;')
+        ->toContain('hydrateState({ names: classroom.names, results: [] });');
 });
 
 test('shared styles use the hand cursor for interactive controls', function () {

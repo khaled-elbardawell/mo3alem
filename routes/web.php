@@ -210,6 +210,9 @@ Route::prefix('teacher')
     ->group(function (): void {
         Route::patch('classrooms/{classroom}/restore', [Teacher\ClassroomController::class, 'restore'])->withTrashed()->name('classrooms.restore');
         Route::resource('classrooms', Teacher\ClassroomController::class)->except(['create', 'edit']);
+        Route::get('classrooms/{classroom}/roster', Teacher\Classrooms\RosterController::class)
+            ->middleware('throttle:60,1')
+            ->name('classrooms.roster');
         Route::post('classrooms/{classroom}/students', [Teacher\StudentController::class, 'store'])->name('classrooms.students.store');
         Route::post('classrooms/{classroom}/students/attach', [Teacher\ClassroomStudentController::class, 'store'])->name('classrooms.students.attach');
         Route::get('classrooms/{classroom}/students/{student}/edit', [Teacher\StudentController::class, 'edit'])->name('classrooms.students.edit');

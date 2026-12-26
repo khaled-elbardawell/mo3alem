@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Classroom;
 use App\Models\Competition;
 use App\Models\SavedWheel;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -31,7 +32,6 @@ class StoreCompetitionRequest extends FormRequest
             'title' => ['required', 'string', 'max:120'],
             'saved_wheel_id' => [
                 'nullable',
-                'required_without:new_list_title',
                 'integer',
                 Rule::exists((new SavedWheel)->getTable(), 'id')->where(
                     fn (Builder $query): Builder => $query
@@ -41,10 +41,20 @@ class StoreCompetitionRequest extends FormRequest
             ],
             'new_list_title' => [
                 'nullable',
-                'required_without:saved_wheel_id',
                 'string',
                 'max:120',
             ],
+            'classroom_id' => [
+                'nullable',
+                'integer',
+                Rule::exists((new Classroom)->getTable(), 'id')->where(
+                    fn (Builder $query): Builder => $query
+                        ->where('teacher_id', $this->user()->id)
+                        ->whereNull('deleted_at'),
+                ),
+            ],
+            'names' => ['nullable', 'array', 'max:2000'],
+            'names.*' => ['required', 'string', 'max:120'],
         ];
     }
 
@@ -53,11 +63,15 @@ class StoreCompetitionRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
+                $sources = (int) $this->filled('saved_wheel_id')
+                    + (int) $this->filled('new_list_title')
+                    + (int) $this->filled('classroom_id')
+                    + (int) $this->has('names');
+
                 if ($this->filled('saved_wheel_id') && $this->filled('new_list_title')) {
-                    $validator->errors()->add(
-                        'saved_wheel_id',
-                        'اختر قائمة محفوظة أو أنشئ قائمة جديدة، وليس الخيارين معًا.',
-                    );
+                    $validator->errors()->add('saved_wheel_id', 'اختر مصدرًا واحدًا للمشاركين.');
+                } elseif ($sources !== 1) {
+                    $validator->errors()->add('names', 'اختر مصدرًا واحدًا للمشاركين.');
                 }
             },
         ];

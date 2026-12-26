@@ -27,12 +27,16 @@
     "file": "assets/instrument-sans-600-normal-B9e8oLYv.woff",
     "src": "_instrument-sans-600-normal-B9e8oLYv.woff"
   },
+  "_qr-downloads-BBceOc_F.js": {
+    "file": "assets/qr-downloads-BBceOc_F.js",
+    "name": "qr-downloads"
+  },
   "_renderer-LRx43eOy.js": {
     "file": "assets/renderer-LRx43eOy.js",
     "name": "renderer"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DIRyYKEp.css",
+    "file": "assets/app-B9CyPSGo.css",
     "name": "app",
     "names": [
       "app.css"
@@ -53,15 +57,48 @@
     "src": "resources/fonts/rb/RB-Regular.ttf"
   },
   "resources/js/app.js": {
-    "file": "assets/app-CRMUzRHY.js",
+    "file": "assets/app-CL23YctX.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "dynamicImports": [
+      "resources/js/qr-tool.js",
+      "resources/js/certificate-tool.js",
+      "resources/js/short-links.js",
+      "resources/js/home/index.js",
+      "resources/js/common/teacher-workspace.js",
       "resources/js/teacher-classrooms.js",
       "resources/js/typing-trainer/index.js",
       "resources/js/smart-board/index.js",
-      "resources/js/screen-recorder/index.js"
+      "resources/js/screen-recorder/index.js",
+      "resources/js/wheel/index.js"
+    ]
+  },
+  "resources/js/certificate-tool.js": {
+    "file": "assets/certificate-tool-DGt3ux-E.js",
+    "name": "certificate-tool",
+    "src": "resources/js/certificate-tool.js",
+    "isDynamicEntry": true
+  },
+  "resources/js/common/teacher-workspace.js": {
+    "file": "assets/teacher-workspace-CfnzMcUy.js",
+    "name": "teacher-workspace",
+    "src": "resources/js/common/teacher-workspace.js",
+    "isDynamicEntry": true
+  },
+  "resources/js/home/index.js": {
+    "file": "assets/home-B44wbIMr.js",
+    "name": "home",
+    "src": "resources/js/home/index.js",
+    "isDynamicEntry": true
+  },
+  "resources/js/qr-tool.js": {
+    "file": "assets/qr-tool-D7eRvk01.js",
+    "name": "qr-tool",
+    "src": "resources/js/qr-tool.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_qr-downloads-BBceOc_F.js"
     ]
   },
   "resources/js/screen-recorder/export.js": {
@@ -74,7 +111,7 @@
     ]
   },
   "resources/js/screen-recorder/index.js": {
-    "file": "assets/screen-recorder-B_eW9vC7.js",
+    "file": "assets/screen-recorder-D3on3SLs.js",
     "name": "screen-recorder",
     "src": "resources/js/screen-recorder/index.js",
     "isDynamicEntry": true,
@@ -84,6 +121,15 @@
     ],
     "dynamicImports": [
       "resources/js/screen-recorder/export.js"
+    ]
+  },
+  "resources/js/short-links.js": {
+    "file": "assets/short-links-BTEuPLdm.js",
+    "name": "short-links",
+    "src": "resources/js/short-links.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_qr-downloads-BBceOc_F.js"
     ]
   },
   "resources/js/smart-board/index.js": {
@@ -102,6 +148,12 @@
     "file": "assets/typing-trainer-CKGbOx4X.js",
     "name": "typing-trainer",
     "src": "resources/js/typing-trainer/index.js",
+    "isDynamicEntry": true
+  },
+  "resources/js/wheel/index.js": {
+    "file": "assets/wheel-B9qoAmHQ.js",
+    "name": "wheel",
+    "src": "resources/js/wheel/index.js",
     "isDynamicEntry": true
   }
 }

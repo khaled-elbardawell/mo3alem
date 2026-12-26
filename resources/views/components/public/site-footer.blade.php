@@ -28,13 +28,14 @@
                     <a class="hover:text-white" href="{{ route('tools.certificates') }}">إنشاء الشهادات</a>
                     <a class="hover:text-white" href="{{ route('tools.smart-board') }}">السبورة الذكية</a>
                     <a class="hover:text-white" href="{{ route('tools.typing-trainer') }}">مدرب الطباعة</a>
+                    <a class="hover:text-white" href="{{ route('tools.screen-recorder') }}">تسجيل الشاشة</a>
                 </div>
             </div>
             <div>
                 <h2 class="font-black">المنصة</h2>
                 <div class="mt-4 grid gap-3 text-sm font-medium text-slate-300">
-                    <a class="hover:text-white" href="{{ route('home') }}#features">مميزاتنا</a>
-                    <a class="hover:text-white" href="{{ route('home') }}#how">كيف تعمل المنصة؟</a>
+                    <a class="hover:text-white" href="{{ route('home') }}#tools">الأدوات</a>
+                    <a class="hover:text-white" href="{{ route('home') }}#platforms">منصاتنا</a>
                     <a class="hover:text-white" href="{{ route('home') }}#faq">الأسئلة الشائعة</a>
                     <a class="hover:text-white" href="https://cmp-tch.com" target="_blank"
                         rel="noopener noreferrer">معلم الحاسب</a>

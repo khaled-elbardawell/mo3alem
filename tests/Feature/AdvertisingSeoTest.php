@@ -123,7 +123,7 @@ test('public campaign markup avoids common blocking signatures', function () {
         ->toContain(Storage::disk('public')->url($campaign->image_path));
 });
 
-test('a bottom campaign is rendered before the frequently asked questions', function () {
+test('a bottom campaign is rendered after the frequently asked questions', function () {
     $campaign = AdCampaign::factory()->create([
         'placement' => AdPlacement::Bottom,
         'status' => AdCampaignStatus::Active,
@@ -136,7 +136,7 @@ test('a bottom campaign is rendered before the frequently asked questions', func
         ->getContent();
 
     expect(strpos($content, route('ads.click', $campaign)))
-        ->toBeLessThan(strpos($content, 'id="faq"'));
+        ->toBeGreaterThan(strpos($content, 'id="faq"'));
 });
 
 test('the home side campaign keeps its standard height instead of stretching with the tools', function () {
@@ -147,8 +147,22 @@ test('the home side campaign keeps its standard height instead of stretching wit
 
     $this->get(route('home'))
         ->assertSuccessful()
-        ->assertSee('min-h-72 lg:h-[620px] lg:self-start', false)
+        ->assertSee('xl:grid-cols-[minmax(0,1fr)_260px]', false)
+        ->assertSee('min-h-72 w-full max-w-[300px] justify-self-center xl:sticky xl:top-25 xl:h-[620px] xl:max-w-none', false)
         ->assertDontSee('min-h-72 lg:h-full', false);
+});
+
+test('home campaigns surround the tool directory in their configured placements', function () {
+    $top = AdCampaign::factory()->create(['placement' => AdPlacement::Top, 'status' => AdCampaignStatus::Active]);
+    $side = AdCampaign::factory()->create(['placement' => AdPlacement::Side, 'status' => AdCampaignStatus::Active]);
+    $bottom = AdCampaign::factory()->create(['placement' => AdPlacement::Bottom, 'status' => AdCampaignStatus::Active]);
+
+    $html = $this->get(route('home'))->assertSuccessful()->getContent();
+    $toolSection = (string) str($html)->between('id="tools"', '</section>');
+
+    expect(strpos($html, route('ads.click', $top)))->toBeLessThan(strpos($html, 'id="tools"'))
+        ->and($toolSection)->toContain(route('ads.click', $side))
+        ->and(strpos($html, route('ads.click', $bottom)))->toBeGreaterThan(strpos($html, 'id="faq"'));
 });
 
 test('site visits are counted once per signed in visitor each day', function () {
