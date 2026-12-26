@@ -7,34 +7,45 @@
         data-config="{{ json_encode($screenRecorderConfig, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) }}">
     </div>
 
-    <main class="screen-recorder-app" id="screenRecorderApp" data-screen-recorder data-workspace-state="empty">
+    <main class="screen-recorder-app is-inspector-collapsed" id="screenRecorderApp" data-screen-recorder data-workspace-state="empty" data-mobile-panel="preview">
         <header class="screen-recorder-topbar" aria-label="شريط تحكم أداة التسجيل">
-            <a class="screen-recorder-icon-button" href="{{ route('home') }}" aria-label="العودة إلى الرئيسية"
-                title="الرئيسية">
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </a>
-            <span class="screen-recorder-brand" aria-hidden="true"><i class="fa-solid fa-clapperboard"></i></span>
-            <div class="screen-recorder-project-heading">
-                <label class="sr-only" for="screenRecorderProjectTitle">اسم المشروع</label>
-                <input id="screenRecorderProjectTitle" maxlength="120" value="مشروع تسجيل جديد" autocomplete="off">
-                <p id="screenRecorderSaveStatus" role="status"><i class="fa-solid fa-shield-halved"></i> محفوظ محليًا فقط</p>
-            </div>
+            <x-public.tool-brand title="استوديو التسجيل" />
             <div class="screen-recorder-top-actions">
                 <button class="screen-recorder-icon-button" id="screenRecorderUndoBtn" type="button" title="تراجع (Ctrl+Z)"
                     aria-label="تراجع" disabled><i class="fa-solid fa-rotate-left"></i></button>
                 <button class="screen-recorder-icon-button" id="screenRecorderRedoBtn" type="button" title="إعادة (Ctrl+Shift+Z)"
                     aria-label="إعادة" disabled><i class="fa-solid fa-rotate-right"></i></button>
-                <button class="screen-recorder-secondary-button" id="screenRecorderProjectsBtn" type="button">
+                <button class="screen-recorder-secondary-button" id="screenRecorderProjectsBtn" type="button" aria-label="مشاريعي المحلية" title="مشاريعي المحلية">
                     <i class="fa-solid fa-folder-open"></i><span>مشاريعي</span>
                 </button>
-                <button class="screen-recorder-primary-button" id="screenRecorderNewBtn" type="button">
+                <button class="screen-recorder-secondary-button" id="screenRecorderSaveBtn" type="button" title="حفظ المشروع (Ctrl+S)" aria-label="حفظ المشروع"><i class="fa-regular fa-floppy-disk"></i><span>حفظ</span></button>
+                <button class="screen-recorder-primary-button" id="screenRecorderNewBtn" type="button" aria-label="تسجيل جديد" title="إضافة تسجيل للمشروع">
                     <i class="fa-solid fa-circle-dot"></i><span>تسجيل جديد</span>
                 </button>
-                <button class="screen-recorder-export-button" id="screenRecorderExportBtn" type="button" disabled>
+                <button class="screen-recorder-export-button" id="screenRecorderExportBtn" type="button" aria-label="تصدير الفيديو" disabled>
                     <i class="fa-solid fa-file-export"></i><span>تصدير</span>
                 </button>
+                <details class="screen-recorder-file-menu" id="screenRecorderFileMenu">
+                    <summary class="screen-recorder-icon-button" aria-label="خيارات الاستوديو" title="خيارات الاستوديو"><i class="fa-solid fa-ellipsis"></i></summary>
+                    <nav aria-label="خيارات الاستوديو">
+                        <button type="button" id="screenRecorderBlankBtn"><i class="fa-regular fa-file"></i> مشروع فارغ جديد</button>
+                        <button type="button" id="screenRecorderFullscreenBtn"><i class="fa-solid fa-expand"></i> <span>ملء الشاشة</span></button>
+                        <button type="button" id="screenRecorderHelpBtn"><i class="fa-regular fa-circle-question"></i> دليل الاستوديو والاختصارات</button>
+                    </nav>
+                </details>
             </div>
         </header>
+
+        <div class="screen-recorder-document-bar">
+            <div class="screen-recorder-project-heading">
+                <label class="sr-only" for="screenRecorderProjectTitle">اسم المشروع</label>
+                <i class="fa-regular fa-file-video" aria-hidden="true"></i>
+                <input id="screenRecorderProjectTitle" maxlength="120" value="مشروع تسجيل جديد" autocomplete="off">
+                <i class="fa-solid fa-pen" aria-hidden="true"></i>
+            </div>
+            <p id="screenRecorderSaveStatus" role="status"><i class="fa-solid fa-shield-halved"></i> محفوظ محليًا فقط</p>
+            <span class="screen-recorder-workflow">سجّل <b> / </b> حرّر <b> / </b> صدّر</span>
+        </div>
 
         <section class="screen-recorder-editor-shell">
             <aside class="screen-recorder-tool-rail" aria-label="أدوات المونتاج">
@@ -43,7 +54,7 @@
                     ['text', 'fa-font', 'النصوص'],
                     ['shapes', 'fa-shapes', 'الأشكال'],
                     ['blur', 'fa-eye-slash', 'التمويه'],
-                    ['captions', 'fa-closed-captioning', 'الكابتشن'],
+                    ['captions', 'fa-closed-captioning', 'الترجمة'],
                     ['background', 'fa-fill-drip', 'الخلفية'],
                     ['audio', 'fa-sliders', 'الصوت'],
                 ] as [$tool, $icon, $label])
@@ -52,6 +63,8 @@
                         <i class="fa-solid {{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span>
                     </button>
                 @endforeach
+                <button class="screen-recorder-tool-button screen-recorder-mobile-tab" type="button" data-mobile-panel="preview" aria-pressed="true"><i class="fa-solid fa-play"></i><span>المعاينة</span></button>
+                <button class="screen-recorder-tool-button screen-recorder-mobile-tab" type="button" data-mobile-panel="inspector" aria-pressed="false"><i class="fa-solid fa-sliders"></i><span>الخصائص</span></button>
             </aside>
 
             <aside class="screen-recorder-library-panel" aria-label="مكتبة عناصر المشروع">
@@ -118,6 +131,7 @@
 
             <section class="screen-recorder-preview-panel" aria-label="معاينة الفيديو">
                 <div class="screen-recorder-preview-toolbar">
+                    <label class="screen-recorder-aspect-label"><span class="sr-only">نسبة أبعاد المشروع</span><select id="screenRecorderAspectSelect" aria-label="نسبة أبعاد المشروع"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:3</option></select></label>
                     <button type="button" id="screenRecorderFitBtn"><i class="fa-solid fa-expand"></i> ملاءمة</button>
                     <button type="button" id="screenRecorderPreviewFocusBtn" aria-pressed="false"><i class="fa-solid fa-expand"></i> معاينة كبيرة</button>
                     <label><span class="sr-only">تكبير المعاينة</span><i class="fa-solid fa-magnifying-glass-minus"></i><input id="screenRecorderPreviewZoom" type="range" min="35" max="100" value="100"><i class="fa-solid fa-magnifying-glass-plus"></i></label>
@@ -128,9 +142,18 @@
                         <canvas id="screenRecorderPreviewCanvas" width="1920" height="1080" aria-label="معاينة مشروع الفيديو"></canvas>
                         <div class="screen-recorder-empty-preview" id="screenRecorderEmptyPreview">
                             <span><i class="fa-solid fa-clapperboard"></i></span>
-                            <h1>سجّل درسًا واضحًا واحترافيًا</h1>
-                            <p>الشاشة والكاميرا والصوت تبقى على جهازك، من التسجيل حتى التصدير.</p>
-                            <button class="screen-recorder-primary-button" type="button" data-open-recorder><i class="fa-solid fa-circle-dot"></i> ابدأ التسجيل</button>
+                            <small class="screen-recorder-eyebrow">مساحتك لصناعة درس مميّز</small>
+                            <h1>من أول فكرة… إلى فيديو جاهز</h1>
+                            <p>سجّل شاشتك، أضف لمستك، وشارك شرحك.<br>كل العمل على جهازك، دون رفع ملفاتك.</p>
+                            <div class="screen-recorder-welcome-actions">
+                                <button class="screen-recorder-primary-button" type="button" data-open-recorder><i class="fa-solid fa-circle-dot"></i> ابدأ التسجيل</button>
+                                <button class="screen-recorder-secondary-button" type="button" data-import-media><i class="fa-solid fa-file-import"></i> استيراد فيديو</button>
+                            </div>
+                        </div>
+                        <div class="screen-recorder-live-preview" id="screenRecorderLivePreview" hidden>
+                            <video id="screenRecorderLiveScreen" autoplay muted playsinline></video>
+                            <video id="screenRecorderLiveCamera" autoplay muted playsinline hidden></video>
+                            <span id="screenRecorderLiveStatus" role="status">جارٍ التسجيل</span>
                         </div>
                     </div>
                 </div>
@@ -143,7 +166,7 @@
             </section>
 
             <aside class="screen-recorder-inspector" aria-label="خصائص العنصر">
-                <div class="screen-recorder-panel-heading"><div><small>الخصائص</small><h2>تخصيص</h2></div><i class="fa-solid fa-sliders"></i></div>
+                <div class="screen-recorder-panel-heading"><div><small>الخصائص</small><h2>تخصيص</h2></div><button type="button" class="screen-recorder-panel-close" id="screenRecorderCloseInspectorBtn" aria-label="إغلاق الخصائص"><span aria-hidden="true">×</span></button></div>
                 <div id="screenRecorderInspectorContent" class="screen-recorder-inspector-content">
                     <div class="screen-recorder-inspector-empty"><i class="fa-solid fa-arrow-pointer"></i><p>اختر مقطعًا أو عنصرًا لتعديل خصائصه.</p></div>
                 </div>
@@ -155,12 +178,12 @@
                 <div class="screen-recorder-timeline-actions">
                     <button class="is-active" type="button" data-timeline-mode="select" title="تحديد"><i class="fa-solid fa-arrow-pointer"></i></button>
                     <button class="screen-recorder-split-button" type="button" id="screenRecorderSplitBtn" title="تقسيم المقطع عند المؤشر" disabled><i class="fa-solid fa-scissors"></i><span>تقسيم هنا</span><kbd>S</kbd></button>
-                    <button type="button" id="screenRecorderDeleteBtn" title="حذف مع إغلاق الفراغ" disabled><i class="fa-solid fa-trash"></i></button>
+                    <button type="button" id="screenRecorderDeleteBtn" aria-label="حذف مع إغلاق الفراغ" title="حذف مع إغلاق الفراغ" disabled><i class="fa-solid fa-trash"></i></button>
                     <button type="button" id="screenRecorderAddMarkerBtn" title="إضافة علامة" disabled><i class="fa-solid fa-bookmark"></i></button>
                     <button class="is-active" type="button" id="screenRecorderSnappingBtn" title="المحاذاة الذكية" aria-pressed="true"><i class="fa-solid fa-magnet"></i></button>
                     <p class="screen-recorder-split-hint" id="screenRecorderSplitHint"><i class="fa-regular fa-hand-pointer"></i><span>انقر داخل المقطع في مكان التقسيم</span></p>
                 </div>
-                <div class="screen-recorder-timeline-zoom"><i class="fa-solid fa-magnifying-glass-minus"></i><input id="screenRecorderTimelineZoom" type="range" min="40" max="240" value="100"><i class="fa-solid fa-magnifying-glass-plus"></i></div>
+                <div class="screen-recorder-timeline-zoom"><button type="button" id="screenRecorderFitTimelineBtn" title="إظهار المشروع كاملًا">ملاءمة</button><i class="fa-solid fa-magnifying-glass-minus"></i><input id="screenRecorderTimelineZoom" aria-label="تكبير الخط الزمني" type="range" min="1" max="240" value="100"><i class="fa-solid fa-magnifying-glass-plus"></i></div>
             </header>
             <div class="screen-recorder-timeline-body">
                 <div class="screen-recorder-track-labels" id="screenRecorderTrackLabels"></div>
@@ -170,10 +193,6 @@
                     <button class="screen-recorder-playhead" id="screenRecorderPlayhead" type="button" aria-label="موضع التشغيل"><span></span></button>
                 </div>
             </div>
-        </section>
-
-        <section class="screen-recorder-mobile-blocker" id="screenRecorderMobileBlocker" hidden>
-            <i class="fa-solid fa-display"></i><h1>هذه الأداة مصممة للحاسوب</h1><p>استخدم Chrome أو Edge على شاشة بعرض 1024 بكسل أو أكثر للحصول على تجربة مونتاج مستقرة.</p><a href="{{ route('home') }}">العودة إلى الرئيسية</a>
         </section>
 
         <dialog class="screen-recorder-dialog screen-recorder-setup-dialog" id="screenRecorderSetupDialog">
@@ -216,6 +235,7 @@
                     <label><input id="screenRecorderLocalFolderEnabled" type="checkbox"><span><i class="fa-solid fa-folder-tree"></i> نسخة في مجلد أختاره</span></label>
                 </div>
                 <div class="screen-recorder-storage-status" id="screenRecorderStorageStatus" role="status"><i class="fa-solid fa-hard-drive"></i><span>جارٍ فحص المساحة المحلية…</span></div>
+                <p class="screen-recorder-setup-help" id="screenRecorderDeviceStatus" role="status">صوت النظام يعتمد على المتصفح والمصدر المختار. فعّل «مشاركة الصوت» في نافذة المشاركة عند توفرها.</p>
                 <footer class="screen-recorder-dialog-actions">
                     <button class="screen-recorder-record-button" id="screenRecorderStartBtn" value="default"><i class="fa-solid fa-display"></i> اختيار الشاشة والمتابعة</button>
                     <p><i class="fa-solid fa-lock"></i> ستظهر نافذة Chrome الآمنة لاختيار الشاشة. لن يُرفع أي تسجيل إلى السيرفر</p>
@@ -237,6 +257,7 @@
         <dialog class="screen-recorder-dialog" id="screenRecorderProjectsDialog">
             <form method="dialog">
                 <header class="screen-recorder-dialog-heading"><div><p>محفوظة على هذا الجهاز</p><h2>مشاريعي المحلية</h2></div><button class="screen-recorder-dialog-close" value="cancel" aria-label="إغلاق"><span aria-hidden="true">&times;</span></button></header>
+                <p class="screen-recorder-setup-help">الحفظ هنا خاص بهذا المتصفح والجهاز. تنزيل الفيديو يحفظ نسخة مستقلة؛ مسح بيانات الموقع يحذف المشاريع المحلية.</p>
                 <div class="screen-recorder-projects-list" id="screenRecorderProjectsList"></div>
             </form>
         </dialog>
@@ -253,7 +274,20 @@
                     </div>
                     <div class="screen-recorder-export-summary"><i class="fa-solid fa-file-video"></i><h3 id="screenRecorderExportSummaryTitle">مشروع تسجيل جديد</h3><p id="screenRecorderExportSummaryMeta">1080p · 30fps · MP4</p><div class="screen-recorder-export-progress" id="screenRecorderExportProgress" hidden><span><b id="screenRecorderExportProgressBar"></b></span><output id="screenRecorderExportProgressText">0%</output></div></div>
                 </div>
+                <p class="screen-recorder-setup-help">التصدير يشمل المونتاج والصوت والترجمة. اترك هذه النافذة ظاهرة؛ إنشاء الفيديو يستغرق تقريبًا مدة المشروع، ثم ترميز MP4 عند اختياره.</p>
                 <footer class="screen-recorder-dialog-actions"><button class="screen-recorder-export-button" id="screenRecorderConfirmExportBtn" value="default"><i class="fa-solid fa-file-export"></i> اختيار المكان والتصدير</button><button class="screen-recorder-secondary-button" id="screenRecorderCancelExportBtn" value="cancel">إلغاء</button></footer>
+            </form>
+        </dialog>
+
+        <dialog class="screen-recorder-dialog" id="screenRecorderHelpDialog" aria-labelledby="screenRecorderHelpTitle">
+            <form method="dialog">
+                <header class="screen-recorder-dialog-heading"><div><p>خطوات بسيطة، نتيجة أجمل</p><h2 id="screenRecorderHelpTitle">دليل الاستوديو</h2></div><button class="screen-recorder-dialog-close" aria-label="إغلاق">×</button></header>
+                <ol class="screen-recorder-guide">
+                    <li><b>١. سجّل أو استورد</b><p>اختر الشاشة والكاميرا والميكروفون. يمكنك الإيقاف المؤقت وإضافة علامات أثناء الشرح.</p></li>
+                    <li><b>٢. رتّب قصتك</b><p>حدد مقطعًا، حرّك المؤشر واضغط «تقسيم هنا». اسحب حواف المقطع لقصّه، وأضف النصوص والترجمة من الشريط الجانبي.</p></li>
+                    <li><b>٣. احفظ وصدّر</b><p>التعديلات تُحفظ تلقائيًا على هذا الجهاز. افتح «مشاريعي» لاستكمالها، أو صدّر الفيديو بصيغة WebM أو MP4 بحسب دعم الجهاز.</p></li>
+                </ol>
+                <div class="screen-recorder-shortcuts"><span><kbd>Space</kbd> تشغيل / إيقاف</span><span><kbd>S</kbd> تقسيم</span><span><kbd>Delete</kbd> حذف</span><span><kbd>Ctrl + Z</kbd> تراجع</span><span><kbd>Ctrl + S</kbd> حفظ</span><span><kbd>← / →</kbd> إطار واحد</span></div>
             </form>
         </dialog>
 

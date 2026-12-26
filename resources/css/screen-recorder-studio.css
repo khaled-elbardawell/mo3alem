@@ -1,0 +1,244 @@
+.screen-recorder-app {
+    --recorder-rail-width: 76px;
+    --recorder-library-width: 260px;
+    --recorder-inspector-width: 270px;
+    --recorder-timeline-height: clamp(190px, 26dvh, 270px);
+    grid-template-rows: 64px 42px minmax(0, 1fr) var(--recorder-timeline-height);
+    background: #f6f7fb;
+    color: #334155;
+    font-family: "RB", system-ui, sans-serif;
+    font-size: 14px;
+}
+.screen-recorder-app [hidden] { display: none !important; }
+.screen-recorder-app i[data-board-icon] { display: inline-flex; align-items: center; justify-content: center; font-style: normal; }
+.screen-recorder-app i[data-board-icon]::before, .screen-recorder-app i[data-board-icon]::after { content: none !important; display: none !important; }
+.screen-recorder-app i[data-board-icon] svg { width: 1.15em; height: 1.15em; min-width: 1em; }
+.screen-recorder-app.is-library-collapsed { --recorder-library-width: 0px; }
+.screen-recorder-app.is-inspector-collapsed { --recorder-inspector-width: 0px; }
+.screen-recorder-app.is-preview-focused { --recorder-rail-width: 0px; --recorder-library-width: 0px; --recorder-inspector-width: 0px; --recorder-timeline-height: 0px; }
+.screen-recorder-topbar { background: #fff; border-color: #e7e8ef; padding-inline: 18px; box-shadow: none; justify-content: space-between; }
+.screen-recorder-top-actions { gap: 6px; }
+.screen-recorder-top-actions :is(.screen-recorder-secondary-button, .screen-recorder-primary-button, .screen-recorder-export-button) span { display: inline; }
+.screen-recorder-icon-button, .screen-recorder-secondary-button { background: #fff; border-color: #e2e5ee; color: #475569; box-shadow: none; }
+.screen-recorder-primary-button { background: #7c3aed; border-color: #7c3aed; }
+.screen-recorder-export-button { background: #6d28d9; border-color: #6d28d9; box-shadow: none; }
+.screen-recorder-top-actions .screen-recorder-primary-button { color: #be123c; background: #fff1f2; border-color: #fecdd3; }
+.screen-recorder-document-bar { display: flex; align-items: center; gap: 20px; padding-inline: 22px; background: #fff; border-bottom: 1px solid #e7e8ef; }
+.screen-recorder-document-bar .screen-recorder-project-heading { display: flex; align-items: center; gap: 8px; flex: 0 1 340px; color: #94a3b8; }
+.screen-recorder-project-heading input { width: 100%; color: #334155; font-size: 12px; font-weight: 600; }
+.screen-recorder-project-heading input:focus { outline: 2px solid #c4b5fd; outline-offset: 3px; border-radius: 3px; }
+#screenRecorderSaveStatus { display: flex; align-items: center; gap: 6px; font-size: 10px; color: #64748b; }
+#screenRecorderSaveStatus i { color: #059669; }
+.screen-recorder-workflow { margin-inline-start: auto; color: #64748b; font-size: 10px; white-space: nowrap; }
+.screen-recorder-workflow b { margin-inline: 10px; color: #cbd5e1; }
+.screen-recorder-file-menu { position: relative; }
+.screen-recorder-file-menu summary { list-style: none; cursor: pointer; }
+.screen-recorder-file-menu summary::-webkit-details-marker { display: none; }
+.screen-recorder-file-menu nav { position: absolute; inset-inline-end: 0; top: calc(100% + 10px); width: 248px; display: grid; padding: 7px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 16px 50px #0f172a20; }
+.screen-recorder-file-menu nav button { display: flex; align-items: center; gap: 10px; padding: 12px; text-align: right; border-radius: 8px; font-size: 12px; }
+.screen-recorder-file-menu nav button:hover { background: #f5f3ff; color: #6d28d9; }
+.screen-recorder-editor-shell { grid-template-columns: var(--recorder-rail-width) var(--recorder-library-width) minmax(0, 1fr) var(--recorder-inspector-width); }
+.screen-recorder-tool-rail { padding: 14px 6px; gap: 7px; background: #fff; border-color: #e7e8ef; }
+.screen-recorder-tool-button { color: #64748b; font-size: 10px; min-height: 60px; }
+.screen-recorder-tool-button:is(:hover, .is-active), .screen-recorder-tool-button[aria-pressed="true"] { background: #f3eefe; border-color: transparent; color: #7c3aed; }
+.screen-recorder-library-panel, .screen-recorder-inspector { background: #fff; border-color: #e7e8ef; scrollbar-width: thin; scrollbar-color: #ddd6fe transparent; }
+.screen-recorder-panel-heading { background: #fff; border-color: #eef0f5; padding: 16px; min-height: 75px; }
+.screen-recorder-panel-heading h2 { color: #1e293b; font-size: 15px; }
+.screen-recorder-panel-heading small { color: #94a3b8; font-weight: 400; font-size: 10px; }
+.screen-recorder-panel-close { background: #f5f6fa; color: #64748b; }
+.screen-recorder-tool-pane { padding: 14px; gap: 12px; }
+.screen-recorder-library-action, .screen-recorder-source-item, .screen-recorder-text-preset, .screen-recorder-audio-mixer section { background: #fff; border-color: #e5e7ef; color: #334155; }
+.screen-recorder-library-action { min-height: 76px; }
+.screen-recorder-library-action small, .screen-recorder-text-preset span, .screen-recorder-source-item small { color: #64748b; font-size: 10px; }
+.screen-recorder-action-icon { background: #f3f0fb; color: #7c3aed; width: 40px; height: 40px; flex-basis: 40px; }
+.screen-recorder-library-action.is-primary { background: #faf8ff; border-color: #ddd6fe; }
+.screen-recorder-empty-list { min-height: 150px; border-color: #e2e8f0; color: #94a3b8; }
+.screen-recorder-source-item { min-height: 62px; }
+.screen-recorder-text-preset.is-callout { background: #ede9fe; color: #6d28d9; }
+.screen-recorder-shape-grid button { background: #f5f3ff; border-color: #ddd6fe; color: #7c3aed; }
+.screen-recorder-color-presets button { border-color: #e2e8f0; }
+.screen-recorder-inspector-section h3, .screen-recorder-check { background: #f5f3ff; color: #475569; }
+.screen-recorder-trim-help { background: #faf8ff; color: #7c3aed; font-size: 11px; }
+.screen-recorder-field { color: #475569; font-size: 12px; }
+.screen-recorder-field :is(select, input:not([type="range"]), textarea) { background: #fff; border-color: #dce1eb; color: #334155; font-family: inherit; }
+.screen-recorder-field output { color: #7c3aed; }
+.screen-recorder-inspector-empty { color: #94a3b8; }
+.screen-recorder-audio-mixer label { color: #64748b; }
+.screen-recorder-preview-panel { background: #f4f5f9; grid-template-rows: 44px minmax(0, 1fr) 52px; }
+.screen-recorder-preview-toolbar, .screen-recorder-playback-controls { background: #f9fafc; border-color: #e5e7ef; color: #64748b; }
+.screen-recorder-preview-toolbar { gap: 10px; font-size: 10px; }
+.screen-recorder-preview-toolbar button { background: #fff; border: 1px solid #e5e7ef; color: #64748b; }
+.screen-recorder-preview-toolbar select { background: #fff; border: 1px solid #e5e7ef; border-radius: 6px; padding: 4px; font: inherit; color: #475569; }
+.screen-recorder-preview-toolbar label input { width: 65px; }
+.screen-recorder-preview-viewport { position: relative; container: recorder-preview / size; min-width: 0; background-color: #f1f2f7; background-image: radial-gradient(circle, #cbd5e155 1px, transparent 1px); padding: 18px; }
+.screen-recorder-canvas-shell { min-width: 0; min-height: 0; border-color: #d8dce8; box-shadow: 0 16px 40px #33415518; }
+.screen-recorder-app[data-workspace-state="empty"] .screen-recorder-canvas-shell { width: 100% !important; height: 100% !important; aspect-ratio: auto; border: 0; box-shadow: none; background: transparent; }
+.screen-recorder-empty-preview { align-content: safe center; overflow-y: auto; gap: 15px; background: radial-gradient(ellipse at 50% 40%, #e8e0ff90, transparent 65%); padding: 20px; }
+.screen-recorder-empty-preview > span { width: 66px; height: 66px; background: #fff; border: 1px solid #e1daf7; color: #8b5cf6; box-shadow: 0 8px 26px #7c3aed12; border-radius: 20px; }
+.screen-recorder-empty-preview h1 { color: #292442; font-size: clamp(19px, 2vw, 30px); }
+.screen-recorder-empty-preview p { color: #7a7b8e; font-size: 12px; line-height: 1.9; }
+.screen-recorder-eyebrow { color: #8b5cf6; font-size: 10px; }
+.screen-recorder-welcome-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.screen-recorder-welcome-actions button { min-height: 44px; font-size: 12px; }
+.screen-recorder-playback-controls button { color: #64748b; }
+.screen-recorder-playback-controls output { color: #64748b; font-size: 11px; }
+.screen-recorder-timeline { background: #fff; border-color: #dce1eb; box-shadow: none; grid-template-rows: 42px minmax(0, 1fr); }
+.screen-recorder-timeline > header { border-color: #e7e8ef; }
+.screen-recorder-timeline-actions button { color: #64748b; }
+.screen-recorder-timeline-actions button:is(:hover, .is-active) { background: #f3eefe; color: #7c3aed; }
+.screen-recorder-timeline-actions .screen-recorder-split-button { color: #7c3aed; background: #f5f3ff; border-color: #ddd6fe; }
+.screen-recorder-split-hint { color: #94a3b8; }
+.screen-recorder-track-labels, .screen-recorder-track-label, .screen-recorder-ruler { background: #fafbfe; border-color: #e7e8ef; color: #64748b; }
+.screen-recorder-track-label { font-size: 10px; }
+.screen-recorder-track-row { background: #f3f4f9; }
+.screen-recorder-track-row:nth-child(even) { background: #fafbfe; }
+.screen-recorder-timeline-body { overflow-y: auto; }
+.screen-recorder-track-labels, .screen-recorder-track-scroll { min-height: 214px; }
+.screen-recorder-timeline-clip { font-size: 10px; border-radius: 4px; }
+.screen-recorder-timeline-zoom { color: #94a3b8; font-size: 10px; }
+.screen-recorder-timeline-zoom input { width: 90px; }
+#screenRecorderFitTimelineBtn { padding: 5px 9px; border: 1px solid #e2e8f0; border-radius: 6px; color: #64748b; }
+.screen-recorder-dialog { margin: auto; background: #fff; color: #334155; border: 1px solid #e2e8f0; max-height: calc(100dvh - 32px); width: min(760px, calc(100vw - 24px)); overflow: auto; }
+.screen-recorder-dialog > form { padding: 26px; }
+.screen-recorder-dialog-heading h2 { color: #1e293b; }
+.screen-recorder-dialog-close { background: #f8fafc; color: #64748b; border-color: #e2e8f0; flex-shrink: 0; }
+.screen-recorder-mode-card { background: #fafbfe; border-color: #e5e7ef; min-height: 145px; }
+.screen-recorder-mode-card strong { color: #334155; }
+.screen-recorder-mode-icon { background: #ede9fe; color: #8b5cf6; border-color: #ddd6fe; }
+.screen-recorder-mode-card.is-selected { background: #f5f3ff; }
+.screen-recorder-mode-card:has(input:disabled) { opacity: 0.4; cursor: not-allowed; }
+.screen-recorder-mode-card:focus-within { outline: 2px solid #7c3aed; outline-offset: 3px; }
+.screen-recorder-setup-toggles span { background: #f8fafc; border-color: #e2e8f0; }
+.screen-recorder-setup-toggles input:checked + span { background: #f5f3ff; color: #6d28d9; border-color: #c4b5fd; }
+.screen-recorder-setup-toggles label:focus-within { outline: 2px solid #7c3aed; border-radius: 8px; }
+.screen-recorder-storage-status { color: #047857; background: #ecfdf5; }
+.screen-recorder-storage-status.is-error { color: #be123c; background: #fff1f2; }
+.screen-recorder-setup-help { font-size: 11px; line-height: 1.9; color: #64748b; margin-top: 16px; }
+.screen-recorder-dialog-actions { flex-wrap: wrap; }
+.screen-recorder-dialog-actions p { color: #64748b; flex: 1 1 220px; }
+.screen-recorder-projects-list { margin-top: 20px; }
+.screen-recorder-projects-list article { background: #fafbfe; border-color: #e5e7ef; }
+.screen-recorder-projects-list article strong { word-break: break-word; }
+.screen-recorder-dialog-empty h3 { color: #334155; }
+.screen-recorder-export-summary { background: #f5f3ff; border-color: #ede9fe; }
+.screen-recorder-export-estimate { background: #f8fafc; }
+.screen-recorder-export-estimate strong { color: #047857; }
+.screen-recorder-export-progress output { color: #6d28d9; }
+.screen-recorder-guide { display: grid; gap: 20px; margin-top: 10px; }
+.screen-recorder-guide b { color: #6d28d9; font-size: 14px; }
+.screen-recorder-guide p { color: #64748b; font-size: 12px; line-height: 1.9; margin-top: 5px; }
+.screen-recorder-shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-top: 1px solid #e2e8f0; padding-top: 20px; margin-top: 24px; font-size: 11px; }
+.screen-recorder-shortcuts kbd { display: inline-block; padding: 4px 8px; border-radius: 5px; background: #f1f5f9; direction: ltr; font: 11px monospace; }
+.screen-recorder-live-preview { position: absolute; inset: 0; background: #0f172a; }
+.screen-recorder-live-preview video { width: 100%; height: 100%; object-fit: contain; }
+#screenRecorderLiveCamera { position: absolute; width: 24%; height: 30%; bottom: 5%; right: 4%; border-radius: 18px; object-fit: cover; border: 3px solid #fff; }
+#screenRecorderLiveStatus { position: absolute; top: 16px; left: 16px; color: #fff; background: #be123c; border-radius: 20px; padding: 6px 14px; font-size: 12px; }
+.screen-recorder-floating-controls { top: auto; bottom: 28px; }
+.screen-recorder-app.is-paused #screenRecorderLiveStatus { background: #b45309; }
+.screen-recorder-app.is-paused .screen-recorder-floating-controls > span i { animation: none; background: #f59e0b; }
+.screen-recorder-app.is-recording .screen-recorder-toast { bottom: 95px; }
+.screen-recorder-mobile-tab { display: none; }
+@media (max-width: 1279px) {
+    .screen-recorder-app { --recorder-library-width: 220px; --recorder-inspector-width: 235px; --recorder-rail-width: 68px; }
+    .screen-recorder-top-actions :is(.screen-recorder-secondary-button, .screen-recorder-primary-button) span { display: none; }
+    .screen-recorder-preview-toolbar label:has(input), #screenRecorderCanvasSize { display: none; }
+}
+@media (max-width: 1023px) {
+    .screen-recorder-app { grid-template-rows: 60px 42px minmax(0, 1fr) 210px; padding-bottom: max(0px, env(safe-area-inset-bottom)); }
+    .screen-recorder-topbar { padding-inline: 10px; }
+    .screen-recorder-topbar [data-tool-brand-title] { display: none; }
+    .screen-recorder-editor-shell { display: grid; grid-template-columns: 66px minmax(0, 1fr); position: relative; }
+    .screen-recorder-tool-rail { grid-column: 1; grid-row: 1; z-index: 30; padding: 5px; gap: 3px; }
+    .screen-recorder-tool-button { min-height: 51px; grid-template-rows: 24px auto; font-size: 9px; }
+    .screen-recorder-tool-button i { font-size: 18px; }
+    .screen-recorder-mobile-tab { display: grid; }
+    .screen-recorder-mobile-tab[data-mobile-panel="preview"] { order: -2; }
+    .screen-recorder-mobile-tab[data-mobile-panel="inspector"] { order: -1; }
+    .screen-recorder-preview-panel, .screen-recorder-library-panel, .screen-recorder-inspector { grid-column: 2; grid-row: 1; width: 100%; }
+    .screen-recorder-library-panel, .screen-recorder-inspector { display: none; }
+    .screen-recorder-app[data-mobile-panel="library"] .screen-recorder-library-panel, .screen-recorder-app[data-mobile-panel="inspector"] .screen-recorder-inspector { display: block; visibility: visible; opacity: 1; }
+    .screen-recorder-app[data-mobile-panel="library"] .screen-recorder-preview-panel, .screen-recorder-app[data-mobile-panel="inspector"] .screen-recorder-preview-panel { display: none; }
+    .screen-recorder-workflow { display: none; }
+    .screen-recorder-document-bar { gap: 8px; padding-inline: 12px; }
+    .screen-recorder-project-heading { min-width: 90px; }
+    #screenRecorderSaveStatus { font-size: 9px; white-space: nowrap; flex-shrink: 0; }
+    .screen-recorder-preview-toolbar { gap: 5px; padding-inline: 4px; }
+    .screen-recorder-preview-toolbar button { font-size: 9px; padding: 5px; }
+    .screen-recorder-app.is-preview-focused { grid-template-rows: 60px 42px minmax(0, 1fr) 0px; }
+    .screen-recorder-app.is-preview-focused .screen-recorder-editor-shell { grid-template-columns: 0 minmax(0, 1fr); }
+    .screen-recorder-app.is-preview-focused .screen-recorder-preview-panel { display: grid; }
+    .screen-recorder-empty-preview { gap: 9px; padding: 14px; }
+    .screen-recorder-empty-preview h1 { font-size: 19px; }
+    .screen-recorder-empty-preview p { font-size: 11px; }
+    .screen-recorder-eyebrow { display: none; }
+    .screen-recorder-timeline-actions .screen-recorder-split-button { width: 80px; }
+    .screen-recorder-split-button kbd, .screen-recorder-split-hint { display: none; }
+}
+@media (max-width: 639px) {
+    .screen-recorder-app { grid-template-rows: 56px 48px minmax(0, 1fr) 175px; }
+    .screen-recorder-top-actions { gap: 3px; }
+    .screen-recorder-top-actions :is(.screen-recorder-icon-button, .screen-recorder-secondary-button, .screen-recorder-primary-button, .screen-recorder-export-button) { min-width: 32px; min-height: 36px; padding-inline: 7px; font-size: 11px; border-radius: 8px; }
+    #screenRecorderRedoBtn { display: none; }
+    .screen-recorder-topbar { gap: 5px; padding-inline: 8px; }
+    .screen-recorder-document-bar .screen-recorder-project-heading { flex: 1; }
+    .screen-recorder-project-heading input { font-size: 10px; }
+    .screen-recorder-project-heading > i { display: none; }
+    .screen-recorder-preview-panel { grid-template-rows: 36px minmax(0, 1fr) 44px; }
+    .screen-recorder-preview-toolbar #screenRecorderFitBtn { display: none; }
+    .screen-recorder-empty-preview > span { width: 42px; height: 42px; font-size: 20px; border-radius: 12px; }
+    .screen-recorder-empty-preview h1 { font-size: 15px; }
+    .screen-recorder-empty-preview p { font-size: 10px; }
+    .screen-recorder-welcome-actions { gap: 5px; }
+    .screen-recorder-welcome-actions button { min-height: 32px; font-size: 10px; padding-inline: 8px; }
+    .screen-recorder-playback-controls { gap: 1px; }
+    .screen-recorder-playback-controls output { min-width: 108px; margin-left: 2px; font-size: 9px; }
+    .screen-recorder-playback-controls button { width: 27px; height: 30px; }
+    .screen-recorder-playback-controls button.is-main { width: 32px; height: 32px; }
+    .screen-recorder-timeline-body { grid-template-columns: 76px minmax(0, 1fr); }
+    .screen-recorder-track-label { gap: 3px; padding-inline: 5px; font-size: 8px; }
+    .screen-recorder-timeline > header { padding-inline: 4px; }
+    .screen-recorder-timeline-actions { gap: 1px; }
+    .screen-recorder-timeline-actions button { width: 26px; }
+    .screen-recorder-timeline-actions .screen-recorder-split-button { width: 68px; font-size: 9px; }
+    .screen-recorder-timeline-zoom input, .screen-recorder-timeline-zoom > i { display: none; }
+    .screen-recorder-dialog > form { padding: 16px; }
+    .screen-recorder-mode-grid { gap: 6px; }
+    .screen-recorder-mode-card { min-height: 112px; padding: 5px; }
+    .screen-recorder-mode-icon { width: 40px; height: 40px; }
+    .screen-recorder-mode-card strong { font-size: 10px; }
+    .screen-recorder-mode-description { display: none; }
+    .screen-recorder-export-layout { grid-template-columns: 1fr; }
+    .screen-recorder-export-summary { padding: 14px; }
+    .screen-recorder-export-summary > i { display: none; }
+    .screen-recorder-shortcuts { grid-template-columns: 1fr; }
+    .screen-recorder-recording-storage { display: none; }
+    .screen-recorder-floating-controls { max-width: calc(100vw - 16px); bottom: 16px; }
+}
+@media (max-height: 700px) {
+    .screen-recorder-empty-preview { gap: 7px; }
+    .screen-recorder-empty-preview > span { display: none; }
+    .screen-recorder-eyebrow { display: none; }
+    .screen-recorder-app { --recorder-timeline-height: 190px; }
+}
+@media (max-height: 480px) and (max-width: 1023px) {
+    .screen-recorder-app { grid-template-rows: 48px 30px minmax(0, 1fr) 100px; }
+    .screen-recorder-empty-preview p { display: none; }
+    .screen-recorder-preview-panel { grid-template-rows: 30px minmax(0, 1fr) 36px; }
+    .screen-recorder-empty-preview { gap: 4px; padding: 4px; }
+    .screen-recorder-empty-preview h1 { font-size: 14px; }
+    .screen-recorder-welcome-actions button { min-height: 30px; font-size: 10px; }
+}
+
+@container recorder-preview (max-height: 320px) {
+    .screen-recorder-empty-preview { gap: 9px; padding: 10px; }
+    .screen-recorder-empty-preview > span,
+    .screen-recorder-empty-preview .screen-recorder-eyebrow { display: none; }
+    .screen-recorder-empty-preview h1 { font-size: clamp(15px, 2vw, 22px); }
+}
+
+@container recorder-preview (max-height: 180px) {
+    .screen-recorder-empty-preview { gap: 4px; padding: 4px; }
+    .screen-recorder-empty-preview p { display: none; }
+    .screen-recorder-empty-preview h1 { font-size: 15px; }
+    .screen-recorder-welcome-actions button { min-height: 30px; margin-top: 0; padding-block: 5px; }
+}

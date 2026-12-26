@@ -154,7 +154,10 @@ export class RecordingSession {
       await this.addRecorder("system-audio", new MediaStream(display.getAudioTracks()));
     }
     if (camera?.getVideoTracks().length) {
-      await this.addRecorder("camera", new MediaStream(camera.getVideoTracks()));
+      await this.addRecorder(this.options.mode === "camera" ? "screen" : "camera", new MediaStream(camera.getVideoTracks()));
+      camera.getVideoTracks()[0].addEventListener("ended", () => {
+        if (this.started && !this.stopping) this.callbacks.onUnexpectedEnd?.("camera-ended");
+      }, { once: true });
     }
     if (microphone?.getAudioTracks().length) {
       await this.addRecorder("microphone", new MediaStream(microphone.getAudioTracks()));
@@ -176,7 +179,7 @@ export class RecordingSession {
     const source = {
       id: sourceId,
       type,
-      name: sourceName(type),
+      name: this.options.mode === "camera" && type === "screen" ? "تسجيل الكاميرا" : sourceName(type),
       path: writer.path,
       mimeType: recorder.mimeType || mimeType,
       codec: recorder.mimeType || mimeType,
@@ -187,24 +190,37 @@ export class RecordingSession {
       createdAt: new Date().toISOString()
     };
     let writeChain = Promise.resolve();
+    let writeError = null;
 
     recorder.addEventListener("dataavailable", (event) => {
       if (!event.data?.size) return;
-      writeChain = writeChain.then(() => writer.write(event.data));
+      writeChain = writeChain.then(() => {
+        if (!writeError) return writer.write(event.data);
+      }).catch((error) => {
+        writeError = error;
+        this.callbacks.onError?.(error);
+      });
     });
 
     const stopped = new Promise((resolve, reject) => {
       recorder.addEventListener("stop", async () => {
         try {
           await writeChain;
+          if (writeError) throw writeError;
           source.bytes = await writer.close();
           resolve(source);
         } catch (error) {
+          await writer.abort(error);
           reject(error);
         }
       }, { once: true });
-      recorder.addEventListener("error", (event) => reject(event.error || new Error("تعذر تسجيل الوسائط.")), { once: true });
+      recorder.addEventListener("error", (event) => {
+        const error = event.error || new Error("تعذر تسجيل الوسائط.");
+        this.callbacks.onError?.(error);
+        reject(error);
+      }, { once: true });
     });
+    stopped.catch(() => {});
 
     this.sources.push(source);
     this.recorders.push({ recorder, source, stopped, writer });
@@ -276,12 +292,17 @@ export class RecordingSession {
     this.recorders.forEach(({ recorder }) => {
       if (recorder.state !== "inactive") recorder.stop();
     });
-    const sources = await Promise.all(this.recorders.map(({ stopped }) => stopped));
-    sources.forEach((source) => { source.duration = duration; });
-    this.stopStreams();
-    this.callbacks.onStopped?.({ duration, sources });
-
-    return { duration, sources };
+    try {
+      const results = await Promise.allSettled(this.recorders.map(({ stopped }) => stopped));
+      const sources = results.filter((result) => result.status === "fulfilled").map((result) => result.value);
+      if (!sources.length && results.length) throw results.find((result) => result.status === "rejected").reason;
+      sources.forEach((source) => { source.duration = duration; });
+      const partial = results.some((result) => result.status === "rejected");
+      this.callbacks.onStopped?.({ duration, sources, partial });
+      return { duration, sources, partial };
+    } finally {
+      this.stopStreams();
+    }
   }
 
   async abort() {

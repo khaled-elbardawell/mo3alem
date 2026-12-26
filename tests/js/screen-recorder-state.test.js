@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { RecordingSession } from "../../resources/js/screen-recorder/capture.js";
+import { connectProjectAudio, syncMediaAtTime } from "../../resources/js/screen-recorder/renderer.js";
 import {
   calculateProjectDuration,
   clipDuration,
@@ -32,6 +33,74 @@ import {
   trimLinkedClipEdges,
   undoHistory
 } from "../../resources/js/screen-recorder/state.js";
+
+test("a failed recording track preserves healthy tracks and always releases capture devices", async () => {
+  const originalWindow = globalThis.window;
+  globalThis.window = { clearInterval() {} };
+  try {
+    const session = new RecordingSession("test", {});
+    let released = false;
+    session.started = true;
+    session.startedAt = performance.now() - 2000;
+    session.streams.set("camera", { getTracks: () => [{ stop() { released = true; } }] });
+    session.recorders = [
+      { recorder: { state: "inactive" }, stopped: Promise.resolve({ id: "healthy", bytes: 128 }) },
+      { recorder: { state: "inactive" }, stopped: Promise.reject(new Error("disk full")) }
+    ];
+    const result = await session.stop();
+    assert.equal(result.partial, true);
+    assert.equal(result.sources.length, 1);
+    assert.equal(result.sources[0].id, "healthy");
+    assert.ok(result.sources[0].duration >= 2);
+    assert.equal(released, true);
+    assert.equal(session.streams.size, 0);
+  } finally { globalThis.window = originalWindow; }
+});
+
+test("total recording failure releases devices before reporting the error", async () => {
+  const originalWindow = globalThis.window;
+  globalThis.window = { clearInterval() {} };
+  try {
+    const session = new RecordingSession("test", {});
+    let released = false;
+    session.started = true;
+    session.startedAt = performance.now() - 1000;
+    session.streams.set("screen", { getTracks: () => [{ stop() { released = true; } }] });
+    session.recorders = [{ recorder: { state: "inactive" }, stopped: Promise.reject(new Error("disk full")) }];
+    await assert.rejects(session.stop(), /disk full/);
+    assert.equal(released, true);
+  } finally { globalThis.window = originalWindow; }
+});
+
+test("imported video audio joins the export mixer once and follows clip mute and gain", () => {
+  const names = ["HTMLMediaElement", "HTMLVideoElement", "HTMLAudioElement", "HTMLImageElement"];
+  const originals = names.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+  class Media { static HAVE_CURRENT_DATA = 2; }
+  class Video extends Media {}
+  for (const [name, value] of [["HTMLMediaElement", Media], ["HTMLVideoElement", Video], ["HTMLAudioElement", Media], ["HTMLImageElement", class {}]]) {
+    Object.defineProperty(globalThis, name, { value, configurable: true });
+  }
+  try {
+    const element = Object.assign(new Video(), { muted: true, paused: true, currentTime: 1, readyState: 4, seeking: false });
+    const item = { element, connected: false };
+    const pool = { get: () => item, items: new Map([["source", item]]) };
+    let connections = 0;
+    const gain = { gain: { value: 0 }, connect() {} };
+    const context = { createMediaElementSource() { connections += 1; return { connect: () => gain }; }, createGain: () => gain };
+    const clip = { id: "clip", sourceId: "source", trackId: "screen", start: 0, in: 0, out: 5, speed: 1, volume: 0.8, fadeIn: 0, fadeOut: 0 };
+    const project = { sources: [{ id: "source", type: "media" }], tracks: [{ id: "screen", volume: 0.5 }], clips: [clip, { ...clip, id: "copy", start: 5 }] };
+    connectProjectAudio(project, pool, context, {});
+    assert.equal(connections, 1);
+    assert.equal(element.muted, false);
+    syncMediaAtTime(project, pool, 1, false);
+    assert.equal(gain.gain.value, 0.4);
+    clip.muted = true;
+    syncMediaAtTime(project, pool, 1, false);
+    assert.equal(gain.gain.value, 0);
+  } finally {
+    originals.forEach(([name, descriptor]) => descriptor ? Object.defineProperty(globalThis, name, descriptor) : delete globalThis[name]);
+  }
+});
 
 test("screen selection completes before countdown can start the media recorders", async () => {
   const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");

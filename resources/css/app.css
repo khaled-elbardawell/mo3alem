@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./screen-recorder-studio.css";
 
 @font-face {
     font-family: "RB";

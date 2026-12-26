@@ -20,6 +20,7 @@ test('focused tools share one accessible home brand with their own tool name', f
     ['tools.smart-board', 'السبورة الذكية'],
     ['tools.qr', 'إنشاء رمز QR'],
     ['tools.short-url', 'اختصار الروابط'],
+    ['tools.screen-recorder', 'استوديو التسجيل'],
 ]);
 
 test('public tools use either their focused toolbar or the compact page header', function (string $route, string $title, string $current, string $icon) {

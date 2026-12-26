@@ -9,33 +9,37 @@ export class ProjectMediaPool {
   }
 
   async load() {
-    await Promise.all(this.project.sources.map(async (source) => {
+    const results = await Promise.allSettled(this.project.sources.map(async (source) => {
       const file = await this.fileResolver(source).catch(() => null);
-      if (!file) return;
+      if (!file) throw new Error(`ملف «${source.name}» غير موجود في التخزين المحلي. أعد استيراده قبل التصدير.`);
       const url = URL.createObjectURL(file);
       let element;
 
       if (source.type === "image" || source.mimeType.startsWith("image/")) {
         element = new Image();
         element.src = url;
-        await element.decode().catch(() => {});
       } else if (source.type === "microphone" || source.type === "system-audio" || source.mimeType.startsWith("audio/")) {
         element = new Audio(url);
         element.preload = "auto";
-        await waitForMedia(element);
       } else {
         element = document.createElement("video");
         element.src = url;
         element.preload = "auto";
         element.playsInline = true;
-        element.muted = true;
+        element.muted = source.type !== "media";
         element.addEventListener("loadeddata", () => this.onFrameReady(source.id));
         element.addEventListener("seeked", () => this.onFrameReady(source.id));
-        await waitForMedia(element);
       }
 
       this.items.set(source.id, { source, file, url, element, connected: false });
+      if (element instanceof HTMLImageElement) await element.decode();
+      else await waitForMedia(element);
     }));
+    const failure = results.find((result) => result.status === "rejected");
+    if (failure) {
+      this.dispose();
+      throw failure.reason;
+    }
 
     return this;
   }
@@ -74,7 +78,7 @@ export function syncMediaAtTime(project, mediaPool, time, playing = false) {
     const track = project.tracks.find((candidate) => candidate.id === clip.trackId);
     const volume = clip.muted || track?.muted ? 0 : Math.min(2, clip.volume * (track?.volume ?? 1) * fadeGain(clip, time));
     if (item.gainNode) item.gainNode.gain.value = volume;
-    else if (item.element instanceof HTMLAudioElement) item.element.volume = Math.min(1, volume);
+    else item.element.volume = Math.min(1, volume);
     const sourceTime = clip.in + (time - clip.start) * clip.speed;
     const clipChanged = item.activeClipId !== clip.id;
     if (clipChanged || Math.abs((item.element.currentTime || 0) - sourceTime) > (playing ? 0.3 : 0.04)) {
@@ -107,7 +111,7 @@ export function connectProjectAudio(project, mediaPool, audioContext, destinatio
   project.clips.forEach((clip) => {
     const item = mediaPool.get(clip.sourceId);
     const source = project.sources.find((candidate) => candidate.id === clip.sourceId);
-    if (!item?.element || !(item.element instanceof HTMLMediaElement) || !["microphone", "system-audio"].includes(source?.type)) return;
+    if (!item?.element || !(item.element instanceof HTMLMediaElement) || !["microphone", "system-audio", "media"].includes(source?.type)) return;
     if (item.connected) return;
 
     const track = project.tracks.find((candidate) => candidate.id === clip.trackId);
@@ -115,6 +119,7 @@ export function connectProjectAudio(project, mediaPool, audioContext, destinatio
     const gain = audioContext.createGain();
     gain.gain.value = clip.muted || track?.muted ? 0 : Math.min(2, clip.volume * (track?.volume ?? 1));
     mediaSource.connect(gain).connect(destination);
+    item.element.muted = false;
     item.connected = true;
     item.gainNode = gain;
     connections.push({ mediaSource, gain, item });
@@ -231,7 +236,7 @@ function drawEffect(context, canvas, effect) {
       context.fill();
     }
     context.fillStyle = effect.color;
-    context.font = `900 ${Math.max(18, effect.fontSize / 1920 * canvas.width)}px Tajawal, sans-serif`;
+    context.font = `700 ${Math.max(18, effect.fontSize / 1920 * canvas.width)}px RB, sans-serif`;
     context.textAlign = "center";
     context.textBaseline = "middle";
     drawWrappedText(context, effect.text, 0, 0, width * 0.9, Math.max(28, effect.fontSize / 1920 * canvas.width * 1.3));
@@ -277,7 +282,7 @@ function drawCaption(context, canvas, caption) {
   const fontSize = Math.max(22, caption.style.fontSize / 1920 * canvas.width);
   const maximumWidth = canvas.width * 0.72;
   context.save();
-  context.font = `900 ${fontSize}px Tajawal, sans-serif`;
+  context.font = `700 ${fontSize}px RB, sans-serif`;
   const lines = wrapText(context, caption.text, maximumWidth);
   const lineHeight = fontSize * 1.42;
   const width = Math.min(maximumWidth + fontSize, Math.max(...lines.map((line) => context.measureText(line).width)) + fontSize * 1.4);
@@ -424,9 +429,17 @@ function roundedRect(context, x, y, width, height, radius) {
 function waitForMedia(element) {
   if (element.readyState >= HTMLMediaElement.HAVE_METADATA) return Promise.resolve();
 
-  return new Promise((resolve) => {
-    element.addEventListener("loadedmetadata", resolve, { once: true });
-    element.addEventListener("error", resolve, { once: true });
+  return new Promise((resolve, reject) => {
+    const cleanup = () => {
+      clearTimeout(timer);
+      element.removeEventListener("loadedmetadata", ready);
+      element.removeEventListener("error", failed);
+    };
+    const ready = () => { cleanup(); resolve(); };
+    const failed = () => { cleanup(); reject(new Error("تعذر قراءة أحد ملفات المشروع. تحقق من الملف أو جرّب صيغة أخرى.")); };
+    const timer = setTimeout(failed, 15000);
+    element.addEventListener("loadedmetadata", ready, { once: true });
+    element.addEventListener("error", failed, { once: true });
   });
 }
 

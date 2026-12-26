@@ -13,14 +13,14 @@ import { createTemporaryWriter, getSourceFile, removeTemporaryFile } from "./sto
 import { connectProjectAudio, drawProjectFrame, ProjectMediaPool, syncMediaAtTime, waitForPendingVisualFrames } from "./renderer.js";
 
 export async function detectExportCapabilities() {
-  const result = { webm: MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus"), mp4: false };
+  const result = { webm: ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].some((type) => MediaRecorder.isTypeSupported(type)), mp4: false };
   if (!("VideoEncoder" in globalThis) || !("AudioEncoder" in globalThis)) return result;
 
   const [video, audio] = await Promise.all([
     VideoEncoder.isConfigSupported({ codec: "avc1.42001f", width: 1280, height: 720, bitrate: 4_000_000, framerate: 30 }).catch(() => null),
     AudioEncoder.isConfigSupported({ codec: "mp4a.40.2", sampleRate: 48_000, numberOfChannels: 2, bitrate: 192_000 }).catch(() => null)
   ]);
-  result.mp4 = Boolean(video?.supported && audio?.supported);
+  result.mp4 = Boolean(result.webm && video?.supported && audio?.supported);
 
   return result;
 }
@@ -33,13 +33,18 @@ export async function exportProject(project, preset, callbacks = {}) {
   const fileHandle = await chooseExportFile(fileName, normalizedPreset.format);
   const temporaryName = `render-${Date.now()}.webm`;
 
-  callbacks.onStage?.("rendering");
-  const compositeFile = await renderProjectToWebM(project, dimensions, temporaryName, {
-    signal: controller.signal,
-    onProgress: (progress) => callbacks.onProgress?.(progress * (normalizedPreset.format === "mp4" ? 0.72 : 1))
-  });
-
   try {
+    controller.signal.throwIfAborted();
+    await document.fonts.ready;
+    callbacks.onStage?.("rendering");
+    const compositeFile = await renderProjectToWebM(project, dimensions, temporaryName, {
+      signal: controller.signal,
+      videoBitrate: normalizedPreset.videoBitrate,
+      audioBitrate: normalizedPreset.audioBitrate,
+      onProgress: (progress) => callbacks.onProgress?.(progress * (normalizedPreset.format === "mp4" ? 0.72 : 1))
+    });
+    controller.signal.throwIfAborted();
+    if (!compositeFile.size) throw new Error("لم ينتج المتصفح فيديو صالحًا. أعد المحاولة أو استخدم متصفحًا آخر.");
     if (normalizedPreset.format === "webm") {
       await writeFile(compositeFile, fileHandle, fileName);
       callbacks.onProgress?.(1);
@@ -67,6 +72,10 @@ async function renderProjectToWebM(project, dimensions, temporaryName, options) 
   const mediaPool = await new ProjectMediaPool(project, (source) => getSourceFile(project.id, source.path)).load();
   const audioContext = new AudioContext({ sampleRate: 48_000 });
   const destination = audioContext.createMediaStreamDestination();
+  const silence = audioContext.createConstantSource();
+  silence.offset.value = 0;
+  silence.connect(destination);
+  silence.start();
   connectProjectAudio(project, mediaPool, audioContext, destination);
   const canvasStream = canvas.captureStream(30);
   destination.stream.getAudioTracks().forEach((track) => canvasStream.addTrack(track));
@@ -74,19 +83,21 @@ async function renderProjectToWebM(project, dimensions, temporaryName, options) 
     .find((candidate) => MediaRecorder.isTypeSupported(candidate)) || "video/webm";
   const recorder = new MediaRecorder(canvasStream, {
     mimeType,
-    videoBitsPerSecond: dimensions.width >= 1920 ? 8_000_000 : 4_000_000,
-    audioBitsPerSecond: 192_000
+    videoBitsPerSecond: options.videoBitrate,
+    audioBitsPerSecond: options.audioBitrate
   });
   const writer = await createTemporaryWriter(project.id, temporaryName);
   let writeChain = Promise.resolve();
+  let writeError = null;
 
   recorder.addEventListener("dataavailable", (event) => {
-    if (event.data?.size) writeChain = writeChain.then(() => writer.write(event.data));
+    if (event.data?.size) writeChain = writeChain.then(() => writer.write(event.data)).catch((error) => { writeError = error; });
   });
   const stopped = new Promise((resolve, reject) => {
     recorder.addEventListener("stop", async () => {
       try {
         await writeChain;
+        if (writeError) throw writeError;
         resolve(await writer.close());
       } catch (error) {
         reject(error);
@@ -94,6 +105,7 @@ async function renderProjectToWebM(project, dimensions, temporaryName, options) 
     }, { once: true });
     recorder.addEventListener("error", (event) => reject(event.error || new Error("تعذر إنشاء ملف التصدير.")), { once: true });
   });
+  stopped.catch(() => {});
 
   try {
     await audioContext.resume();
@@ -105,6 +117,7 @@ async function renderProjectToWebM(project, dimensions, temporaryName, options) 
     let startedAt = performance.now();
 
     while (true) {
+      if (writeError) throw writeError;
       if (options.signal?.aborted) throw new DOMException("Export canceled", "AbortError");
       const time = Math.min(project.duration, (performance.now() - startedAt) / 1000);
       const syncState = syncMediaAtTime(project, mediaPool, time, true);
@@ -135,7 +148,9 @@ async function renderProjectToWebM(project, dimensions, temporaryName, options) 
     }
     throw error;
   } finally {
+    await writer.abort().catch(() => {});
     mediaPool.dispose();
+    silence.stop();
     canvasStream.getTracks().forEach((track) => track.stop());
     await audioContext.close().catch(() => {});
   }
@@ -176,28 +191,33 @@ async function convertToMp4(file, fileHandle, fileName, dimensions, preset, opti
     output = new Output({ format: new Mp4OutputFormat(), target: bufferTarget });
   }
 
-  const conversion = await Conversion.init({
-    input,
-    output,
-    tracks: "primary",
-    video: { codec: "avc", width: dimensions.width, height: dimensions.height, fit: "contain", bitrate: preset.videoBitrate, forceTranscode: true },
-    audio: { codec: "aac", bitrate: preset.audioBitrate, forceTranscode: true },
-    copy: false,
-    showWarnings: false
-  });
-
-  if (!conversion.isValid) throw new Error("لا يدعم هذا الجهاز ترميز MP4 المطلوب. جرّب WebM.");
-  conversion.onProgress = (progress) => options.onProgress?.(progress);
-  const abortHandler = () => conversion.cancel().catch(() => {});
-  options.signal?.addEventListener("abort", abortHandler, { once: true });
-
+  let conversion;
+  const abortHandler = () => conversion?.cancel().catch(() => {});
   try {
+    options.signal?.throwIfAborted();
+    conversion = await Conversion.init({
+      input,
+      output,
+      tracks: "primary",
+      video: { codec: "avc", width: dimensions.width, height: dimensions.height, fit: "contain", bitrate: preset.videoBitrate, forceTranscode: true },
+      audio: { codec: "aac", bitrate: preset.audioBitrate, forceTranscode: true },
+      copy: false,
+      showWarnings: false
+    });
+
+    if (!conversion.isValid) throw new Error("لا يدعم هذا الجهاز ترميز MP4 المطلوب. جرّب WebM.");
+    conversion.onProgress = (progress) => options.onProgress?.(progress);
+    options.signal?.addEventListener("abort", abortHandler, { once: true });
+    options.signal?.throwIfAborted();
     await conversion.execute();
+    options.signal?.throwIfAborted();
   } catch (error) {
+    await output.cancel().catch(() => {});
     if (options.signal?.aborted) throw new DOMException("Export canceled", "AbortError");
     throw error;
   } finally {
     options.signal?.removeEventListener("abort", abortHandler);
+    input.dispose();
   }
 
   if (!fileHandle && bufferTarget?.buffer) {
@@ -227,7 +247,8 @@ async function writeFile(file, fileHandle, fileName) {
     return;
   }
 
-  downloadBlob(file, fileName);
+  const downloadable = new Blob([await file.arrayBuffer()], { type: file.type || "video/webm" });
+  downloadBlob(downloadable, fileName);
 }
 
 function downloadBlob(blob, fileName) {
