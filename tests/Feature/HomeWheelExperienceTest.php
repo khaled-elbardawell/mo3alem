@@ -1,36 +1,66 @@
 <?php
 
+use App\AdCampaignStatus;
+use App\AdPlacement;
+use App\Models\AdCampaign;
 use App\Models\Competition;
 use App\Models\SavedWheel;
 use App\Models\User;
 
-test('guests may choose guest mode or receive a login prompt for save mode', function () {
+test('guests start in the focused wheel and can request a saved classroom', function () {
     $this->get(route('tools.wheel'))
         ->assertSuccessful()
-        ->assertSee('data-mode="guest"', false)
-        ->assertSee('data-mode="save"', false)
-        ->assertSee('id="guestSaveActions"', false)
-        ->assertSee('تسجيل الدخول مطلوب')
+        ->assertSee('id="recallClassroomBtn"', false)
+        ->assertSee('id="guestClassroomDialog"', false)
+        ->assertSee('id="mobileNamesBtn"', false)
+        ->assertSee('id="emptyStageNamesBtn"', false)
+        ->assertSee('id="wheelMoreMenu"', false)
         ->assertSee('id="wheelEditor"', false)
+        ->assertDontSee('data-mode="guest"', false)
+        ->assertDontSee('data-mode="save"', false)
+        ->assertDontSee('كيف تعمل العجلة؟')
+        ->assertDontSee('استخدم وضع الحفظ إذا كنت تستخدم العجلة باستمرار')
+        ->assertDontSee('class="site-header', false)
+        ->assertDontSee('class="site-footer', false)
+        ->assertDontSee('data-view-endpoint', false)
         ->assertDontSee('id="savedWheelsBrowser"', false)
         ->assertDontSee('id="createSavedWheelDialog"', false)
         ->assertDontSee('id="loadSavedWheelDialog"', false);
+});
+
+test('wheel focus screen omits eligible campaign placements', function () {
+    $campaign = AdCampaign::factory()->create([
+        'placement' => AdPlacement::Top,
+        'status' => AdCampaignStatus::Active,
+    ]);
+
+    $this->get(route('tools.wheel'))
+        ->assertSuccessful()
+        ->assertDontSee(route('ads.click', $campaign), false)
+        ->assertDontSee('data-view-endpoint', false);
 });
 
 test('authenticated teachers work directly in the wheel and manage classes in the drawer', function () {
     $user = User::factory()->create();
     $response = $this->actingAs($user)->get(route('tools.wheel'))->assertSuccessful();
     $response->assertSee('id="teacherWorkspaceDialog"', false)
-        ->assertSee('data-workspace-open', false)
+        ->assertSee('id="recallClassroomBtn"', false)
+        ->assertSee('id="saveCurrentSessionBtn"', false)
+        ->assertSee('id="openSavedWorksBtn"', false)
         ->assertSee('data-workspace-panel="classes"', false)
         ->assertSee('data-workspace-panel="works"', false)
         ->assertSee('id="competitionsBrowser"', false)
         ->assertSee('id="createCompetitionBtn"', false)
-        ->assertSee('اختر صفًا أو أضف أسماء')
+        ->assertSee('استدعاء صف')
         ->assertSee('id="wheelEditor"', false)
         ->assertDontSee('id="savedWheelsBrowser"', false)
         ->assertDontSee('id="saveWorkspaceTabs"', false)
         ->assertDontSee('id="createSavedWheelDialog"', false);
+
+    if (getenv('WHEEL_BROWSER_FIXTURES')) {
+        Illuminate\Support\Facades\File::ensureDirectoryExists(storage_path('framework/testing/wheel'));
+        file_put_contents(storage_path('framework/testing/wheel/teacher.html'), $response->getContent());
+    }
 });
 
 test('opening a competition exposes its participant snapshot and round history', function () {
@@ -64,6 +94,11 @@ test('opening a competition exposes its participant snapshot and round history',
         ])
         ->and($response->viewData('wheelConfig')['competition']['results'][0]['round'])
         ->toBe(1);
+
+    if (getenv('WHEEL_BROWSER_FIXTURES')) {
+        Illuminate\Support\Facades\File::ensureDirectoryExists(storage_path('framework/testing/wheel'));
+        file_put_contents(storage_path('framework/testing/wheel/competition.html'), $response->getContent());
+    }
 });
 
 test('a legacy saved list link still exposes its names during migration', function () {
@@ -105,6 +140,43 @@ test('the wheel page includes an accessible progress loader for file imports', f
         ->not->toContain('emptyImportNamesBtn');
 });
 
+test('mobile navigation exposes names and results while settings use accessible tabs', function () {
+    $this->get(route('tools.wheel'))->assertSuccessful()
+        ->assertSee('data-mobile-view="wheel"', false)
+        ->assertSee('id="mobileNamesBtn" aria-pressed="false" aria-controls="namesPanel"', false)
+        ->assertSee('data-wheel-view="wheel" aria-pressed="true"', false)
+        ->assertSee('data-wheel-view="results" aria-pressed="false"', false)
+        ->assertSee('id="namesPanel"', false)
+        ->assertSee('id="showResultsBtn"', false)
+        ->assertSee('aria-controls="resultsPage" data-side-tab="results"', false)
+        ->assertSee('aria-controls="spinSettingsPage" tabindex="-1" data-side-tab="settings"', false);
+
+    $script = file_get_contents(resource_path('js/wheel/index.js'));
+    expect($script)->toContain('selectMobileView(button.dataset.wheelView)')
+        ->toContain('setupButtonGroupKeyboard(sideTabButtons, (button) => selectSideTab(button.dataset.sideTab))')
+        ->toContain('switchTab("results")')
+        ->not->toContain('resultsPage.scrollIntoView');
+});
+
+test('guest saving explains local drafts before offering account sign in', function () {
+    $this->get(route('tools.wheel'))->assertSuccessful()
+        ->assertSee('id="guestSaveBtn"', false)
+        ->assertSee('id="guestSaveDialog"', false)
+        ->assertSee('مسودة على جهازك')
+        ->assertSee('تسجيل الدخول للحفظ')
+        ->assertSee('متابعة بدون حساب');
+});
+
+test('teachers without verified email can use the wheel and see how to enable saving', function () {
+    $this->actingAs(User::factory()->unverified()->create())
+        ->get(route('tools.wheel'))->assertSuccessful()
+        ->assertSee('فعّل بريدك لحفظ المسابقات')
+        ->assertSee(route('verification.notice'), false)
+        ->assertSee('id="saveCurrentSessionBtn" disabled', false)
+        ->assertSee('id="quickNameInput"', false)
+        ->assertDontSee('id="guestSaveDialog"', false);
+});
+
 test('names may be pasted from spreadsheets into the names list', function () {
     $response = $this->get(route('tools.wheel'));
 
@@ -127,9 +199,7 @@ test('names may be pasted from spreadsheets into the names list', function () {
     $script = file_get_contents(resource_path('js/wheel/index.js'));
 
     expect($script)
-        ->toContain('function parseNamesText(text, limit = maximumNames + 1)')
-        ->toContain('character === "\\t"')
-        ->toContain('parsedNames.slice(0, availableSlots)')
+        ->toContain('parseNamesText(pasteNamesInput?.value, availableSlots, existingNames)')
         ->toContain('selection.acceptedNames.concat(names)')
         ->toContain('virtualList.addEventListener("paste", (event) => {')
         ->toContain('event.clipboardData?.getData("text/plain")')
@@ -188,7 +258,7 @@ test('celebration sound uses the public asset path', function () {
         ->not->toContain('new Audio("./assets/voice.m4a")');
 });
 
-test('celebration asks whether to remove or keep the winner', function () {
+test('celebration records the result whether the winner stays or leaves the wheel', function () {
     $response = $this->get(route('tools.wheel'));
 
     $response
@@ -218,19 +288,39 @@ test('celebration asks whether to remove or keep the winner', function () {
 
     expect($script)
         ->toContain('showCelebration(winner, selectedIndex);')
-        ->not->toContain('removeWinnerFromNames(selectedIndex, winner);')
+        ->toContain('if (autoExclude?.checked)')
         ->toContain('function removeCelebrationWinner()')
         ->toContain('addWinner(winnerDecision.name, winnerDecision.nameNumber);')
         ->toContain('function keepCelebrationWinner()')
         ->not->toContain('celebrationTimer = setTimeout')
         ->and($spinFunction)
-        ->not->toContain('addWinner(')
+        ->toContain('addWinner(winner, selectedIndex + 1);')
         ->and($removeWinnerDecisionFunction)
         ->toContain('addWinner(winnerDecision.name, winnerDecision.nameNumber);')
         ->toContain('removeWinnerFromNames(winnerDecision.selectedIndex, winnerDecision.name);')
         ->and($keepWinnerDecisionFunction)
-        ->not->toContain('addWinner(')
+        ->toContain('addWinner(winnerDecision.name, winnerDecision.nameNumber);')
         ->not->toContain('removeWinnerFromNames(');
+});
+
+test('wheel dashboard exposes three persistent areas and inline classroom selection', function () {
+    $this->get(route('tools.wheel'))->assertSuccessful()
+        ->assertSee('id="toolbarFullscreenBtn"', false)
+        ->assertSee('id="toolbarSoundBtn"', false)
+        ->assertSee('data-toolbar-divider', false)
+        ->assertSeeInOrder(['class="app-shell', 'class="wheel-stage', 'id="namesPanel"', 'id="resultsPage"'], false)
+        ->assertSee('id="quickNameInput"', false)
+        ->assertSee('id="namesSearch"', false)
+        ->assertSee('id="autoExclude"', false)
+        ->assertSee('id="soundEnabled"', false)
+        ->assertSee('id="spinDuration"', false)
+        ->assertSee('id="exportResultsBtn"', false);
+
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get(route('tools.wheel'))->assertSuccessful()
+        ->assertSee('id="classroomSelect"', false)
+        ->assertSee('id="savedCompetitionsDetails"', false);
 });
 
 test('the client enforces the agreed list and autosave safeguards', function () {
@@ -245,9 +335,8 @@ test('the client enforces the agreed list and autosave safeguards', function () 
         ->toContain('getSavedListSnapshot() !== lastSavedSnapshot')
         ->toContain('savedWheelsSearchTimer = window.setTimeout(() => loadSavedWheels({ reset: true }), 300)')
         ->toContain('competitionsSearchTimer = window.setTimeout(() => loadCompetitions({ reset: true }), 300)')
-        ->toContain('function normalizeNames(inputNames)')
-        ->toContain('.filter((name) => typeof name === "string")')
-        ->toContain('.map((name) => name.trim().slice(0, 120))')
+        ->toContain('function normalizeNames(inputNames, limit = maximumNames)')
+        ->toContain('return uniqueNames(inputNames, limit);')
         ->toContain('names: normalizeNames(names)')
         ->toContain('...(isCompetition ? { results: serializeResults() } : {})');
 });
@@ -259,7 +348,7 @@ test('the management drawer exposes class and competition events without navigat
         ->toContain('workspace:classroom-selected')
         ->toContain('workspace:works-opened')
         ->and($drawer)->toContain('dialog.showModal()')
-        ->toContain('dialog.addEventListener("close", () => opener.focus())')
+        ->toContain('dialog.addEventListener("close", () => lastOpener?.focus())')
         ->toContain('workspace:classroom-selected');
 });
 
@@ -281,7 +370,7 @@ test('the competition flow snapshots the selected classroom or current names', f
     expect($script)->toContain('round: Number.isFinite(winner.round)')
         ->toContain('selectedClassroomId ? { classroom_id: selectedClassroomId } : { names }')
         ->toContain('selectedClassroomId = classroom.id;')
-        ->toContain('hydrateState({ names: classroom.names, results: [] });');
+        ->toContain('hydrateState({ names: classroomNames, results: [] });');
 });
 
 test('shared styles use the hand cursor for interactive controls', function () {

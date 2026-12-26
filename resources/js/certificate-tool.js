@@ -1,11 +1,29 @@
+import { STUDENT_VARIABLE, certificateTextLayout } from "./certificate-data.js";
+import { setupCertificateRecipients } from "./certificate-recipients.js";
+import { encodeCertificateCanvas } from "./certificate-downloads.js";
+import { setupBoardIcons } from "./smart-board/icons.js";
+
 const certificateConfigElement = document.getElementById("certificateAppConfig");
 
 if (certificateConfigElement) {
+  setupBoardIcons(document.getElementById("certificateStudio"), {
+    award: "M16 13l3 9-7-3-7 3 3-9m10-6A6 6 0 1 1 6 7a6 6 0 0 1 12 0",
+    file: "M14 2H4v20h16V8l-6-6v6h6",
+    "floppy-disk": "M3 3h15l3 3v15H3V3m4 0v6h10V3M7 21v-8h10v8",
+    eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7m13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+    print: "M6 8V2h12v6M6 17H2V8h20v9h-4M6 14h12v8H6v-8M18 11h.01",
+    download: "M12 2v13m-5-5 5 5 5-5M3 16v6h18v-6",
+    "square-plus": "M3 3h18v18H3V3m9 4v10M7 12h10",
+    "trash-can": "M3 6h18M9 6V2h6v4M5 6l1 16h12l1-16M10 10v8m4-8v8",
+    "hand-pointer": "M8 13V4a2 2 0 0 1 4 0v7m0-3 6 2c2 1 3 2 2 5l-2 7H9l-6-8a2 2 0 0 1 3-2l2 2",
+    "up-right-and-down-left-from-center": "M14 3h7v7m0-7-7 7M10 21H3v-7m0 7 7-7",
+    check: "m4 12 5 5L20 6"
+  });
   const config = JSON.parse(certificateConfigElement.dataset.config || "{}");
   const templates = new Map((config.templates || []).map((template) => [template.key, template]));
   const canvas = document.getElementById("certificateCanvas");
   const canvasSizer = document.getElementById("certificateCanvasSizer");
-  const editorShell = document.getElementById("certificateEditorShell");
+  const studioRoot = document.getElementById("certificateStudio");
   const viewport = document.getElementById("certificateViewport");
   const backgroundImage = document.getElementById("certificateBackground");
   const guideX = document.getElementById("certificateGuideX");
@@ -72,6 +90,9 @@ if (certificateConfigElement) {
   let history = [];
   let historyIndex = -1;
   let isRestoringHistory = false;
+  let recipients;
+  let startingNew = false;
+  const textMeasureContext = document.createElement("canvas").getContext("2d");
 
   function uniqueId() {
     return globalThis.crypto?.randomUUID?.() || `text-${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -87,7 +108,7 @@ if (certificateConfigElement) {
       width: 600,
       height: 70,
       font_size: 42,
-      font_family: "Tajawal",
+      font_family: "RB",
       font_weight: 700,
       color: "#172b52",
       text_align: "center",
@@ -105,9 +126,9 @@ if (certificateConfigElement) {
       height: 794,
       elements: [
         defaultText({ text: "تُمنح هذه الشهادة إلى", x: 260, y: 270, width: 600, height: 55, font_size: 28, font_weight: 500 }),
-        defaultText({ text: "اسم الطالب/ـة", x: 170, y: 330, width: 780, height: 90, font_size: 54, font_weight: 900, color: "#6d28d9" }),
-        defaultText({ text: "تقديراً لتميّزه/ـا وجهوده/ـا الرائعة، مع أطيب الأمنيات بمزيد من النجاح.", x: 190, y: 450, width: 740, height: 105, font_size: 27, font_weight: 500 }),
-        defaultText({ text: "المعلّم/ـة", x: 760, y: 625, width: 250, height: 55, font_size: 23, font_weight: 700 }),
+        defaultText({ text: STUDENT_VARIABLE, x: 170, y: 330, width: 780, height: 90, font_size: 54, font_weight: 900, color: "#6d28d9" }),
+        defaultText({ text: "تقديرًا للتميّز والاجتهاد والعطاء، مع أطيب الأمنيات بمزيد من النجاح.", x: 190, y: 450, width: 740, height: 105, font_size: 27, font_weight: 500 }),
+        defaultText({ text: "المعلم / المعلمة", x: 760, y: 625, width: 250, height: 55, font_size: 23, font_weight: 700 }),
         defaultText({ text: new Intl.DateTimeFormat("ar", { dateStyle: "long" }).format(new Date()), x: 110, y: 625, width: 310, height: 55, font_size: 21, font_weight: 500 })
       ]
     };
@@ -154,7 +175,7 @@ if (certificateConfigElement) {
   }
 
   function draftKey(certificate = currentCertificate) {
-    return `${baseDraftKey}:${certificate?.id || "new"}`;
+    return `${baseDraftKey}:${config.draftScope || "guest"}:${certificate?.id || "new"}`;
   }
 
   function readDraft(key = draftKey()) {
@@ -169,14 +190,17 @@ if (certificateConfigElement) {
     }
   }
 
-  function persistDraft(pendingSave = false) {
+  function persistDraft(pendingSave = false, pendingHandoff = false) {
+    if (startingNew) return;
     const previous = readDraft();
     const draft = {
       templateKey,
       design,
+      recipients: recipients?.getState(),
       backgroundDataUrl,
       title: saveTitleInput.value.trim() || currentCertificate?.title || "شهادة جديدة",
       pendingSave: pendingSave || previous?.pendingSave || false,
+      pendingHandoff: pendingHandoff || previous?.pendingHandoff || false,
       updatedAt: Date.now()
     };
 
@@ -195,8 +219,7 @@ if (certificateConfigElement) {
 
   function setSaveIndicator(message, tone = "muted") {
     saveIndicator.textContent = message;
-    saveIndicator.className = "mt-0.5 text-xs font-bold";
-    saveIndicator.classList.add(tone === "error" ? "text-red-700" : tone === "success" ? "text-emerald-700" : "text-slate-500");
+    saveIndicator.dataset.tone = tone;
   }
 
   function setSaveStatus(message = "", tone = "muted") {
@@ -210,6 +233,7 @@ if (certificateConfigElement) {
     const title = saveTitleInput.value.trim() || currentCertificate?.title || "شهادة جديدة";
 
     workingTitle.textContent = title;
+    workingTitle.title = title;
     renameButton.classList.toggle("hidden", !isSavedCertificate);
     renameButton.classList.toggle("grid", isSavedCertificate);
     saveButtonLabel.textContent = isSavedCertificate ? "تعديل" : "حفظ";
@@ -248,6 +272,7 @@ if (certificateConfigElement) {
   }
 
   function markChanged({ immediateHistory = false } = {}) {
+    recipients?.syncVariableWarning();
     setSaveIndicator("لديك تغييرات غير محفوظة");
     scheduleDraft();
     if (immediateHistory) pushHistory();
@@ -307,7 +332,8 @@ if (certificateConfigElement) {
     node.style.top = `${element.y}px`;
     node.style.width = `${element.width}px`;
     node.style.height = `${element.height}px`;
-    node.style.fontSize = `${element.font_size}px`;
+    const layout = certificateTextLayout(textMeasureContext, element, recipients?.activeName());
+    node.style.fontSize = `${layout.size}px`;
     node.style.fontFamily = `"${element.font_family}", sans-serif`;
     node.style.fontWeight = String(element.font_weight);
     node.style.color = element.color;
@@ -318,7 +344,7 @@ if (certificateConfigElement) {
     node.style.zIndex = String(index + 2);
     node.classList.toggle("is-selected", element.id === selectedElementId);
     node.classList.toggle("is-locked", element.locked);
-    node.querySelector(".certificate-text-content").textContent = element.text;
+    node.querySelector(".certificate-text-content").textContent = layout.text;
 
     const actions = elementActions(element.id);
     if (actions) applyElementActionsStyle(actions, element);
@@ -486,8 +512,12 @@ if (certificateConfigElement) {
       tab.setAttribute("aria-pressed", String(isActive));
     });
 
-    if (scrollOnMobile && activePanel && window.matchMedia("(max-width: 1023px)").matches) {
-      activePanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    const workspace = document.getElementById("certificateBuilder");
+    if (scrollOnMobile && activePanel && workspace.scrollHeight > workspace.clientHeight + 1) {
+      workspace.scrollTo({
+        top: workspace.scrollTop + activePanel.getBoundingClientRect().top - workspace.getBoundingClientRect().top - 12,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
     }
   }
 
@@ -505,9 +535,10 @@ if (certificateConfigElement) {
     renderLayers();
     renderProperties();
     renderTemplateSelection();
+    recipients?.syncVariableWarning();
   }
 
-  function selectElement(elementId) {
+  function selectElement(elementId, { scrollOnMobile = true } = {}) {
     selectedElementId = design.elements.some((element) => element.id === elementId) ? elementId : null;
     canvas.querySelectorAll("[data-certificate-element]").forEach((node) => {
       node.classList.toggle("is-selected", node.dataset.certificateElement === selectedElementId);
@@ -517,7 +548,7 @@ if (certificateConfigElement) {
     });
     renderLayers();
     renderProperties();
-    if (selectedElementId) showSidebarPanel("properties", { scrollOnMobile: true });
+    if (selectedElementId) showSidebarPanel("properties", { scrollOnMobile });
   }
 
   function startElementPointerOperation(event) {
@@ -525,7 +556,7 @@ if (certificateConfigElement) {
     const element = design.elements.find((item) => item.id === node.dataset.certificateElement);
     if (!element) return;
 
-    selectElement(element.id);
+    selectElement(element.id, { scrollOnMobile: false });
     if (element.locked || node.classList.contains("is-editing")) return;
 
     event.preventDefault();
@@ -554,8 +585,10 @@ if (certificateConfigElement) {
 
     event.preventDefault();
     event.stopPropagation();
-    selectElement(element.id);
+    selectElement(element.id, { scrollOnMobile: false });
     const content = node.querySelector(".certificate-text-content");
+    content.textContent = element.text;
+    node.style.fontSize = `${element.font_size}px`;
     node.classList.add("is-editing");
     content.contentEditable = "true";
     content.focus();
@@ -577,6 +610,7 @@ if (certificateConfigElement) {
       node.classList.remove("is-editing");
       renderLayers();
       content.removeEventListener("input", sync);
+      applyElementStyle(node, element);
     };
     content.addEventListener("input", sync);
     content.addEventListener("blur", finish, { once: true });
@@ -740,6 +774,10 @@ if (certificateConfigElement) {
   }
 
   function addText(element = null) {
+    if (design.elements.length >= 50) {
+      setSaveIndicator("يمكن إضافة 50 عنصرًا كحد أقصى. احذف عنصرًا قبل إضافة نص جديد.", "error");
+      return;
+    }
     const created = element || defaultText({
       x: Math.max(0, (design.width - 600) / 2),
       y: Math.max(0, (design.height - 70) / 2)
@@ -815,13 +853,13 @@ if (certificateConfigElement) {
   }
 
   function setZoom(nextZoom) {
-    zoom = clamp(nextZoom, 0.25, 1.25);
+    zoom = clamp(nextZoom, 0.05, 1.25);
     applyCanvasGeometry();
   }
 
   function fitCanvas() {
-    const availableWidth = Math.max(280, viewport.clientWidth - 56);
-    const availableHeight = Math.max(300, viewport.clientHeight - 56);
+    const availableWidth = Math.max(80, viewport.clientWidth - 36);
+    const availableHeight = Math.max(80, viewport.clientHeight - 36);
     setZoom(Math.min(1, availableWidth / design.width, availableHeight / design.height));
   }
 
@@ -831,7 +869,7 @@ if (certificateConfigElement) {
       return;
     }
 
-    await editorShell.requestFullscreen();
+    await studioRoot.requestFullscreen();
   }
 
   function validateDesign() {
@@ -892,7 +930,10 @@ if (certificateConfigElement) {
     const formData = new FormData();
     formData.append("title", title);
     formData.append("template_key", templateKey);
-    appendNested(formData, "design", design);
+    appendNested(formData, "design", {
+      ...design,
+      student_name: recipients.getState().mode === "single" ? recipients.activeName() : ""
+    });
 
     if (templateKey === "custom" && currentBackgroundFile) {
       formData.append("background", currentBackgroundFile);
@@ -978,26 +1019,6 @@ if (certificateConfigElement) {
     });
   }
 
-  function wrappedLines(context, text, maximumWidth) {
-    return text.split("\n").flatMap((paragraph) => {
-      const words = paragraph.split(/\s+/).filter(Boolean);
-      if (!words.length) return [""];
-      const lines = [];
-      let line = words.shift();
-      words.forEach((word) => {
-        const candidate = `${line} ${word}`;
-        if (context.measureText(candidate).width <= maximumWidth) line = candidate;
-        else {
-          lines.push(line);
-          line = word;
-        }
-      });
-      lines.push(line);
-
-      return lines;
-    });
-  }
-
   async function ensureDesignFontsLoaded() {
     if (!document.fonts) return;
 
@@ -1016,22 +1037,28 @@ if (certificateConfigElement) {
     await Promise.all([...fontRequests.values()].map(async (fontRequest) => {
       const loadedFaces = await document.fonts.load(fontRequest.descriptor, fontRequest.sample);
       if (!loadedFaces.length) {
-        throw new Error(`تعذر تحميل الخط "${fontRequest.family}". أعد المحاولة قبل التصدير.`);
+        throw new Error(`تعذر تحميل الخط "${fontRequest.family}". أعد المحاولة أو اختر خط RB المتاح على جهازك داخل الأداة.`);
       }
     }));
     await document.fonts.ready;
   }
 
-  async function renderOutputCanvas() {
+  async function renderOutputCanvas(studentName = recipients?.activeName(), dpi = 300) {
     const validationMessage = validateDesign();
     if (validationMessage) throw new Error(validationMessage);
     await ensureDesignFontsLoaded();
     const output = document.createElement("canvas");
-    output.width = design.width;
-    output.height = design.height;
+    const scale = dpi === 300 ? Math.min((design.width >= design.height ? 3508 : 2480) / design.width, (design.width >= design.height ? 2480 : 3508) / design.height) : 1;
+    output.width = Math.round(design.width * scale);
+    output.height = Math.round(design.height * scale);
     const context = output.getContext("2d");
-    const image = await loadImage(backgroundSource());
-    context.drawImage(image, 0, 0, output.width, output.height);
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, output.width, output.height);
+    context.scale(scale, scale);
+    if (backgroundSource()) {
+      const image = await loadImage(backgroundSource());
+      context.drawImage(image, 0, 0, design.width, design.height);
+    }
 
     design.elements.forEach((element) => {
       context.save();
@@ -1041,13 +1068,14 @@ if (certificateConfigElement) {
       context.beginPath();
       context.rect(-element.width / 2, -element.height / 2, element.width, element.height);
       context.clip();
-      context.font = `${element.font_weight} ${element.font_size}px "${element.font_family}"`;
+      const layout = certificateTextLayout(context, element, studentName);
+      if (element.text.includes(STUDENT_VARIABLE) && !layout.fits) throw new Error(`مساحة اسم «${studentName || "الطالب"}» صغيرة. وسّع مربع الاسم قبل التصدير.`);
       context.fillStyle = element.color;
       context.textAlign = element.text_align;
       context.textBaseline = "top";
       context.direction = element.direction;
-      const lineHeight = element.font_size * 1.25;
-      const lines = wrappedLines(context, element.text, Math.max(20, element.width - 16));
+      const lineHeight = layout.size * 1.25;
+      const lines = layout.lines;
       const startY = -element.height / 2 + Math.max(4, (element.height - lines.length * lineHeight) / 2);
       const x = element.text_align === "right"
         ? element.width / 2 - 8
@@ -1062,13 +1090,13 @@ if (certificateConfigElement) {
   }
 
   function canvasBlob(output) {
-    return new Promise((resolve) => output.toBlob(resolve, "image/png", 1));
+    return encodeCertificateCanvas(output);
   }
 
   async function outputBlob() {
     const output = await renderOutputCanvas();
-
-    return canvasBlob(output);
+    try { return await canvasBlob(output); }
+    finally { output.width = output.height = 1; }
   }
 
   function downloadBlob(blob, filename) {
@@ -1099,7 +1127,9 @@ if (certificateConfigElement) {
   async function openPreview() {
     try {
       setSaveIndicator("نجهّز المعاينة النهائية…");
-      const blob = await outputBlob();
+      const previewCanvas = await renderOutputCanvas(recipients.activeName(), 96);
+      const blob = await canvasBlob(previewCanvas);
+      previewCanvas.width = previewCanvas.height = 1;
       if (!blob) throw new Error("تعذر إنشاء صورة الشهادة.");
       if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
       previewObjectUrl = URL.createObjectURL(blob);
@@ -1113,6 +1143,7 @@ if (certificateConfigElement) {
 
   async function downloadPng() {
     try {
+      if (design.elements.some((element) => element.text.includes(STUDENT_VARIABLE)) && !recipients.activeName()) throw new Error("اكتب اسم الطالب قبل تنزيل الشهادة.");
       const blob = await outputBlob();
       if (!blob) throw new Error("تعذر إنشاء صورة الشهادة.");
       downloadBlob(blob, "muallem-certificate.png");
@@ -1124,6 +1155,10 @@ if (certificateConfigElement) {
   }
 
   async function printCertificate() {
+    if (design.elements.some((element) => element.text.includes(STUDENT_VARIABLE)) && !recipients.activeName()) {
+      setSaveIndicator("اكتب اسم الطالب قبل طباعة الشهادة.", "error");
+      return;
+    }
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
       setSaveIndicator("اسمح بالنوافذ المنبثقة حتى تتمكن من الطباعة.", "error");
@@ -1135,7 +1170,7 @@ if (certificateConfigElement) {
       const output = await renderOutputCanvas();
       const dataUrl = output.toDataURL("image/png", 1);
       printWindow.document.open();
-      printWindow.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طباعة الشهادة</title><style>@page{size:A4 landscape;margin:0}html,body{margin:0;width:100%;height:100%;display:grid;place-items:center;background:#fff}img{display:block;max-width:100%;max-height:100%;object-fit:contain}@media print{img{width:100%;height:100%}}</style></head><body><img src="${dataUrl}" alt="الشهادة"></body></html>`);
+      printWindow.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طباعة الشهادة</title><style>@page{size:A4 ${design.width >= design.height ? "landscape" : "portrait"};margin:0}html,body{margin:0;width:100%;height:100%;display:grid;place-items:center;background:#fff}img{display:block;max-width:100%;max-height:100%;object-fit:contain}@media print{img{width:100%;height:100%}}</style></head><body><img src="${dataUrl}" alt="الشهادة"></body></html>`);
       printWindow.document.close();
       printWindow.addEventListener("load", () => {
         printWindow.focus();
@@ -1190,7 +1225,7 @@ if (certificateConfigElement) {
   document.getElementById("certificateFitBtn").addEventListener("click", fitCanvas);
   fullscreenButton.addEventListener("click", toggleFullscreen);
   document.addEventListener("fullscreenchange", () => {
-    const isFullscreen = document.fullscreenElement === editorShell;
+    const isFullscreen = document.fullscreenElement === studioRoot;
     fullscreenButton.setAttribute("aria-label", isFullscreen ? "إنهاء ملء الشاشة" : "ملء الشاشة");
     fullscreenButton.querySelector("i").className = `fa-solid ${isFullscreen ? "fa-compress" : "fa-expand"}`;
     window.requestAnimationFrame(fitCanvas);
@@ -1202,7 +1237,12 @@ if (certificateConfigElement) {
   renameButton.addEventListener("click", openSaveFlow);
   document.getElementById("guestCertificateSavePromptBtn")?.addEventListener("click", openSaveFlow);
   document.getElementById("certificatePreviewBtn").addEventListener("click", openPreview);
-  document.getElementById("printCertificateBtn").addEventListener("click", openPreview);
+  document.getElementById("printCertificateBtn").addEventListener("click", () => recipients.openExport());
+  document.getElementById("downloadCertificatePdfBtn").addEventListener("click", () => {
+    previewDialog.close();
+    document.querySelector('[name="certificate_export_format"][value="pdf"]').checked = true;
+    recipients.openExport(true);
+  });
   document.getElementById("downloadCertificatePngBtn").addEventListener("click", downloadPng);
   document.getElementById("printCertificatePreviewBtn").addEventListener("click", printCertificate);
   saveForm.addEventListener("submit", async (event) => {
@@ -1214,12 +1254,19 @@ if (certificateConfigElement) {
   document.querySelectorAll("[data-close-certificate-preview]").forEach((button) => button.addEventListener("click", () => previewDialog.close()));
   document.getElementById("certificateRegisterLink")?.addEventListener("click", () => persistDraft(true));
   document.getElementById("certificateLoginLink")?.addEventListener("click", () => persistDraft(true));
-  document.getElementById("createNewCertificateLink")?.addEventListener("click", () => localStorage.removeItem(draftKey()));
+  document.getElementById("createNewCertificateLink")?.addEventListener("click", () => {
+    startingNew = true;
+    clearTimeout(draftTimer);
+    localStorage.removeItem(draftKey());
+    localStorage.removeItem(draftKey(null));
+    localStorage.removeItem(`${baseDraftKey}:new`);
+  });
   canvas.addEventListener("pointerdown", (event) => {
     if (event.target === canvas || event.target === backgroundImage) selectElement(null);
   });
 
   document.addEventListener("keydown", (event) => {
+    if (document.querySelector("dialog[open]")) return;
     if (isTypingTarget(event.target)) return;
     const usesCommandKey = event.ctrlKey || event.metaKey;
     if (usesCommandKey && event.key.toLowerCase() === "z") {
@@ -1252,7 +1299,9 @@ if (certificateConfigElement) {
   });
 
   async function initialize() {
-    const certificateDraft = currentCertificate ? readDraft(draftKey(currentCertificate)) : readDraft(`${baseDraftKey}:new`);
+    const guestDraft = config.authenticated && !currentCertificate ? readDraft(`${baseDraftKey}:guest:new`) : null;
+    const legacyKey = `${baseDraftKey}:${currentCertificate?.id || "new"}`;
+    const certificateDraft = (guestDraft?.pendingSave || guestDraft?.pendingHandoff ? guestDraft : null) || readDraft() || readDraft(legacyKey);
     const serverUpdatedAt = currentCertificate ? Date.parse(currentCertificate.updated_at) : 0;
     const useDraft = certificateDraft && (!currentCertificate || certificateDraft.updatedAt > serverUpdatedAt);
     const initial = useDraft ? certificateDraft : currentCertificate;
@@ -1264,12 +1313,20 @@ if (certificateConfigElement) {
       saveTitleInput.value = initial.title || "شهادة جديدة";
     }
 
+    recipients.restore(useDraft ? certificateDraft.recipients : { singleName: initial?.design?.student_name || "" });
+    if (useDraft) {
+      persistDraft();
+      localStorage.removeItem(legacyKey);
+      if (guestDraft && initial === guestDraft) localStorage.removeItem(`${baseDraftKey}:guest:new`);
+    }
+
     syncCertificateTitleUi();
 
     renderEditor();
-    showSidebarPanel("templates");
+    showSidebarPanel("recipients");
     window.requestAnimationFrame(fitCanvas);
     pushHistory();
+    document.fonts?.ready.then(renderElements);
     if (currentCertificate && !useDraft) setSaveIndicator("تم تحميل النسخة المحفوظة", "success");
     else if (useDraft) setSaveIndicator("تم استرجاع مسودتك الأخيرة", "success");
 
@@ -1283,5 +1340,27 @@ if (certificateConfigElement) {
     }
   }
 
+  recipients = setupCertificateRecipients({
+    config,
+    getDesign: () => design,
+    refresh: renderElements,
+    changed: (pending = false) => pending ? persistDraft(false, true) : scheduleDraft(),
+    insertVariable(bindSelected) {
+      const element = bindSelected ? selectedElement() : design.elements.find((item) => item.text.includes(STUDENT_VARIABLE)) || design.elements.find((item) => item.text === "اسم الطالب/ـة");
+      if (element) {
+        if (bindSelected || !element.text.includes(STUDENT_VARIABLE)) element.text = STUDENT_VARIABLE;
+        renderEditor();
+        selectElement(element.id);
+      } else {
+        addText(defaultText({ text: STUDENT_VARIABLE, x: design.width * .15, y: design.height * .42, width: design.width * .7, height: design.height * .12, font_size: 54, font_weight: 900, color: "#6d28d9" }));
+      }
+      markChanged({ immediateHistory: true });
+    },
+    renderCanvas: renderOutputCanvas,
+    download: downloadBlob,
+    track: trackGeneration
+  });
+  new ResizeObserver(() => { if (!pointerOperation) fitCanvas(); }).observe(viewport);
+  window.addEventListener("pagehide", () => persistDraft());
   initialize();
 }

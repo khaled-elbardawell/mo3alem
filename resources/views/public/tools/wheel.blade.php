@@ -1,94 +1,62 @@
-@extends('layouts.public', ['activeNavigation' => 'wheel'])
+@extends('layouts.app', ['fullWidth' => true, 'immersive' => true])
 
 @section('content')
-    <x-public.tool-page-header title="أداة عجلة الأسماء العشوائية"
-        description="أضف الأسماء وأدر العجلة لاختيار اسم عشوائي بسرعة ووضوح داخل الصف." current="عجلة الأسماء"
-        icon="fa-dharmachakra" />
-
-    @auth
-        @if(auth()->user()->isTeacher())
-            <x-public.teacher-workspace-drawer work-title="مسابقاتي" />
-        @endif
-    @else
-        <div class="mx-auto flex w-[min(calc(100%_-_2rem),1760px)] items-center justify-between gap-3 py-3 text-sm">
-            <span class="font-bold text-slate-600">استخدم العجلة مباشرة دون حساب.</span>
-            <a class="font-black text-violet-700 underline" href="{{ route('login') }}">استدعاء صف محفوظ</a>
-        </div>
-    @endauth
-
-
     <div
-        class="m-0 max-w-full overflow-x-hidden bg-[radial-gradient(circle_at_18%_8%,rgba(124,58,237,0.08),transparent_32%),radial-gradient(circle_at_80%_16%,rgba(99,102,241,0.06),transparent_30%),#fff] font-['Tajawal',system-ui,-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[#111827] before:pointer-events-none before:fixed before:inset-0 before:content-[''] before:bg-[linear-gradient(rgba(109,40,217,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(109,40,217,0.035)_1px,transparent_1px)] before:bg-[size:44px_44px] before:[mask-image:linear-gradient(to_bottom,#000_0%,transparent_65%)] [&_a]:text-inherit [&_a]:no-underline [&_a]:[-webkit-tap-highlight-color:transparent] [&_button]:font-[inherit] [&_button]:[-webkit-tap-highlight-color:transparent] [&_input]:font-[inherit] [&_summary]:font-[inherit] [&_summary]:[-webkit-tap-highlight-color:transparent] [&_a:focus-visible]:outline-0 [&_a:focus-visible]:shadow-[0_0_0_4px_rgba(124,58,237,0.16)] [&_button:focus-visible]:outline-0 [&_button:focus-visible]:shadow-[0_0_0_4px_rgba(124,58,237,0.16)] [&_input:focus-visible]:outline-0 [&_input:focus-visible]:shadow-[0_0_0_4px_rgba(124,58,237,0.16)] [&_summary:focus-visible]:outline-0 [&_summary:focus-visible]:shadow-[0_0_0_4px_rgba(124,58,237,0.16)] [&_.confetti]:pointer-events-none [&_.confetti]:fixed [&_.confetti]:z-[109] [&_.confetti]:h-[18px] [&_.confetti]:w-2.5 [&_.confetti]:rounded-[3px] [&_.confetti]:opacity-0 [&_.confetti]:animate-confetti-burst min-h-[calc(100vh-5rem)] pb-12">
+        class="wheel-app h-dvh overflow-hidden bg-[#f8f8fe] font-['Tajawal',system-ui,sans-serif] text-[#111827] [&_a:focus-visible]:outline-2 [&_button:focus-visible]:outline-2 [&_.confetti]:pointer-events-none [&_.confetti]:fixed [&_.confetti]:z-[109] [&_.confetti]:h-[18px] [&_.confetti]:w-2.5 [&_.confetti]:rounded-[3px] [&_.confetti]:opacity-0 [&_.confetti]:animate-confetti-burst">
         <div id="wheelAppConfig" hidden
             data-config="{{ json_encode($wheelConfig, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) }}">
         </div>
 
-        <div id="wheel">
-            @if ($campaigns['top'])
-                <section
-                    class="media-strip mx-auto w-[min(calc(100%_-_44px),1040px)] max-[620px]:w-[min(calc(100%_-_28px),1040px)]">
-                    <a class="media-card-link media-card-link--wide mt-[18px] block overflow-hidden rounded-[18px] leading-none shadow-[0_18px_50px_rgba(76,29,149,0.08)] max-[900px]:mt-3 [&_img]:block [&_img]:h-full [&_img]:w-full [&_img]:object-cover"
-                        href="{{ $campaigns['top']->safeTargetUrl() }}"
-                        data-open-endpoint="{{ route('ads.click', $campaigns['top']) }}"
-                        data-view-endpoint="{{ route('ads.impression', $campaigns['top']) }}" target="_blank"
-                        rel="noopener noreferrer sponsored">
-                        <img src="{{ Storage::disk('public')->url($campaigns['top']->image_path) }}"
-                            alt="{{ $campaigns['top']->alt_text }}" fetchpriority="high" />
+        <div id="wheel" data-mobile-view="wheel">
+            <header class="wheel-toolbar relative z-30 shrink-0 border-b border-slate-200 bg-white px-3 py-2 sm:px-5" aria-label="شريط أداة العجلة">
+                <div class="mx-auto flex w-full max-w-[1600px] flex-wrap items-center gap-1 sm:gap-2">
+                    <a class="inline-flex min-h-12 items-center gap-3 rounded-xl px-2 font-black text-violet-800 hover:bg-violet-50" href="{{ route('home') }}" aria-label="العودة إلى الرئيسية">
+                        <img class="size-11 object-contain" src="{{ asset('assets/icon.png') }}" alt="" />
+                        <span class="hidden border-r border-slate-200 pr-3 text-sm text-slate-600 sm:inline">الأدوات <span class="mx-1 text-slate-300">/</span> <strong class="text-violet-700">عجلة الأسماء</strong></span>
                     </a>
-                </section>
-            @endif
-
-            <nav class="wheel-toolbar relative z-[2] mx-auto mt-7 grid w-[min(calc(100%_-_44px),900px)] grid-cols-4 items-stretch rounded-[18px] border border-[#e7e2f0] bg-white/[0.96] px-3 py-3.5 shadow-[0_14px_38px_rgba(76,29,149,0.08),0_2px_8px_rgba(15,23,42,0.03)] max-[900px]:mt-5 max-[900px]:w-[min(calc(100%_-_28px),720px)] max-[900px]:p-2.5 max-[620px]:rounded-2xl max-[620px]:px-[5px] max-[620px]:py-[7px] [&_.wheel-tool]:grid [&_.wheel-tool]:min-h-[78px] [&_.wheel-tool]:min-w-0 [&_.wheel-tool]:cursor-pointer [&_.wheel-tool]:content-center [&_.wheel-tool]:justify-items-center [&_.wheel-tool]:gap-[7px] [&_.wheel-tool]:rounded-none [&_.wheel-tool]:border-0 [&_.wheel-tool]:border-s [&_.wheel-tool]:border-[#ece8f3] [&_.wheel-tool]:bg-transparent [&_.wheel-tool]:px-3.5 [&_.wheel-tool]:py-[7px] [&_.wheel-tool]:text-center [&_.wheel-tool]:text-[#171243] [&_.wheel-tool]:transition-[color,background,transform] [&_.wheel-tool]:duration-200 [&_.wheel-tool:first-child]:border-s-0 [&_.wheel-tool:hover]:-translate-y-px [&_.wheel-tool:hover]:rounded-[13px] [&_.wheel-tool:hover]:bg-[#f4efff] [&_.wheel-tool:hover]:text-[#6d28d9] [&_.wheel-tool:focus-visible]:-translate-y-px [&_.wheel-tool:focus-visible]:rounded-[13px] [&_.wheel-tool:focus-visible]:bg-[#f4efff] [&_.wheel-tool:focus-visible]:text-[#6d28d9] [&_.wheel-tool:focus-visible]:shadow-[0_0_0_4px_rgba(124,58,237,0.16)] [&_.wheel-tool.is-active]:-translate-y-px [&_.wheel-tool.is-active]:rounded-[13px] [&_.wheel-tool.is-active]:bg-[#f4efff] [&_.wheel-tool.is-active]:text-[#6d28d9] [&_.wheel-tool:disabled]:translate-y-0 [&_.wheel-tool:disabled]:cursor-not-allowed [&_.wheel-tool:disabled]:opacity-50 [&_.wheel-tool__icon]:grid [&_.wheel-tool__icon]:h-[34px] [&_.wheel-tool__icon]:w-[34px] [&_.wheel-tool__icon]:place-items-center [&_.wheel-tool__icon]:rounded-[10px] [&_.wheel-tool__icon]:border [&_.wheel-tool__icon]:border-[#e3dcf2] [&_.wheel-tool__icon]:bg-white [&_.wheel-tool__icon]:text-[17px] [&_.wheel-tool__icon]:text-[#6d28d9] [&_.wheel-tool__icon]:shadow-[0_6px_16px_rgba(76,29,149,0.06)] [&_.wheel-tool__copy]:grid [&_.wheel-tool__copy]:min-w-0 [&_.wheel-tool__copy]:gap-0.5 [&_.wheel-tool_strong]:overflow-hidden [&_.wheel-tool_strong]:text-ellipsis [&_.wheel-tool_strong]:whitespace-nowrap [&_.wheel-tool_strong]:text-[13px] [&_.wheel-tool_strong]:font-black [&_.wheel-tool_small]:overflow-hidden [&_.wheel-tool_small]:text-ellipsis [&_.wheel-tool_small]:whitespace-nowrap [&_.wheel-tool_small]:text-[10px] [&_.wheel-tool_small]:font-bold [&_.wheel-tool_small]:text-[#667085] max-[620px]:[&_.wheel-tool]:min-h-16 max-[620px]:[&_.wheel-tool]:gap-[5px] max-[620px]:[&_.wheel-tool]:px-0.5 max-[620px]:[&_.wheel-tool]:py-1 max-[620px]:[&_.wheel-tool:not(:first-child)]:border-s max-[620px]:[&_.wheel-tool:not(:first-child)]:border-[#ece8f3] max-[620px]:[&_.wheel-tool:first-child]:border-s-0 max-[620px]:[&_.wheel-tool__icon]:h-[29px] max-[620px]:[&_.wheel-tool__icon]:w-[29px] max-[620px]:[&_.wheel-tool__icon]:rounded-lg max-[620px]:[&_.wheel-tool__icon]:text-sm max-[620px]:[&_.wheel-tool__copy]:gap-0 max-[620px]:[&_.wheel-tool_strong]:overflow-visible max-[620px]:[&_.wheel-tool_strong]:whitespace-normal max-[620px]:[&_.wheel-tool_strong]:text-[clamp(8px,2.35vw,10px)] max-[620px]:[&_.wheel-tool_strong]:leading-tight max-[620px]:[&_.wheel-tool_small]:hidden"
-                aria-label="أدوات العجلة">
-                <button class="wheel-tool" type="button" id="newWheelBtn">
-                    <span
-                        class="wheel-tool__icon grid h-[34px] w-[34px] place-items-center rounded-[10px] border border-[#e3dcf2] bg-white text-[17px] text-[#6d28d9] shadow-[0_6px_16px_rgba(76,29,149,0.06)] max-[620px]:h-[29px] max-[620px]:w-[29px] max-[620px]:rounded-lg max-[620px]:text-sm"
-                        aria-hidden="true">
-                        <i class="fa-solid fa-plus"></i>
-                    </span>
-                    <span class="wheel-tool__copy grid min-w-0 gap-0.5 max-[620px]:gap-0">
-                        <strong>مسابقة جديدة</strong>
-                        <small>اختر صفًا أو أضف أسماء</small>
-                    </span>
-                </button>
-
-                <button class="wheel-tool" type="button" id="shuffleBtn">
-                    <span
-                        class="wheel-tool__icon grid h-[34px] w-[34px] place-items-center rounded-[10px] border border-[#e3dcf2] bg-white text-[17px] text-[#6d28d9] shadow-[0_6px_16px_rgba(76,29,149,0.06)] max-[620px]:h-[29px] max-[620px]:w-[29px] max-[620px]:rounded-lg max-[620px]:text-sm"
-                        aria-hidden="true">
-                        <i class="fa-solid fa-shuffle"></i>
-                    </span>
-                    <span class="wheel-tool__copy grid min-w-0 gap-0.5 max-[620px]:gap-0">
-                        <strong>خلط الأسماء</strong>
-                        <small>خلط عشوائي</small>
-                    </span>
-                </button>
-
-                <button class="wheel-tool" type="button" id="toolbarFullscreenBtn">
-                    <span
-                        class="wheel-tool__icon grid h-[34px] w-[34px] place-items-center rounded-[10px] border border-[#e3dcf2] bg-white text-[17px] text-[#6d28d9] shadow-[0_6px_16px_rgba(76,29,149,0.06)] max-[620px]:h-[29px] max-[620px]:w-[29px] max-[620px]:rounded-lg max-[620px]:text-sm"
-                        aria-hidden="true">
-                        <i class="fa-solid fa-expand"></i>
-                    </span>
-                    <span class="wheel-tool__copy grid min-w-0 gap-0.5 max-[620px]:gap-0">
-                        <strong>تكبير</strong>
-                        <small>ملء الشاشة</small>
-                    </span>
-                </button>
-
-                <button class="wheel-tool" type="button" id="toolbarSoundBtn" aria-pressed="false">
-                    <span
-                        class="wheel-tool__icon grid h-[34px] w-[34px] place-items-center rounded-[10px] border border-[#e3dcf2] bg-white text-[17px] text-[#6d28d9] shadow-[0_6px_16px_rgba(76,29,149,0.06)] max-[620px]:h-[29px] max-[620px]:w-[29px] max-[620px]:rounded-lg max-[620px]:text-sm"
-                        aria-hidden="true">
-                        <i class="fa-solid fa-volume-high"></i>
-                    </span>
-                    <span class="wheel-tool__copy grid min-w-0 gap-0.5 max-[620px]:gap-0">
-                        <strong>كتم الصوت</strong>
-                        <small>كتم / تشغيل</small>
-                    </span>
-                </button>
-            </nav>
-
+                    <div class="min-w-0 flex-1"></div>
+                    <button class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-bold text-slate-600 hover:bg-slate-50" type="button" id="toolbarFullscreenBtn" aria-label="ملء الشاشة" title="ملء الشاشة"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" /></svg><span class="hidden sm:inline">ملء الشاشة</span></button>
+                    <button class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-bold text-slate-600 hover:bg-slate-50" type="button" id="toolbarSoundBtn" aria-label="كتم الصوت" title="كتم الصوت" aria-pressed="false"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4Z" /><path data-sound-waves d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" /><path data-sound-muted class="hidden" d="m16 9 6 6m0-6-6 6" /></svg><span class="hidden sm:inline">الصوت</span></button>
+                    <span class="mx-1 hidden h-6 w-px bg-slate-200 sm:block" data-toolbar-divider aria-hidden="true"></span>
+                    @auth
+                        <button class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-violet-700 px-3 text-[13px] font-black text-white hover:bg-violet-800 disabled:opacity-50" type="button" id="saveCurrentSessionBtn" @disabled(!auth()->user()->hasVerifiedEmail())><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> حفظ المسابقة</button>
+                    @else
+                        <button class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-violet-700 px-3 text-[13px] font-black text-white hover:bg-violet-800" type="button" id="guestSaveBtn" aria-controls="guestSaveDialog"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> حفظ المسابقة</button>
+                    @endauth
+                    <details class="group relative" id="wheelMoreMenu">
+                        <summary class="inline-flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-bold text-slate-700 hover:bg-slate-50 [&::-webkit-details-marker]:hidden" aria-label="المزيد من خيارات العجلة">
+                            <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg><span class="hidden sm:inline">المزيد</span>
+                        </summary>
+                        <div class="absolute left-0 z-40 mt-2 grid w-[min(300px,calc(100vw_-_24px))] gap-1 rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl [&_button]:min-h-11 [&_button]:rounded-xl [&_button]:px-3 [&_button]:text-right [&_button]:font-bold [&_button:hover]:bg-violet-50">
+                            <button type="button" id="newWheelBtn"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i> عجلة جديدة</button>
+                            <button type="button" id="shuffleBtn"><i class="fa-solid fa-shuffle me-2" aria-hidden="true"></i> خلط الأسماء</button>
+                            <button type="button" id="showResultsBtn"><i class="fa-solid fa-trophy me-2" aria-hidden="true"></i> النتائج</button>
+                        </div>
+                    </details>
+                </div>
+            </header>
+            @auth
+                @if(auth()->user()->isTeacher())
+                    <x-public.teacher-workspace-drawer work-title="مسابقاتي" />
+                @endif
+            @else
+                <dialog class="fixed inset-0 m-auto w-[min(420px,calc(100vw_-_32px))] rounded-2xl border-0 p-6 text-right shadow-2xl backdrop:bg-slate-950/45" id="guestSaveDialog" aria-labelledby="guestSaveTitle">
+                    <h2 class="text-xl font-black text-slate-900" id="guestSaveTitle">احفظ المسابقة في حسابك</h2>
+                    <p class="mt-3 text-sm leading-7 text-slate-600">يمكنك استخدام العجلة دون حساب. تُحفظ مسودتك تلقائيًا في هذا المتصفح؛ وللوصول إلى مسابقاتك من أي جهاز، سجّل الدخول.</p>
+                    <div class="mt-5 grid gap-2">
+                        <a class="flex min-h-11 items-center justify-center rounded-xl bg-violet-700 px-4 font-black text-white" href="{{ route('tools.wheel.auth', ['action' => 'login']) }}">تسجيل الدخول للحفظ</a>
+                        <form method="dialog"><button class="min-h-11 w-full rounded-xl border border-slate-200 px-4 font-bold text-slate-700">متابعة بدون حساب</button></form>
+                    </div>
+                </dialog>
+                <dialog class="fixed inset-0 m-auto w-[min(420px,calc(100vw_-_32px))] rounded-2xl border-0 p-6 text-right shadow-2xl backdrop:bg-slate-950/45" id="guestClassroomDialog" aria-labelledby="guestClassroomTitle">
+                    <h2 class="m-0 text-xl font-black text-slate-900" id="guestClassroomTitle">استدعاء صف محفوظ</h2>
+                    <p class="mt-3 text-sm leading-7 text-slate-600">استخدم العجلة الآن دون حساب. لاستدعاء صفوفك المحفوظة، سجّل الدخول. ستبقى الأسماء الحالية في هذا المتصفح.</p>
+                    <div class="mt-5 flex gap-2">
+                        <button class="min-h-11 rounded-xl border border-slate-200 px-4 font-bold text-slate-700" type="button" id="closeGuestClassroomDialog">متابعة بدون حساب</button>
+                        <a class="inline-flex min-h-11 items-center rounded-xl bg-violet-700 px-4 font-black text-white" href="{{ route('tools.wheel.auth', ['action' => 'login']) }}">تسجيل الدخول</a>
+                    </div>
+                </dialog>
+            @endauth
             <div class="fixed inset-0 z-[120] hidden items-center justify-center bg-slate-950/45 p-5 backdrop-blur-sm"
                 id="importLoader" role="status" aria-live="assertive" aria-hidden="true">
                 <div class="grid w-[min(100%,390px)] justify-items-center gap-4 rounded-3xl border border-white/60 bg-white p-6 text-center shadow-2xl"
@@ -113,30 +81,42 @@
                 </div>
             </div>
 
-            <section @class([
-                'app-shell mx-auto mt-7 grid items-start gap-[30px] max-[1180px]:grid-cols-[minmax(320px,1fr)_390px] max-[900px]:mt-[26px] max-[900px]:w-[min(calc(100%_-_28px),1320px)] max-[900px]:grid-cols-1 max-[900px]:gap-6 max-[620px]:mt-[22px] [&>*]:min-w-0',
-                'w-[min(calc(100%_-_44px),1320px)] grid-cols-[250px_minmax(360px,1fr)_410px]' =>
-                    $campaigns['side'],
-                'w-[min(calc(100%_-_44px),1040px)] grid-cols-[minmax(360px,1fr)_410px]' => !$campaigns[
-                    'side'
-                ],
-            ]) aria-label="تطبيق العجلة">
-                @if ($campaigns['side'])
-                    <aside class="side-media-card rounded-[22px] max-[1180px]:col-span-full max-[900px]:order-3">
-                        <a class="media-card-link media-card-link--side block overflow-hidden rounded-[18px] border border-[#e7e2f0] bg-white leading-none shadow-[0_18px_50px_rgba(76,29,149,0.08)] max-[1180px]:max-h-[220px] max-[900px]:max-h-[260px] max-[620px]:max-h-none [&_img]:block [&_img]:h-full [&_img]:w-full [&_img]:object-cover"
-                            href="{{ $campaigns['side']->safeTargetUrl() }}"
-                            data-open-endpoint="{{ route('ads.click', $campaigns['side']) }}"
-                            data-view-endpoint="{{ route('ads.impression', $campaigns['side']) }}" target="_blank"
-                            rel="noopener noreferrer sponsored">
-                            <img src="{{ Storage::disk('public')->url($campaigns['side']->image_path) }}"
-                                alt="{{ $campaigns['side']->alt_text }}" loading="lazy" />
-                        </a>
-                    </aside>
-                @endif
+            <div class="wheel-heading mx-auto flex w-full max-w-[1600px] shrink-0 items-center justify-between gap-3 px-4 py-3 sm:px-5">
+                <div class="min-w-0">
+                    <h1 class="m-0 text-xl font-black text-[#111a35] sm:text-2xl">عجلة الأسماء</h1>
+                    <p class="mt-0.5 flex min-w-0 items-center gap-2 text-xs font-bold text-slate-500"><span class="size-2 shrink-0 rounded-full bg-teal-500"></span><span class="truncate" data-selected-classroom>أضف أسماء أو استدعِ صفًا للبدء</span></p>
+                </div>
+                <div class="shrink-0 text-xs font-bold text-slate-500">
+                    @auth
+                        @if(auth()->user()->hasVerifiedEmail())
+                            <span class="hidden sm:inline"><i class="fa-solid fa-circle-check me-1 text-teal-600" aria-hidden="true"></i> مساحة المعلم</span>
+                        @else
+                            <a class="text-amber-700 underline" href="{{ route('verification.notice') }}">فعّل بريدك لحفظ المسابقات</a>
+                        @endif
+                    @else
+                        <span><i class="fa-solid fa-laptop me-1" aria-hidden="true"></i> مسودة على جهازك</span>
+                    @endauth
+                </div>
+            </div>
+            <p class="wheel-notice mx-4 text-xs font-bold text-violet-700 empty:hidden" id="wheelActionStatus" role="status" aria-live="polite"></p>
+            <nav class="wheel-mobile-nav mx-3 mb-3 grid shrink-0 grid-cols-3 gap-1 rounded-2xl border border-slate-200 bg-white p-1 lg:hidden" aria-label="أقسام أداة العجلة">
+                <button class="wheel-view-button" type="button" data-wheel-view="wheel" aria-pressed="true" aria-controls="wheelStage"><i class="fa-solid fa-dharmachakra" aria-hidden="true"></i> العجلة</button>
+                <button class="wheel-view-button" type="button" data-wheel-view="names" id="mobileNamesBtn" aria-pressed="false" aria-controls="namesPanel"><i class="fa-solid fa-users" aria-hidden="true"></i> الأسماء <span id="mobileParticipantCount">0</span></button>
+                <button class="wheel-view-button" type="button" data-wheel-view="results" aria-pressed="false" aria-controls="resultsPanel"><i class="fa-solid fa-trophy" aria-hidden="true"></i> النتائج</button>
+            </nav>
+            <section class="app-shell mx-auto grid min-h-0 w-full max-w-[1600px] flex-1 gap-3 px-3 pb-3 sm:px-5 sm:pb-5 [&>*]:min-w-0" aria-label="تطبيق العجلة">
 
                 <section
-                    class="wheel-stage grid w-full min-w-0 max-w-full justify-items-center gap-4 [&:fullscreen]:h-screen [&:fullscreen]:w-screen [&:fullscreen]:content-center [&:fullscreen]:justify-items-center [&:fullscreen]:gap-3.5 [&:fullscreen]:overflow-auto [&:fullscreen]:bg-white [&:fullscreen]:p-[clamp(18px,3vw,34px)] [&:fullscreen]:grid-rows-[auto_minmax(0,1fr)_auto_auto_auto]">
-                    <div class="wheel-wrap relative aspect-square w-[var(--wheel-size)] [--wheel-size:min(100%,520px)] before:absolute before:inset-[9%] before:-z-10 before:animate-wheel-halo before:rounded-full before:bg-[radial-gradient(circle,rgba(51,65,85,0.16),transparent_62%)] before:opacity-[0.55] before:blur-[10px] before:content-[''] [&.is-few]:[--wheel-size:min(100%,570px)] [&.is-many]:[--wheel-size:min(100%,485px)] max-[900px]:[--wheel-size:min(100%,440px)] max-[900px]:[&.is-few]:[--wheel-size:min(100%,480px)] max-[900px]:[&.is-many]:[--wheel-size:min(100%,400px)] max-[620px]:[--wheel-size:min(100%,342px)] max-[620px]:[&.is-few]:[--wheel-size:min(100%,342px)] max-[620px]:[&.is-many]:[--wheel-size:min(100%,342px)] [.wheel-stage:fullscreen_&]:[--wheel-size:min(74vmin,720px)]"
+                    class="wheel-stage rounded-[22px] border border-[#e1e3ec] bg-white p-4 shadow-[0_8px_30px_rgba(20,20,60,0.04)]" id="wheelStage" aria-label="تدوير العجلة">
+                    <div class="flex w-full shrink-0 items-center justify-between gap-2">
+                        <h2 class="m-0 text-sm font-black text-slate-500">اختيار عشوائي · فرصة متساوية</h2>
+                        <div class="flex gap-1">
+                            <button class="min-h-10 rounded-xl px-3 text-sm font-black text-violet-700 hover:bg-violet-50 disabled:opacity-40" type="button" id="stageShuffleBtn"><i class="fa-solid fa-shuffle me-1" aria-hidden="true"></i> خلط</button>
+                            <button class="hidden min-h-10 rounded-xl border border-violet-200 px-3 text-sm font-bold text-violet-700 [.wheel-stage:fullscreen_&]:block" type="button" id="exitStageFullscreenBtn" aria-label="الخروج من ملء الشاشة">إنهاء العرض</button>
+                        </div>
+                    </div>
+                    <div class="wheel-canvas-area">
+                    <div class="wheel-wrap relative aspect-square"
                         id="wheelWrap">
                         <canvas
                             class="block h-full w-full origin-center drop-shadow-[0_24px_40px_rgba(45,21,89,0.14)] transition-transform duration-[5s] ease-[cubic-bezier(0.11,0.75,0.13,1)] will-change-transform"
@@ -144,14 +124,17 @@
                         <button
                             class="wheel-center absolute top-1/2 left-1/2 z-[2] grid h-[clamp(62px,15%,88px)] w-[clamp(62px,15%,88px)] -translate-x-1/2 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 bg-white text-[clamp(28px,5vw,45px)] font-black text-[#6d28d9] shadow-[inset_0_0_0_8px_#f4f0ff,0_12px_30px_rgba(0,0,0,0.16)] transition-[transform,box-shadow] duration-200 hover:scale-[1.04] hover:shadow-[inset_0_0_0_8px_#f4f0ff,0_16px_34px_rgba(51,65,85,0.24)] active:scale-[0.97] disabled:cursor-not-allowed disabled:scale-100 disabled:opacity-[0.58] disabled:shadow-none max-[620px]:shadow-[inset_0_0_0_6px_#f4f0ff,0_10px_24px_rgba(0,0,0,0.14)] [&.is-loading_i]:animate-spin-control"
                             type="button" id="centerSpinBtn" aria-label="حرك العجلة">
-                            <i class="fa-solid fa-rotate"></i>
+                            <svg class="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9" /></svg>
                         </button>
-                        <div class="wheel-pointer absolute top-1/2 -left-1 h-[clamp(46px,11%,64px)] w-[clamp(46px,11%,64px)] -translate-y-1/2 animate-pointer-pulse rounded-full bg-linear-to-br from-[#ef4444] to-[#dc2626] [clip-path:polygon(0_50%,78%_8%,78%_35%,100%_35%,100%_65%,78%_65%,78%_92%)]"
+                        <div class="wheel-pointer absolute -top-3 left-1/2 z-[3] h-10 w-10 -translate-x-1/2 animate-pointer-pulse bg-violet-700 [clip-path:polygon(10%_0,90%_0,50%_100%)]"
                             aria-hidden="true"></div>
                     </div>
+                    </div>
+                    <p class="m-0 text-center text-xs font-bold text-slate-500" id="wheelDensityNote" aria-live="polite"></p>
 
                     <div
                         class="wheel-actions grid w-[min(100%,520px)] grid-cols-[minmax(180px,1fr)] max-[620px]:grid-cols-1 [.wheel-stage:fullscreen_&]:w-[min(520px,calc(100vw_-_32px))] [.wheel-stage:fullscreen_&]:grid-cols-[minmax(160px,420px)] [.wheel-stage:fullscreen_&]:justify-center">
+                        <button class="mb-2 min-h-11 rounded-xl border border-violet-200 bg-violet-50 px-4 font-black text-violet-700 hover:bg-violet-100" type="button" id="emptyStageNamesBtn">أضف أسماء للبدء</button>
                         <button
                             class="btn btn--primary spin-btn relative isolate inline-flex min-h-[52px] cursor-pointer items-center justify-center justify-self-stretch gap-[9px] overflow-hidden whitespace-nowrap rounded-xl border-0 bg-linear-to-br from-[#7c3aed] to-[#5b21b6] px-5 text-lg font-extrabold text-white shadow-[0_12px_28px_rgba(51,65,85,0.24)] transition-[transform,box-shadow,border-color,background] duration-200 before:absolute before:inset-0 before:translate-x-[115%] before:animate-button-sheen before:bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.34),transparent)] before:content-[''] hover:-translate-y-px disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-[0.58] disabled:shadow-none max-[620px]:min-h-12 max-[620px]:text-base [&>*]:relative [&>*]:z-[1] [&.is-loading_i]:animate-spin-control [.wheel-stage:fullscreen_&]:min-h-[52px] [.wheel-stage:fullscreen_&]:w-full [.wheel-stage:fullscreen_&]:px-5 [.wheel-stage:fullscreen_&]:text-lg"
                             type="button" id="spinBtn" aria-label="حرك العجلة واختيار اسم">
@@ -160,91 +143,44 @@
                         </button>
                     </div>
 
-                    <div
-                        class="auto-spin inline-flex items-center gap-2 font-bold text-[#667085] [.wheel-stage:fullscreen_&]:hidden">
-                        <label class="inline-flex items-center gap-2">
-                            <input id="autoSpin" type="checkbox" />
-                            <span>تحريك تلقائي بعد</span>
-                        </label>
-                        <label class="inline-flex items-center gap-1">
-                            <span class="sr-only">مدة التحريك التلقائي بالثواني</span>
-                            <input
-                                class="h-9 w-16 rounded-lg border border-slate-200 bg-white px-2 text-center font-black text-slate-700 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100 disabled:bg-slate-100 disabled:opacity-60"
-                                id="autoSpinDelay" type="number" min="1" max="60" step="1" value="5"
-                                inputmode="numeric" aria-label="مدة التحريك التلقائي بالثواني" />
-                            <span>ثواني</span>
-                        </label>
+                    <div class="result-card w-[min(100%,520px)] rounded-2xl bg-violet-100 px-[18px] py-3 text-center [.wheel-stage:fullscreen_&]:w-[min(520px,calc(100vw_-_32px))]"
+                        id="resultCard" role="status" aria-live="polite">
+                        <i class="fa-solid fa-trophy text-slate-600" aria-hidden="true"></i><span class="mx-2 font-extrabold text-slate-700">آخر اختيار:</span>
+                        <strong class="break-words text-lg font-black text-[#6d28d9]" id="resultName">—</strong>
                     </div>
-
-                    <div class="result-card w-[min(100%,520px)] rounded-2xl border border-[rgba(51,65,85,0.16)] bg-white px-[18px] py-3.5 text-center shadow-[0_16px_35px_rgba(51,65,85,0.08)] [.wheel-stage:fullscreen_&]:w-[min(520px,calc(100vw_-_32px))]"
-                        id="resultCard" role="status" aria-live="polite" hidden>
-                        <span class="mb-[5px] block font-extrabold text-[#667085]">النتيجة</span>
-                        <strong class="block text-[28px] font-black text-[#6d28d9]" id="resultName">—</strong>
-                    </div>
+                    <p class="wheel-keyboard-hint m-0 hidden text-xs font-bold text-slate-400 lg:block">اضغط <kbd class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-sans">Space</kbd> لتدوير العجلة</p>
                 </section>
 
                 <aside
-                    class="panel names-panel overflow-hidden rounded-[22px] border border-[#e7e2f0] bg-white/[0.92] p-[18px] shadow-[0_8px_30px_rgba(15,23,42,0.04)] max-[900px]:w-full">
-                    <div @class([
-                        'mode-tabs grid gap-2.5 [&_button]:inline-flex [&_button]:min-h-[46px] [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-center [&_button]:gap-2 [&_button]:rounded-[14px] [&_button]:border [&_button]:border-[#e7e2f0] [&_button]:bg-[#fafafa] [&_button]:font-black [&_button]:text-[#344054] [&_button.active]:border-[#d8c7ff] [&_button.active]:bg-white [&_button.active]:text-[#6d28d9] [&_button.active]:shadow-[inset_0_-3px_0_#6d28d9] max-[620px]:[&_button]:min-h-11 max-[620px]:[&_button]:text-sm',
-                        'grid-cols-2' => auth()->guest(),
-                        'grid-cols-1' => auth()->check(),
-                    ]) aria-label="وضع الاستخدام" role="group">
-                        @guest
-                            <button class="active" type="button" data-mode="guest" aria-pressed="true">
-                                <i class="fa-regular fa-user"></i>
-                                وضع الضيف
-                            </button>
-
-                            <button @class(['active' => auth()->check()]) type="button" data-mode="save"
-                                aria-pressed="{{ auth()->check() ? 'true' : 'false' }}">
-                                <i class="fa-solid fa-cloud-arrow-up"></i>
-                                وضع الحفظ
-                            </button>
-                        @endguest
-                    </div>
-
-                    <div class="mode-hint my-3 mb-3.5 rounded-[14px] bg-[#f4efff] px-[13px] py-[11px] text-sm leading-relaxed font-extrabold text-[#1e293b]"
-                        id="modeHint">
+                    class="panel names-panel rounded-[22px] border border-[#e1e3ec] bg-white p-3.5 shadow-[0_8px_30px_rgba(15,23,42,0.04)]"
+                    id="namesPanel" aria-label="أسماء العجلة" tabindex="-1">
+                    <div class="mb-3 flex shrink-0 items-center justify-between gap-2">
+                        <h2 class="m-0 flex items-center gap-2 text-lg font-black text-[#111a35]"><i class="fa-solid fa-users text-violet-600" aria-hidden="true"></i> المشاركون <span class="rounded-lg bg-violet-100 px-2 text-sm text-violet-700" id="participantCount">0</span></h2>
                         @auth
-                            اختر صفك من «إدارة» أو أضف أسماء مؤقتة، ثم ابدأ المسابقة.
-                        @else
-                            وضع الضيف: استخدم العجلة مباشرة بدون حفظ دائم.
+                            @if(auth()->user()->isTeacher())
+                                <button class="min-h-10 rounded-xl px-2 text-xs font-black text-violet-700 hover:bg-violet-50" type="button" id="openSavedWorksBtn"><i class="fa-regular fa-folder-open me-1" aria-hidden="true"></i> مسابقاتي</button>
+                            @endif
                         @endauth
                     </div>
-
-                    @guest
-                        <section class="mb-3.5 hidden rounded-2xl border border-violet-100 bg-white p-3.5 shadow-sm"
-                            id="cloudSavePanel" aria-labelledby="cloudSaveTitle">
-                            <h3 class="m-0 text-base font-black text-slate-900" id="cloudSaveTitle">تسجيل الدخول مطلوب</h3>
-                            <div class="mt-3 grid gap-3" id="guestSaveActions">
-                                <div class="rounded-xl bg-violet-50 p-3 text-sm leading-6 text-slate-700">
-                                    سجّل الدخول لاستدعاء صفوفك وحفظ مسابقاتك. ستبقى مسودتك الحالية محفوظة
-                                    على هذا الجهاز بعد تسجيل الدخول.
+                    <div class="wheel-name-source mb-3 grid shrink-0 gap-1.5 rounded-xl bg-slate-50 p-2" aria-label="مصدر الأسماء">
+                        @auth
+                            @if(auth()->user()->isTeacher())
+                                <div class="flex gap-1.5">
+                                    <select class="min-h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 text-sm font-bold text-slate-800" id="classroomSelect" aria-label="اختر صفًا محفوظًا"><option value="">استدعاء صف محفوظ</option></select>
+                                    <button class="grid min-h-10 w-10 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-violet-700" id="recallClassroomBtn" type="button" aria-label="تحديث الصفوف" title="تحديث الصفوف"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9" /></svg></button>
+                                    <button class="grid min-h-10 w-10 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-violet-700" id="manageClassroomsBtn" type="button" aria-label="إدارة صفوفي" title="إدارة صفوفي"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6m8 4v6" /></svg></button>
                                 </div>
-                                <a class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-violet-700 px-3 py-2.5 text-center text-sm font-black text-white!"
-                                    href="{{ route('login') }}">
-                                    <i class="fa-solid fa-right-to-bracket"></i>
-                                    تسجيل الدخول
-                                </a>
-                                <p class="m-0 text-center text-xs font-bold text-slate-500">
-                                    ليس لديك حساب؟
-                                    <a class="text-violet-700 underline" href="{{ route('register') }}">أنشئ حسابًا
-                                        مجانًا</a>
-                                </p>
-                            </div>
-                        </section>
-                    @endguest
-
+                            @else
+                                <button class="min-h-11 rounded-xl border border-violet-200 px-3 font-black text-violet-700" id="recallClassroomBtn" type="button">استدعاء صف</button>
+                            @endif
+                        @else
+                            <button class="min-h-11 rounded-xl border border-violet-200 px-3 font-black text-violet-700" id="recallClassroomBtn" type="button">استدعاء صف محفوظ</button>
+                        @endauth
+                    </div>
                     @auth
-
-
-                        <section @class([
-                            'grid gap-3.5',
-                            'hidden' =>
-                                filled($wheelConfig['savedWheel']) ||
-                                filled($wheelConfig['competition']),
-                        ]) id="competitionsBrowser"
+                        <details @class(['mb-3 rounded-xl border border-violet-100 bg-violet-50/50 p-2', 'hidden' => auth()->user()->isTeacher()]) id="savedCompetitionsDetails">
+                            <summary class="cursor-pointer px-2 py-1 text-sm font-black text-violet-700">المسابقات المحفوظة</summary>
+                        <section class="hidden grid gap-3.5" id="competitionsBrowser"
                             aria-labelledby="competitionsBrowserTitle">
                             <div class="flex items-start justify-between gap-3">
                                 <div>
@@ -297,8 +233,7 @@
                                 جارٍ تحميل المسابقات…
                             </div>
                         </section>
-
-
+                        </details>
                     @endauth
 
                     <div class="wheel-editor" id="wheelEditor">
@@ -338,38 +273,38 @@
                             </div>
                         @endauth
 
-                        <div class="panel-tabs mb-3.5 grid grid-cols-2 gap-2.5 [&_button]:inline-flex [&_button]:min-h-[46px] [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-center [&_button]:gap-2 [&_button]:rounded-[14px] [&_button]:border [&_button]:border-[#e7e2f0] [&_button]:bg-[#fafafa] [&_button]:font-black [&_button]:text-[#344054] [&_button.active]:border-[#d8c7ff] [&_button.active]:bg-white [&_button.active]:text-[#6d28d9] [&_button.active]:shadow-[inset_0_-3px_0_#6d28d9] max-[620px]:[&_button]:min-h-11 max-[620px]:[&_button]:text-sm"
+                        <div class="panel-tabs hidden" hidden
                             aria-label="تبويبات اللوحة" role="tablist">
                             <button class="active" type="button" data-tab="data" id="dataTab" role="tab"
                                 aria-selected="true" aria-controls="dataPage" tabindex="0">
                                 <i class="fa-solid fa-list"></i>
                                 <span id="dataTabLabel">الأسماء (0)</span>
                             </button>
-                            <button type="button" data-tab="results" id="resultsTab" role="tab"
+                            <button class="hidden" style="display:none" type="button" data-tab="results" id="resultsTab" role="tab" hidden
                                 aria-selected="false" aria-controls="resultsPage" tabindex="-1">
                                 <i class="fa-solid fa-trophy"></i>
                                 <span id="resultsTabLabel">النتائج (0)</span>
                             </button>
                         </div>
 
-                        <div class="tab-page active hidden [&.active]:block" id="dataPage" role="tabpanel"
-                            aria-labelledby="dataTab">
-                            <div class="mb-3 grid grid-cols-2 gap-2.5 rounded-2xl border border-violet-100 bg-violet-50 p-2.5 sm:grid-cols-3"
+                        <div class="tab-page active" id="dataPage" role="region" aria-label="قائمة المشاركين">
+                            <div class="wheel-name-actions grid shrink-0 grid-cols-2 gap-2"
                                 aria-label="إجراءات قائمة الأسماء">
+                                <div class="col-span-2 flex min-h-11 gap-2"><label class="min-w-0 flex-1"><span class="sr-only">أضف اسمًا</span><input class="h-full w-full rounded-xl border border-slate-300 px-3 font-bold outline-none focus:border-violet-500" id="quickNameInput" type="text" maxlength="120" placeholder="أضف اسمًا…"></label><button class="min-w-12 rounded-xl bg-violet-700 text-xl font-black text-white" id="quickAddNameBtn" type="button" aria-label="إضافة الاسم">+</button></div>
                                 <button
-                                    class="col-span-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-violet-700 px-3 py-2.5 text-sm font-black text-white shadow-sm transition hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 disabled:cursor-not-allowed disabled:opacity-55 sm:col-span-1"
-                                    id="addNameBtn" type="button">
+                                    class="hidden"
+                                    id="addNameBtn" type="button" hidden>
                                     <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
                                     إضافة اسم
                                 </button>
                                 <button
-                                    class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-violet-200 bg-white px-3 py-2.5 text-sm font-black text-violet-700 shadow-sm transition hover:border-violet-300 hover:bg-violet-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 disabled:cursor-not-allowed disabled:opacity-55"
+                                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-violet-500 bg-white px-3 text-sm font-black text-violet-700 hover:bg-violet-50"
                                     id="pasteNamesBtn" type="button" aria-controls="pasteNamesDialog">
                                     <i class="fa-solid fa-paste" aria-hidden="true"></i>
                                     لصق أسماء
                                 </button>
                                 <button
-                                    class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-violet-200 bg-white px-3 py-2.5 text-sm font-black text-violet-700 shadow-sm transition hover:border-violet-300 hover:bg-violet-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 disabled:cursor-not-allowed disabled:opacity-55"
+                                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-violet-500 bg-white px-3 text-sm font-black text-violet-700 hover:bg-violet-50"
                                     id="importTrigger" type="button" aria-controls="importLoader"
                                     aria-disabled="false">
                                     <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
@@ -379,22 +314,20 @@
                                     accept=".txt,.csv,text/plain,text/csv" />
                             </div>
 
+                            <label class="relative mt-2 block shrink-0"><span class="sr-only">البحث في المشاركين</span><input class="min-h-10 w-full rounded-xl border border-slate-200 bg-[#fafaff] pr-10 pl-3 text-sm font-bold outline-none focus:border-violet-500" id="namesSearch" type="search" placeholder="البحث في المشاركين…"><i class="fa-solid fa-magnifying-glass pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-slate-400" aria-hidden="true"></i></label>
                             <div
-                                class="count-row list-controls grid grid-cols-[28px_auto_minmax(0,1fr)] items-center gap-2.5 rounded-[14px] bg-[#fbfbfd] px-3.5 py-3 text-[#1f2937] max-[620px]:grid-cols-[28px_minmax(0,1fr)]">
-                                <span class="list-controls__order w-7" aria-hidden="true"></span>
+                                class="count-row list-controls flex shrink-0 items-center justify-between gap-2 px-1 py-2 text-xs text-slate-600">
                                 <label
                                     class="count-select col-start-2 inline-flex cursor-pointer items-center gap-[9px] [&_input]:h-[18px] [&_input]:w-[18px] [&_input]:cursor-pointer [&_input]:accent-[#6d28d9]">
                                     <input id="selectAllNames" type="checkbox" />
-                                    <strong
-                                        class="rounded-full bg-[#eefaf2] px-2.5 py-[5px] text-[13px] font-extrabold text-[#16a34a]">تحديد
-                                        الكل</strong>
+                                    <strong class="font-bold">إشراك الكل</strong>
                                 </label>
                                 <strong
-                                    class="col-start-3 justify-self-start rounded-full bg-[#eefaf2] px-2.5 py-[5px] text-[13px] font-extrabold text-[#16a34a] max-[620px]:col-start-2"
+                                    class="font-bold text-violet-700"
                                     id="selectedCount">عدد المحدد (0)</strong>
                             </div>
 
-                            <div class="virtual-list relative mt-3 h-[282px] overflow-auto rounded-2xl border border-[#e7e2f0] bg-white [&.is-empty]:grid [&.is-empty]:place-items-center [&::-webkit-scrollbar]:w-[9px] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#c4bdce] max-[900px]:h-[260px] [&_.name-row]:flex [&_.name-row]:h-[46px] [&_.name-row]:cursor-grab [&_.name-row]:items-center [&_.name-row]:gap-2 [&_.name-row]:border-b [&_.name-row]:border-[#f0eef7] [&_.name-row]:pr-2.5 [&_.name-row]:pl-3 [&_.name-row]:[direction:rtl] [&_.name-row]:transition-[background,box-shadow] [&_.name-row]:duration-200 [&_.name-row.is-dragging]:cursor-grabbing [&_.name-row.is-dragging]:opacity-[0.55] [&_.name-row.is-drop-target]:bg-[#f7f2ff] [&_.name-row.is-drop-target]:shadow-[inset_0_0_0_2px_rgba(51,65,85,0.16)] [&_.name-row_input]:accent-[#6d28d9] [&_.name-row__order]:min-w-7 [&_.name-row__order]:shrink-0 [&_.name-row__order]:text-center [&_.name-row__order]:text-xs [&_.name-row__order]:font-black [&_.name-row__order]:text-[#667085] [&_.name-row__name]:flex-1 [&_.name-row__name]:overflow-hidden [&_.name-row__name]:text-ellipsis [&_.name-row__name]:whitespace-nowrap [&_.name-row__name]:font-bold [&_.name-row__name]:text-[#344054] [&_.name-row__actions]:inline-flex [&_.name-row__actions]:shrink-0 [&_.name-row__actions]:items-center [&_.name-row__actions]:gap-[5px] [&_.name-row__btn]:grid [&_.name-row__btn]:h-[30px] [&_.name-row__btn]:w-[30px] [&_.name-row__btn]:cursor-pointer [&_.name-row__btn]:place-items-center [&_.name-row__btn]:rounded-[9px] [&_.name-row__btn]:border [&_.name-row__btn]:border-[#e7e2f0] [&_.name-row__btn]:bg-white [&_.name-row__btn]:text-[13px] [&_.name-row__btn]:text-[#1e293b] [&_.name-row__btn]:transition-[background,border-color,color,transform] [&_.name-row__btn]:duration-200 [&_.name-row__btn:hover:not(:disabled)]:-translate-y-px [&_.name-row__btn:hover:not(:disabled)]:border-[#cbd5e1] [&_.name-row__btn:hover:not(:disabled)]:bg-[#f4efff] [&_.name-row__btn:disabled]:cursor-not-allowed [&_.name-row__btn:disabled]:opacity-[0.38] [&_.name-row__btn--danger]:text-[#ef4444] [&_.name-row__btn--danger:hover:not(:disabled)]:border-[rgba(239,68,68,0.25)] [&_.name-row__btn--danger:hover:not(:disabled)]:bg-[#fff1f2] max-[620px]:[&_.name-row]:gap-1.5 max-[620px]:[&_.name-row]:px-2 max-[620px]:[&_.name-row__actions]:gap-[3px] max-[620px]:[&_.name-row__btn]:h-7 max-[620px]:[&_.name-row__btn]:w-7 max-[620px]:[&_.name-row__btn]:rounded-lg max-[620px]:[&_.name-row__btn]:text-xs"
+                            <div class="virtual-list relative mt-3 h-[300px] overflow-auto border-y border-[#e7e2f0] bg-white [&.is-empty]:grid [&.is-empty]:place-items-center [&::-webkit-scrollbar]:w-[9px] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#c4bdce] [&_.name-row]:flex [&_.name-row]:h-[46px] [&_.name-row]:items-center [&_.name-row]:gap-2 [&_.name-row]:border-b [&_.name-row]:border-[#f0eef7] [&_.name-row]:px-2 [&_.name-row]:[direction:rtl] [&_.name-row_input]:accent-[#6d28d9] [&_.name-row__name]:flex-1 [&_.name-row__name]:overflow-hidden [&_.name-row__name]:text-ellipsis [&_.name-row__name]:whitespace-nowrap [&_.name-row__name]:font-bold [&_.name-row__name]:text-[#344054] [&_.name-row__btn]:grid [&_.name-row__btn]:size-8 [&_.name-row__btn]:place-items-center"
                                 id="virtualList" role="listbox" aria-label="قائمة الأسماء" aria-live="polite"
                                 aria-describedby="namesPasteHint" tabindex="0">
                                 <div class="virtual-spacer hidden" id="virtualSpacer"></div>
@@ -405,43 +338,49 @@
                                         class="grid h-[42px] w-[42px] place-items-center rounded-full bg-[#f4efff] text-lg text-[#6d28d9]"><i
                                             class="fa-solid fa-list-check"></i></span>
                                     <strong class="font-black text-[#1e293b]">لا توجد أسماء حالياً</strong>
-                                    <p class="m-0 leading-[1.7] font-bold">استخدم زري الإضافة أو الاستيراد أعلى القائمة
-                                        للبدء.
-                                    </p>
+                                    <p class="m-0 text-xs leading-[1.7] font-bold">اكتب اسمًا بالأعلى أو الصق قائمة طلابك.</p>
                                 </div>
                             </div>
 
-                            <p class="mt-2.5 flex items-start gap-2 text-xs leading-5 font-bold text-slate-500"
+                            <p class="mt-2 flex shrink-0 items-start gap-2 text-[11px] leading-4 font-bold text-slate-400"
                                 id="namesPasteHint">
                                 <i class="fa-regular fa-clipboard mt-0.5 text-violet-600" aria-hidden="true"></i>
-                                <span>يمكنك نسخ عمود من Excel، ثم النقر داخل القائمة والضغط على Ctrl+V.</span>
+                                <span>الأسماء المحددة فقط تدخل السحب. للصق عمود من Excel استخدم «لصق أسماء».</span>
                             </p>
-                            <p class="sr-only" id="namesPasteStatus" role="status" aria-live="polite"></p>
+                            <p class="mt-2 text-xs font-bold text-violet-800 empty:hidden" id="namesPasteStatus" role="status" aria-live="polite"></p>
 
                             <div
-                                class="panel-footer mt-3.5 flex items-center justify-start gap-3 max-[620px]:grid max-[620px]:grid-cols-2">
+                                class="panel-footer mt-2 grid shrink-0 grid-cols-2 gap-2 text-xs">
                                 <button
                                     class="danger-btn danger-btn--soft inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[rgba(239,68,68,0.22)] bg-[#fff7f7] px-3.5 font-black text-[#b42318] transition-[transform,box-shadow,border-color,background] duration-200 hover:-translate-y-px disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-45 disabled:shadow-none"
                                     id="clearSelectedBtn" type="button">
                                     <i class="fa-solid fa-trash"></i>
-                                    مسح المحدد
+                                    حذف المحدد
                                 </button>
                                 <button
                                     class="danger-btn inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[rgba(239,68,68,0.22)] bg-white px-3.5 font-black text-[#ef4444] transition-[transform,box-shadow,border-color,background] duration-200 hover:-translate-y-px disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-45 disabled:shadow-none"
                                     id="clearBtn" type="button">
                                     <i class="fa-solid fa-trash"></i>
-                                    مسح الكل
+                                    مسح القائمة
                                 </button>
                             </div>
                         </div>
 
-                        <div class="tab-page hidden [&.active]:block" id="resultsPage" role="tabpanel"
-                            aria-labelledby="resultsTab" hidden>
+
+                    </div>
+                </aside>
+                <aside class="results-panel rounded-[22px] border border-[#e1e3ec] bg-white p-3.5 shadow-[0_8px_30px_rgba(15,23,42,0.04)]" id="resultsPanel" aria-label="النتائج والإعدادات">
+                    <div class="wheel-side-tabs mb-4 grid shrink-0 grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="tablist" aria-label="النتائج والإعدادات">
+                        <button class="wheel-view-button" id="wheelResultsTab" type="button" role="tab" aria-selected="true" aria-controls="resultsPage" data-side-tab="results"><i class="fa-solid fa-trophy" aria-hidden="true"></i> النتائج <span id="sideResultsCount">0</span></button>
+                        <button class="wheel-view-button" id="wheelSettingsTab" type="button" role="tab" aria-selected="false" aria-controls="spinSettingsPage" tabindex="-1" data-side-tab="settings"><i class="fa-solid fa-sliders" aria-hidden="true"></i> الإعدادات</button>
+                    </div>
+                        <div class="tab-page" id="resultsPage" role="tabpanel" tabindex="0" aria-labelledby="wheelResultsTab">
                             <div
-                                class="results-head mb-3 flex items-center justify-between gap-3 max-[620px]:flex-col max-[620px]:items-start">
+                                class="results-head mb-3 grid shrink-0 gap-3">
                                 <strong class="font-black text-[#1e293b]" id="winnersTitle">الفائزون بالترتيب (0)</strong>
                                 <div
-                                    class="results-head__actions flex flex-wrap items-center justify-end gap-2 max-[620px]:grid max-[620px]:w-full max-[620px]:grid-cols-2">
+                                    class="results-head__actions grid grid-cols-2 gap-2">
+                                    <button class="tool-btn inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-violet-200 bg-white px-2.5 text-sm font-extrabold text-violet-700 disabled:opacity-50" type="button" id="exportResultsBtn"><i class="fa-solid fa-download" aria-hidden="true"></i> تصدير</button>
                                     <button
                                         class="tool-btn inline-flex min-h-10 cursor-pointer items-center justify-center gap-[7px] whitespace-nowrap rounded-xl border border-[#e7e2f0] bg-white px-2.5 text-sm font-extrabold text-[#475467] transition-[transform,box-shadow,border-color,background] duration-200 hover:-translate-y-px disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-[0.58] disabled:shadow-none"
                                         type="button" id="restoreAllResultsBtn">
@@ -449,7 +388,7 @@
                                         إرجاع الكل
                                     </button>
                                     <button
-                                        class="tool-btn inline-flex min-h-10 cursor-pointer items-center justify-center gap-[7px] whitespace-nowrap rounded-xl border border-[#e7e2f0] bg-white px-2.5 text-sm font-extrabold text-[#475467] transition-[transform,box-shadow,border-color,background] duration-200 hover:-translate-y-px disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-[0.58] disabled:shadow-none"
+                                        class="tool-btn col-span-2 inline-flex min-h-10 cursor-pointer items-center justify-center gap-[7px] whitespace-nowrap rounded-xl border border-[#e7e2f0] bg-white px-2.5 text-sm font-extrabold text-[#475467] transition-[transform,box-shadow,border-color,background] duration-200 hover:-translate-y-px disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-[0.58] disabled:shadow-none"
                                         type="button" id="clearResultsBtn">
                                         <i class="fa-solid fa-eraser"></i>
                                         مسح النتائج
@@ -467,148 +406,21 @@
                                 <p class="m-0 leading-[1.7] font-bold">حرك العجلة لإضافة أول فائز إلى القائمة.</p>
                             </div>
                         </div>
+                    <section id="spinSettingsPage" role="tabpanel" tabindex="0" aria-labelledby="wheelSettingsTab" hidden>
+                        <h2 class="mb-3 text-lg font-black text-[#111a35]" id="spinSettingsHeading">إعدادات التدوير</h2>
+                        <label class="flex min-h-12 items-center justify-between gap-3 border-b border-slate-100 text-sm font-bold"><span><i class="fa-solid fa-user-minus ms-2 text-slate-500" aria-hidden="true"></i>استبعاد الاسم بعد اختياره</span><input class="size-5 accent-violet-700" id="autoExclude" type="checkbox"></label>
+                        <label class="flex min-h-12 items-center justify-between gap-3 border-b border-slate-100 text-sm font-bold"><span><i class="fa-solid fa-volume-high ms-2 text-slate-500" aria-hidden="true"></i>تشغيل الصوت أثناء التدوير</span><input class="size-5 accent-violet-700" id="soundEnabled" type="checkbox" checked></label>
+                        <label class="flex min-h-12 items-center justify-between gap-3 border-b border-slate-100 text-sm font-bold"><span><i class="fa-solid fa-stopwatch ms-2 text-slate-500" aria-hidden="true"></i>مدة التدوير</span><select class="min-h-10 rounded-xl border border-slate-300 px-3 font-bold" id="spinDuration"><option value="3">3 ثوانٍ</option><option value="5" selected>5 ثوانٍ</option><option value="8">8 ثوانٍ</option><option value="12">12 ثانية</option></select></label>
+                        <div class="flex min-h-12 items-center justify-between gap-3 text-sm font-bold"><label for="autoSpin"><i class="fa-solid fa-rotate ms-2 text-slate-500" aria-hidden="true"></i>تحريك تلقائي</label><div class="flex items-center gap-2"><input class="size-5 accent-violet-700" id="autoSpin" type="checkbox"><input class="w-14 rounded-lg border border-slate-300 px-1 py-2 text-center" id="autoSpinDelay" type="number" min="1" max="60" step="1" value="5" aria-label="مدة التحريك التلقائي بالثواني"><span>ثوانٍ</span></div></div>
+                    </section>
+                    <div class="wheel-session-tip mt-auto rounded-xl border border-violet-100 bg-violet-50/60 p-3 text-xs leading-6 text-slate-500">
+                        <strong class="block font-black text-violet-800">جاهزة لحصتك</strong>
+                        أضف الأسماء، اختر المشاركين، ثم حرّك العجلة. ستجد كل اختياراتك هنا.
                     </div>
                 </aside>
             </section>
 
-            <section
-                class="section-block mx-auto mt-[78px] w-[min(calc(100%_-_44px),1320px)] max-[900px]:mt-[62px] max-[900px]:w-[min(calc(100%_-_28px),1320px)]"
-                id="how">
-                <div class="section-heading text-center">
-                    <h2 class="m-0 text-center text-[clamp(24px,3vw,32px)] font-black text-[#101828] max-[620px]:text-2xl">
-                        كيف تعمل العجلة؟</h2>
-                    <p class="mt-2 mb-0 font-bold text-[#667085]">4 خطوات بسيطة لاختيار عادل وسريع</p>
-                </div>
 
-                <div class="steps-grid mt-7 grid grid-cols-4 gap-[18px] max-[1180px]:grid-cols-2 max-[620px]:grid-cols-1">
-                    <article
-                        class="step-card group relative min-h-[190px] rounded-[20px] border border-[#e7e2f0] bg-white/[0.92] px-[22px] pt-[30px] pb-6 text-center shadow-[0_8px_30px_rgba(15,23,42,0.04)] max-[620px]:min-h-[164px]">
-                        <span
-                            class="step-number absolute top-3 right-3.5 grid h-7 w-7 place-items-center rounded-full bg-[#6d28d9] font-black text-white shadow-[0_8px_18px_rgba(51,65,85,0.24)]">1</span>
-                        <span
-                            class="step-icon text-[42px] leading-none text-[#7c3aed] transition-transform duration-200 group-hover:scale-[1.08] group-hover:-rotate-4"><i
-                                class="fa-solid fa-users"></i></span>
-                        <h3 class="mt-4 mb-2 text-[19px] font-black">أضف الأسماء</h3>
-                        <p class="m-0 leading-[1.75] font-semibold text-[#667085]">أدخل الأسماء يدويًا أو استورد قائمة
-                            بسهولة.</p>
-                    </article>
-                    <article
-                        class="step-card group relative min-h-[190px] rounded-[20px] border border-[#e7e2f0] bg-white/[0.92] px-[22px] pt-[30px] pb-6 text-center shadow-[0_8px_30px_rgba(15,23,42,0.04)] max-[620px]:min-h-[164px]">
-                        <span
-                            class="step-number absolute top-3 right-3.5 grid h-7 w-7 place-items-center rounded-full bg-[#6d28d9] font-black text-white shadow-[0_8px_18px_rgba(51,65,85,0.24)]">2</span>
-                        <span
-                            class="step-icon text-[42px] leading-none text-[#06b6d4] transition-transform duration-200 group-hover:scale-[1.08] group-hover:-rotate-4"><i
-                                class="fa-solid fa-circle-notch"></i></span>
-                        <h3 class="mt-4 mb-2 text-[19px] font-black">حرك العجلة</h3>
-                        <p class="m-0 leading-[1.75] font-semibold text-[#667085]">اضغط زر الدوران أو استخدم الوضع
-                            التلقائي.</p>
-                    </article>
-                    <article
-                        class="step-card group relative min-h-[190px] rounded-[20px] border border-[#e7e2f0] bg-white/[0.92] px-[22px] pt-[30px] pb-6 text-center shadow-[0_8px_30px_rgba(15,23,42,0.04)] max-[620px]:min-h-[164px]">
-                        <span
-                            class="step-number absolute top-3 right-3.5 grid h-7 w-7 place-items-center rounded-full bg-[#6d28d9] font-black text-white shadow-[0_8px_18px_rgba(51,65,85,0.24)]">3</span>
-                        <span
-                            class="step-icon text-[42px] leading-none text-[#f59e0b] transition-transform duration-200 group-hover:scale-[1.08] group-hover:-rotate-4"><i
-                                class="fa-solid fa-trophy"></i></span>
-                        <h3 class="mt-4 mb-2 text-[19px] font-black">اعرض النتيجة</h3>
-                        <p class="m-0 leading-[1.75] font-semibold text-[#667085]">تظهر النتيجة بشكل عادل وفوري.</p>
-                    </article>
-                    <article
-                        class="step-card group relative min-h-[190px] rounded-[20px] border border-[#e7e2f0] bg-white/[0.92] px-[22px] pt-[30px] pb-6 text-center shadow-[0_8px_30px_rgba(15,23,42,0.04)] max-[620px]:min-h-[164px]">
-                        <span
-                            class="step-number absolute top-3 right-3.5 grid h-7 w-7 place-items-center rounded-full bg-[#6d28d9] font-black text-white shadow-[0_8px_18px_rgba(51,65,85,0.24)]">4</span>
-                        <span
-                            class="step-icon text-[42px] leading-none text-[#22c55e] transition-transform duration-200 group-hover:scale-[1.08] group-hover:-rotate-4"><i
-                                class="fa-solid fa-share-nodes"></i></span>
-                        <h3 class="mt-4 mb-2 text-[19px] font-black">احفظ وشارك النتيجة</h3>
-                        <p class="m-0 leading-[1.75] font-semibold text-[#667085]">احفظ النتيجة وشاركها مع الآخرين.</p>
-                    </article>
-                </div>
-            </section>
-
-            <section
-                class="save-mode mx-auto mt-[78px] grid w-[min(calc(100%_-_44px),1320px)] grid-cols-[300px_minmax(0,1fr)] items-center gap-[clamp(24px,5vw,52px)] rounded-3xl border border-[#e7e2f0] bg-[radial-gradient(circle_at_15%_50%,rgba(245,158,11,0.15),transparent_25%),radial-gradient(circle_at_90%_15%,rgba(34,197,94,0.12),transparent_28%),linear-gradient(135deg,#fbf9ff,#f3f8ff)] p-[clamp(24px,4vw,40px)] shadow-[0_8px_30px_rgba(15,23,42,0.04)] max-[1180px]:grid-cols-1 max-[1180px]:text-center max-[900px]:mt-[62px] max-[900px]:w-[min(calc(100%_-_28px),1320px)] max-[620px]:rounded-[20px] max-[620px]:px-4 max-[620px]:py-[22px]">
-                <div class="save-mode__art relative h-[170px] animate-soft-float max-[1180px]:order-first max-[1180px]:mx-auto max-[1180px]:w-[260px]"
-                    aria-hidden="true">
-                    <div
-                        class="save-screen absolute right-0 bottom-[18px] h-[118px] w-[198px] rounded-[18px] border-[5px] border-white bg-linear-to-b from-[#f8f5ff] to-white shadow-[0_20px_35px_rgba(30,41,59,0.12)] before:absolute before:inset-[22px] before:rounded-[9px] before:bg-[linear-gradient(90deg,#7c3aed_0_12px,transparent_12px_100%),linear-gradient(90deg,#c4b5fd_0_70%,transparent_70%),linear-gradient(90deg,#c4b5fd_0_55%,transparent_55%)] before:bg-[size:100%_18px,100%_10px,100%_10px] before:bg-[position:100%_0,100%_32px,100%_58px] before:bg-no-repeat before:content-['']">
-                    </div>
-                    <div
-                        class="lock-cloud absolute bottom-0 left-2 grid h-[70px] w-[86px] animate-lock-pulse place-items-center rounded-full bg-linear-to-br from-[#ede9fe] to-[#c4b5fd] text-[30px] text-[#6d28d9] shadow-[0_18px_30px_rgba(30,41,59,0.13)]">
-                        <i class="fa-solid fa-lock"></i>
-                    </div>
-                </div>
-
-                <div class="save-mode__content min-w-0">
-                    <h2
-                        class="mt-3 mb-0 text-[clamp(24px,3vw,34px)] leading-[1.35] font-black text-[#1e293b] max-[620px]:text-2xl">
-                        استخدم وضع الحفظ إذا كنت تستخدم العجلة باستمرار</h2>
-                    <p class="mt-2.5 mb-5 leading-[1.8] font-bold text-[#475467]">
-                        احفظ مسابقاتك ونتائجها وارجع لها لاحقًا من أي جهاز بعد تسجيل الدخول.
-                    </p>
-                    <div class="save-mode__flow mb-[18px] grid grid-cols-3 gap-2.5 max-[620px]:grid-cols-1 [&_span]:flex [&_span]:min-h-[58px] [&_span]:items-center [&_span]:gap-2.5 [&_span]:border-y [&_span]:border-[rgba(51,65,85,0.12)] [&_span]:px-[13px] [&_span]:py-[11px] [&_span]:leading-[1.4] [&_span]:font-black [&_span]:text-[#1e293b] [&_strong]:text-lg [&_strong]:font-black [&_strong]:text-[#f59e0b]"
-                        aria-label="مميزات وضع الحفظ">
-                        <span><strong>01</strong> صفوفك تبقى جاهزة</span>
-                        <span><strong>02</strong> النتائج تحفظ بالترتيب</span>
-                        <span><strong>03</strong> الرجوع لها أسرع</span>
-                    </div>
-
-                    <div
-                        class="save-mode__actions flex flex-wrap items-center gap-3.5 max-[1180px]:justify-center max-[620px]:grid max-[620px]:justify-items-center">
-                        @auth
-                            <a class="btn btn--primary inline-flex min-h-11 items-center justify-center gap-[9px] rounded-xl bg-violet-700 px-5 py-2 font-extrabold text-white!"
-                                href="{{ route('teacher.classrooms.index') }}">إدارة صفوفي <i
-                                    class="fa-solid fa-bookmark"></i></a>
-                        @else
-                            <a class="btn btn--primary inline-flex min-h-11 items-center justify-center gap-[9px] rounded-xl bg-violet-700 px-5 py-2 font-extrabold text-white!"
-                                href="{{ route('login') }}">سجل دخول لتفعيل وضع الحفظ <i class="fa-solid fa-user"></i></a>
-                        @endauth
-                    </div>
-                </div>
-            </section>
-
-            <!-- <section class="container section-block" id="uses">
-            <div class="section-heading">
-              <h2>متى تحتاج عجلة الأسماء؟</h2>
-            </div>
-
-            <div class="uses-grid">
-              <article class="use-card">
-                <span><i class="fa-solid fa-star"></i></span>
-                <h3>أنشطة صفية ومسابقات</h3>
-                <p>إضافة المتعة والعدالة في المواقف الصفية.</p>
-              </article>
-              <article class="use-card">
-                <span><i class="fa-solid fa-trophy"></i></span>
-                <h3>اختيار فائز</h3>
-                <p>اختيار فائز عشوائي للمسابقات والجوائز.</p>
-              </article>
-              <article class="use-card">
-                <span><i class="fa-solid fa-user-group"></i></span>
-                <h3>توزيع مجموعات</h3>
-                <p>تقسيم المجموعات بشكل عادل وسلس.</p>
-              </article>
-              <article class="use-card">
-                <span><i class="fa-solid fa-user-check"></i></span>
-                <h3>اختيار مشاركين</h3>
-                <p>اختيار مشاركين عشوائيًا للأنشطة أو العروض.</p>
-              </article>
-            </div>
-          </section> -->
-
-            @if ($campaigns['bottom'])
-                <section
-                    class="media-strip mx-auto w-[min(calc(100%_-_44px),1040px)] max-[620px]:w-[min(calc(100%_-_28px),1040px)]">
-                    <a class="media-card-link media-card-link--wide mt-[18px] block overflow-hidden rounded-[18px] leading-none shadow-[0_18px_50px_rgba(76,29,149,0.08)] max-[900px]:mt-3 [&_img]:block [&_img]:h-full [&_img]:w-full [&_img]:object-cover"
-                        href="{{ $campaigns['bottom']->safeTargetUrl() }}"
-                        data-open-endpoint="{{ route('ads.click', $campaigns['bottom']) }}"
-                        data-view-endpoint="{{ route('ads.impression', $campaigns['bottom']) }}" target="_blank"
-                        rel="noopener noreferrer sponsored">
-                        <img src="{{ Storage::disk('public')->url($campaigns['bottom']->image_path) }}"
-                            alt="{{ $campaigns['bottom']->alt_text }}" loading="lazy" />
-                    </a>
-                </section>
-            @endif
         </div>
 
 

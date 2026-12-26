@@ -5,6 +5,8 @@ use App\AdPlacement;
 use App\Models\AdCampaign;
 use App\Models\Certificate;
 use App\Models\User;
+use App\UserRole;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 test('the certificate tool presents templates upload editing preview and print controls', function () {
@@ -45,8 +47,14 @@ test('the certificate tool presents templates upload editing preview and print c
         ->assertSee('id="printCertificateBtn"', false)
         ->assertSee('id="certificateFullscreenBtn"', false)
         ->assertSee('id="certificatePreviewDialog"', false)
-        ->assertSee('id="guestCertificateSaveCard"', false)
-        ->assertSee('حفظ هذه الشهادة مجاناً');
+        ->assertSee('id="certificateRecipientsPanel"', false)
+        ->assertSee('data-certificate-sidebar-tab="recipients"', false)
+        ->assertSee('aria-label="شريط أداة الشهادات"', false)
+        ->assertSee('aria-label="العودة إلى الرئيسية"', false)
+        ->assertDontSee('id="guestCertificateSaveCard"', false)
+        ->assertDontSee('data-tool-page-header', false)
+        ->assertDontSee('id="backToTopBtn"', false)
+        ->assertDontSee('<footer', false);
 
     collect(range(1, 10))->each(function (int $templateNumber) use ($response): void {
         $response
@@ -64,7 +72,7 @@ test('the certificate tool presents templates upload editing preview and print c
             ->height->toBe(794));
 });
 
-test('top side and bottom campaigns appear in the certificate tool', function () {
+test('the focused certificate tool excludes all advertisement placements and tracking', function () {
     $campaigns = collect(AdPlacement::cases())->mapWithKeys(fn (AdPlacement $placement): array => [
         $placement->value => AdCampaign::factory()->create([
             'placement' => $placement,
@@ -77,16 +85,22 @@ test('top side and bottom campaigns appear in the certificate tool', function ()
         ->assertDontSee('aria-label="إعلان', false);
 
     $campaigns->each(fn (AdCampaign $campaign) => $response
-        ->assertSee('href="'.$campaign->target_url.'"', false)
-        ->assertSee(route('ads.click', $campaign), false)
-        ->assertSee(route('ads.impression', $campaign), false)
-        ->assertSee(Storage::disk('public')->url($campaign->image_path), false));
+        ->assertDontSee('href="'.$campaign->target_url.'"', false)
+        ->assertDontSee(route('ads.click', $campaign), false)
+        ->assertDontSee(route('ads.impression', $campaign), false)
+        ->assertDontSee(Storage::disk('public')->url($campaign->image_path), false));
+
+    expect($response->original->getData())->not->toHaveKey('campaigns');
 });
 
 test('a saved certificate can be reopened in the editor only by its owner', function () {
     $user = User::factory()->create();
     $intruder = User::factory()->create();
-    $certificate = Certificate::factory()->for($user)->create(['title' => 'شهادة العلوم المحفوظة']);
+    $design = Certificate::factory()->make()->design;
+    $design['student_name'] = 'سارة أحمد';
+    $design['elements'][0]['text'] = '{{student_name}}';
+    $design['elements'][0]['font_family'] = 'RB';
+    $certificate = Certificate::factory()->for($user)->create(['title' => 'شهادة العلوم المحفوظة', 'design' => $design]);
 
     $response = $this->actingAs($user)->get(route('tools.certificates', ['certificate' => $certificate]));
 
@@ -101,6 +115,11 @@ test('a saved certificate can be reopened in the editor only by its owner', func
         ])
         ->and($response->viewData('certificateConfig')['limits']['savedCertificates'])->toBe(5)
         ->and($response->viewData('certificateConfig')['usage']['savedCertificates'])->toBe(1);
+
+    if (getenv('CERTIFICATE_BROWSER_FIXTURES')) {
+        File::ensureDirectoryExists(storage_path('framework/testing/certificates'));
+        File::put(storage_path('framework/testing/certificates/saved.html'), $response->getContent());
+    }
 
     $this->actingAs($intruder)
         ->get(route('tools.certificates', ['certificate' => $certificate]))
@@ -137,12 +156,12 @@ test('the certificate client supports draft handoff manipulation and printable e
         ->toContain('localStorage.setItem')
         ->toContain('startElementPointerOperation')
         ->toContain('showSidebarPanel("properties"')
-        ->toContain('showSidebarPanel("templates"')
+        ->toContain('showSidebarPanel("recipients"')
         ->toContain('data-certificate-sidebar-panel')
         ->toContain('usesCommandKey && event.key.toLowerCase() === "z"')
         ->toContain('usesCommandKey && event.key.toLowerCase() === "y"')
         ->toContain('event.key === "Delete"')
-        ->toContain('editorShell.requestFullscreen()')
+        ->toContain('studioRoot.requestFullscreen()')
         ->toContain('resizeElement')
         ->toContain('renderOutputCanvas')
         ->toContain('downloadCertificatePngBtn')
@@ -188,4 +207,37 @@ test('the public hub footer and sitemap link to the certificate tool', function 
     $this->get(route('sitemap'))
         ->assertSuccessful()
         ->assertSee(e(route('tools.certificates')), false);
+});
+
+test('certificate recipients support guests and teacher classroom import', function () {
+    $guest = $this->get(route('tools.certificates'))->assertSuccessful()
+        ->assertSee('id="certificateStudentName"', false)
+        ->assertSee('id="certificateNamesDialog"', false)
+        ->assertSee('id="certificateExportDialog"', false)
+        ->assertSee('id="certificateCancelExportBtn"', false)
+        ->assertSee('id="certificatePreviewStudent"', false)
+        ->assertSee('id="downloadCertificatePdfBtn"', false)
+        ->assertDontSee('data-classroom-search', false);
+
+    expect($guest->viewData('certificateConfig')['routes'])
+        ->toMatchArray(['classrooms' => null, 'classroomRoster' => null]);
+
+    $teacher = User::factory()->create();
+    $response = $this->actingAs($teacher)->get(route('tools.certificates'))
+        ->assertSuccessful()
+        ->assertSee('data-classroom-search', false)
+        ->assertSee('data-classroom-confirm disabled', false);
+
+    expect($response->viewData('certificateConfig')['routes'])->toMatchArray([
+        'classrooms' => route('teacher.classrooms.index'),
+        'classroomRoster' => route('teacher.classrooms.roster', ['classroom' => '__CLASSROOM__']),
+    ])->and($response->viewData('certificateConfig')['draftScope'])->toBe($teacher->id);
+
+    if (getenv('CERTIFICATE_BROWSER_FIXTURES')) {
+        File::ensureDirectoryExists(storage_path('framework/testing/certificates'));
+        File::put(storage_path('framework/testing/certificates/teacher.html'), $response->getContent());
+    }
+
+    $this->actingAs(User::factory()->create(['role' => UserRole::Admin]))
+        ->get(route('tools.certificates'))->assertSuccessful()->assertDontSee('data-classroom-search', false);
 });

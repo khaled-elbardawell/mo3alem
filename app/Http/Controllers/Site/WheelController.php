@@ -2,21 +2,16 @@
 
 namespace App\Http\Controllers\Site;
 
-use App\AdPlacement;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CompetitionResource;
 use App\Http\Resources\SavedWheelResource;
 use App\Models\Competition;
-use App\Models\DailyMetric;
 use App\Models\SavedWheel;
-use App\Models\User;
 use App\SeoPage;
-use App\Services\AdCampaignSelector;
 use App\Services\MetricService;
 use App\Services\SeoManager;
 use App\Services\VisitorIdentity;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -26,7 +21,6 @@ class WheelController extends Controller
 {
     public function __invoke(
         Request $request,
-        AdCampaignSelector $ads,
         MetricService $metrics,
         SeoManager $seoManager,
         VisitorIdentity $visitors,
@@ -54,19 +48,6 @@ class WheelController extends Controller
         }
 
         $seo = $seoManager->forPage(SeoPage::Wheel);
-        $publicStats = Cache::remember('public:stats', 300, fn (): array => [
-            'users' => User::query()->count(),
-            'wheels' => SavedWheel::query()->count(),
-            'names' => (int) SavedWheel::query()->sum('names_count'),
-            'spins' => (int) DailyMetric::query()->sum('spins'),
-        ]);
-
-        $campaigns = [
-            'top' => $ads->select(AdPlacement::Top),
-            'side' => $ads->select(AdPlacement::Side),
-            'bottom' => $ads->select(AdPlacement::Bottom),
-        ];
-
         $wheelConfig = [
             'authenticated' => (bool) $request->user(),
             'verified' => $request->user()?->hasVerifiedEmail() ?? false,
@@ -85,8 +66,8 @@ class WheelController extends Controller
                 : null,
             'copyMode' => $request->boolean('copy'),
             'routes' => [
-                'login' => route('login'),
-                'register' => route('register'),
+                'login' => route('tools.wheel.auth', ['action' => 'login']),
+                'register' => route('tools.wheel.auth', ['action' => 'register']),
                 'dashboard' => $request->user() ? route('dashboard') : null,
                 'index' => $request->user() ? route('saved-wheels.index') : null,
                 'store' => $request->user() ? route('saved-wheels.store') : null,
@@ -103,6 +84,6 @@ class WheelController extends Controller
             'csrfToken' => csrf_token(),
         ];
 
-        return view('public.tools.wheel', compact('seo', 'publicStats', 'campaigns', 'wheelConfig'));
+        return view('public.tools.wheel', compact('seo', 'wheelConfig'));
     }
 }

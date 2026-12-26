@@ -9,7 +9,7 @@ use Illuminate\Translation\PotentiallyTranslatedString;
 class ValidSmartBoardState implements ValidationRule
 {
     public const WIDGET_TYPES = [
-        'text', 'clock', 'timer', 'stopwatch', 'traffic-light', 'work-mode',
+        'text', 'clock', 'calendar', 'timer', 'stopwatch', 'traffic-light', 'work-mode',
         'scoreboard', 'dice', 'randomizer', 'groups', 'drawing', 'image',
         'embed', 'qr', 'poll',
     ];

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { fitImageDimensions, safeBoardBackgroundImage } from "../../resources/js/smart-board/image.js";
+import { classroomNames } from "../../resources/js/smart-board/classrooms.js";
+import { boardViewport } from "../../resources/js/smart-board/viewport.js";
 import {
   boardKeyboardCommand, calendarMonthGrid, calculatePointerGeometry, commitHistory, createDefaultBoard, createHistory, createWidget, formatDuration,
   migrateState, normalizeBoardAppearance, normalizeWidget, randomDiceValue, redoHistory, reduceBoard, shouldRunSelectionAction,
@@ -32,12 +34,30 @@ test("the custom color tile opens the picker and previews its selected color", (
   assert.doesNotMatch(boardInterfaceSource, /boardCustomColorField/);
 });
 
-test("saved names are imported only after choosing a saved list", () => {
-  assert.match(boardInterfaceSource, /data-saved-list-id/);
-  assert.match(boardInterfaceSource, /await importSavedNames\(savedListButton\)/);
-  assert.match(boardInterfaceSource, /button\.dataset\.savedListId/);
-  assert.match(boardInterfaceSource, /encodeURIComponent\(listId\)/);
-  assert.doesNotMatch(boardInterfaceSource, /const first = payload\.data\?\.\[0\]/);
+test("classroom import preserves students with matching names and ignores invalid entries", () => {
+  assert.deepEqual(classroomNames([{ name: " سارة " }, { name: "سارة" }, null, {}, { name: 4 }, { name: " " }, { name: "<script>" }]), ["سارة", "سارة", "<script>"]);
+  assert.deepEqual(classroomNames(null), []);
+  assert.doesNotMatch(boardInterfaceSource, /savedLists|saved-list|importSavedNames|استيراد قائمة محفوظة/);
+});
+
+test("the whole board fits phone tablet desktop and short landscape viewports", () => {
+  for (const [width, height] of [[296, 260], [366, 460], [744, 700], [1342, 600], [820, 170]]) {
+    const size = boardViewport(width, height);
+    assert.ok(size.width * size.scale <= width + 0.01);
+    assert.ok(size.height * size.scale <= height + 0.01);
+    assert.ok(size.width >= 960);
+    assert.ok(size.height >= 600);
+  }
+});
+
+test("board zoom is bounded and honors fixed aspect ratios", () => {
+  const fit = boardViewport(350, 600);
+  assert.equal(boardViewport(350, 600, -1).scale, fit.scale);
+  assert.equal(boardViewport(350, 600, 5).scale, 2);
+  const wide = boardViewport(350, 600, null, "16 / 9");
+  assert.equal(wide.width / wide.height, 16 / 9);
+  const standard = boardViewport(1100, 600, null, "4/3");
+  assert.equal(standard.width / standard.height, 4 / 3);
 });
 
 test("successful board saves use the top status without a duplicate toast", () => {
@@ -110,6 +130,7 @@ test("new boards place a welcome message between a left calendar and right clock
   assert.deepEqual(widgets.map((widget) => widget.type), ["text", "calendar", "clock"]);
   assert.equal(welcome.config.content, "أهلًا بكم 👋\nلنبدأ حصة رائعة");
   assert.equal(welcome.x + welcome.width / 2, 50);
+  assert.equal(welcome.height, 28);
   assert.equal(calendar.x, 2);
   assert.equal(calendar.x + calendar.width, 36);
   assert.equal(welcome.x - (calendar.x + calendar.width), 2);

@@ -191,6 +191,35 @@ test('a user can add and remove a name from saved list details', function () {
         ->and($savedWheel->fresh()->version)->toBe(4);
 });
 
+test('name management rejects a duplicate without changing either saved resource', function () {
+    $user = User::factory()->create();
+    $competition = Competition::factory()->for($user)->create([
+        'names' => ['Sara Ali'],
+        'names_count' => 1,
+        'version' => 2,
+    ]);
+    $savedWheel = SavedWheel::factory()->for($user)->create([
+        'names' => ['Sara Ali'],
+        'names_count' => 1,
+        'version' => 2,
+    ]);
+
+    $this->actingAs($user)->post(route('user.competitions.names.store', $competition), [
+        'name' => ' sara   ali ',
+        'version' => 2,
+    ])->assertRedirect()->assertSessionHasErrors('name');
+
+    $this->actingAs($user)->post(route('user.saved-wheels.names.store', $savedWheel), [
+        'name' => ' sara   ali ',
+        'version' => 2,
+    ])->assertRedirect()->assertSessionHasErrors('name');
+
+    expect($competition->fresh()->names_count)->toBe(1)
+        ->and($competition->fresh()->version)->toBe(2)
+        ->and($savedWheel->fresh()->names_count)->toBe(1)
+        ->and($savedWheel->fresh()->version)->toBe(2);
+});
+
 test('name management detects stale versions and enforces ownership', function () {
     $owner = User::factory()->create();
     $intruder = User::factory()->create();

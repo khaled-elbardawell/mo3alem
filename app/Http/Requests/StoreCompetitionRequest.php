@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Classroom;
 use App\Models\Competition;
 use App\Models\SavedWheel;
+use App\Services\WheelNameNormalizer;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
@@ -13,6 +14,13 @@ use Illuminate\Validation\Validator;
 
 class StoreCompetitionRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        if (is_array($this->input('names'))) {
+            $this->merge(['names' => WheelNameNormalizer::normalize($this->input('names'))]);
+        }
+    }
+
     /**
      * Determine if the user is authorized to make this request.
      */

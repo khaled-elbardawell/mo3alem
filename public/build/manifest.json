@@ -3,6 +3,10 @@
     "file": "assets/fonts-C9MNnjVw.css",
     "src": "_fonts-C9MNnjVw.css"
   },
+  "_icons-EnPimuvr.js": {
+    "file": "assets/icons-EnPimuvr.js",
+    "name": "icons"
+  },
   "_instrument-sans-400-normal-D1W7dsQl.woff": {
     "file": "assets/instrument-sans-400-normal-D1W7dsQl.woff",
     "src": "_instrument-sans-400-normal-D1W7dsQl.woff"
@@ -36,7 +40,7 @@
     "name": "renderer"
   },
   "resources/css/app.css": {
-    "file": "assets/app-B9CyPSGo.css",
+    "file": "assets/app-C7nQ1pKW.css",
     "name": "app",
     "names": [
       "app.css"
@@ -57,7 +61,7 @@
     "src": "resources/fonts/rb/RB-Regular.ttf"
   },
   "resources/js/app.js": {
-    "file": "assets/app-CL23YctX.js",
+    "file": "assets/app-C93j0JPU.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -75,13 +79,16 @@
     ]
   },
   "resources/js/certificate-tool.js": {
-    "file": "assets/certificate-tool-DGt3ux-E.js",
+    "file": "assets/certificate-tool-WH7-Wc-t.js",
     "name": "certificate-tool",
     "src": "resources/js/certificate-tool.js",
-    "isDynamicEntry": true
+    "isDynamicEntry": true,
+    "imports": [
+      "_icons-EnPimuvr.js"
+    ]
   },
   "resources/js/common/teacher-workspace.js": {
-    "file": "assets/teacher-workspace-CfnzMcUy.js",
+    "file": "assets/teacher-workspace-Bh4rLxAL.js",
     "name": "teacher-workspace",
     "src": "resources/js/common/teacher-workspace.js",
     "isDynamicEntry": true
@@ -111,7 +118,7 @@
     ]
   },
   "resources/js/screen-recorder/index.js": {
-    "file": "assets/screen-recorder-D3on3SLs.js",
+    "file": "assets/screen-recorder-BtBMp10d.js",
     "name": "screen-recorder",
     "src": "resources/js/screen-recorder/index.js",
     "isDynamicEntry": true,
@@ -133,10 +140,13 @@
     ]
   },
   "resources/js/smart-board/index.js": {
-    "file": "assets/smart-board-_GdShzCs.js",
+    "file": "assets/smart-board-JjYfT6I1.js",
     "name": "smart-board",
     "src": "resources/js/smart-board/index.js",
-    "isDynamicEntry": true
+    "isDynamicEntry": true,
+    "imports": [
+      "_icons-EnPimuvr.js"
+    ]
   },
   "resources/js/teacher-classrooms.js": {
     "file": "assets/teacher-classrooms-DV4I-ZFb.js",
@@ -151,7 +161,7 @@
     "isDynamicEntry": true
   },
   "resources/js/wheel/index.js": {
-    "file": "assets/wheel-B9qoAmHQ.js",
+    "file": "assets/wheel-BBGvnqWX.js",
     "name": "wheel",
     "src": "resources/js/wheel/index.js",
     "isDynamicEntry": true

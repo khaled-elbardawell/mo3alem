@@ -14,18 +14,13 @@
 @endphp
 
 <div data-teacher-workspace data-config="{{ json_encode($workspaceRoutes, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) }}">
-    <div class="mx-auto flex w-[min(calc(100%_-_2rem),1760px)] items-center justify-between gap-3 py-3">
-        <p class="min-w-0 truncate text-sm font-bold text-slate-600" data-selected-classroom>استخدم الأداة الآن، واستدعِ طلاب صفك عندما تحتاجهم.</p>
-        <button class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-violet-700 px-4 text-sm font-black text-white hover:bg-violet-800" type="button" data-workspace-open aria-haspopup="dialog" aria-controls="teacherWorkspaceDialog"><i class="fa-solid fa-sliders" aria-hidden="true"></i> إدارة</button>
-    </div>
-
     <dialog class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-[min(430px,100vw)] max-w-none overflow-y-auto border-0 bg-white p-0 text-right shadow-2xl backdrop:bg-slate-950/45" id="teacherWorkspaceDialog" data-workspace-dialog aria-label="إدارة الصفوف والأعمال">
         <div class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white p-4">
-            <div><p class="text-xs font-black text-violet-700">مساحة عمل المعلم</p><h2 class="text-xl font-black text-[#111a35]">إدارة</h2></div>
+            <div><p class="text-xs font-black text-violet-700">صفوف المعلم</p><h2 class="text-xl font-black text-[#111a35]">استدعاء صف</h2></div>
             <button class="grid size-10 place-items-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50" type="button" data-workspace-close aria-label="إغلاق الإدارة"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
         <div class="grid grid-cols-2 gap-2 p-4" role="tablist" aria-label="أقسام الإدارة">
-            <button class="min-h-11 rounded-xl bg-violet-700 px-3 text-sm font-black text-white" type="button" role="tab" aria-selected="true" data-workspace-tab="classes">صفوفي وطلابي</button>
+            <button class="min-h-11 rounded-xl bg-violet-700 px-3 text-sm font-black text-white" type="button" role="tab" aria-selected="true" data-workspace-tab="classes">الصفوف</button>
             <button class="min-h-11 rounded-xl border border-violet-200 px-3 text-sm font-black text-violet-700" type="button" role="tab" aria-selected="false" data-workspace-tab="works">{{ $workTitle }}</button>
         </div>
         <div class="px-4 pb-6" data-workspace-panel="classes" role="tabpanel">

@@ -30,6 +30,7 @@ class StoreCertificateRequest extends FormRequest
             'title' => ['required', 'string', 'max:120'],
             'template_key' => ['required', Rule::in($this->templateKeys())],
             'design' => ['required', 'array'],
+            'design.student_name' => ['nullable', 'string', 'max:150'],
             'design.width' => ['required', 'integer', 'min:600', 'max:2400'],
             'design.height' => ['required', 'integer', 'min:400', 'max:1800'],
             'design.elements' => ['present', 'array', 'max:50'],

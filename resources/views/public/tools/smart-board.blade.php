@@ -16,53 +16,84 @@
                 <label class="sr-only" for="boardTitleInput">اسم السبورة</label>
                 <input class="smart-board-title" id="boardTitleInput" maxlength="120" value="سبورتي الذكية"
                     autocomplete="off">
-                <p class="smart-board-save-status" id="boardSaveStatus" role="status">محفوظة على هذا الجهاز</p>
+                <p class="smart-board-save-status" id="boardSaveStatus" role="status">مساحة حصتك التفاعلية</p>
             </div>
             <div class="smart-board-top-actions">
                 <button class="smart-board-icon-button" id="undoBoardBtn" type="button" aria-label="تراجع" title="تراجع"
                     disabled><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
                 <button class="smart-board-icon-button" id="redoBoardBtn" type="button" aria-label="إعادة" title="إعادة"
                     disabled><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
-                <button class="smart-board-icon-button" id="boardsLibraryBtn" type="button" aria-label="سبوراتي"
-                    title="سبوراتي"><i class="fa-solid fa-folder-open" aria-hidden="true"></i></button>
-                <button class="smart-board-icon-button" id="newBoardBtn" type="button" aria-label="سبورة جديدة"
-                    title="سبورة جديدة"><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i></button>
-                <button class="smart-board-icon-button is-danger" id="clearBoardBtn" type="button"
-                    aria-label="تنظيف كل محتوى السبورة" title="تنظيف السبورة"><i class="fa-solid fa-broom"
-                        aria-hidden="true"></i></button>
-                <button class="smart-board-primary-button" id="saveBoardBtn" type="button">
+                <button class="smart-board-secondary-button" id="importClassroomBtn" type="button" aria-label="استيراد صف" title="استيراد صف">
+                    <i class="fa-solid fa-users" aria-hidden="true"></i><span>استيراد صف</span>
+                </button>
+                <button class="smart-board-primary-button" id="saveBoardBtn" type="button" aria-label="حفظ السبورة" title="حفظ السبورة">
                     <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
                     <span>حفظ</span>
                 </button>
-                <button class="smart-board-secondary-button" id="presentationModeBtn" type="button">
+                <button class="smart-board-secondary-button" id="presentationModeBtn" type="button" aria-label="وضع العرض" title="وضع العرض">
                     <i class="fa-solid fa-display" aria-hidden="true"></i>
                     <span>وضع العرض</span>
                 </button>
                 <button class="smart-board-icon-button" id="fullscreenBoardBtn" type="button" aria-label="ملء الشاشة"
                     title="ملء الشاشة"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
+                <details class="smart-board-file-menu" id="boardFileMenu">
+                    <summary class="smart-board-icon-button" aria-label="خيارات السبورة" title="خيارات السبورة"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></summary>
+                    <div class="smart-board-file-options">
+                        <p>مساحة العمل</p>
+                        <button id="boardsLibraryBtn" type="button"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> سبوراتي المحفوظة</button>
+                        <button id="newBoardBtn" type="button"><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i> سبورة جديدة</button>
+                        <button id="boardHelpBtn" type="button"><i class="fa-regular fa-circle-question" aria-hidden="true"></i> دليل السبورة والاختصارات</button>
+                        <button class="is-danger" id="clearBoardBtn" type="button" aria-label="تنظيف كل محتوى السبورة"><i class="fa-solid fa-broom" aria-hidden="true"></i> تنظيف السبورة</button>
+                    </div>
+                </details>
             </div>
         </header>
 
-        <section class="smart-board-stage-shell">
-            <div class="smart-board-stage" id="smartBoardStage" tabindex="0" aria-label="مساحة السبورة الذكية">
-                <div class="smart-board-grid" aria-hidden="true"></div>
-                <div id="smartBoardWidgets"></div>
-                <canvas class="smart-board-drawing-layer" id="smartBoardDrawingCanvas"
-                    aria-label="طبقة الرسم على كامل السبورة"></canvas>
-                <div class="smart-board-selection-toolbar" id="selectionToolbar" hidden>
-                    <button type="button" data-selection-action="edit" aria-label="تعديل الأداة"><i
-                            class="fa-solid fa-sliders" aria-hidden="true"></i></button>
-                    <button type="button" data-selection-action="duplicate" aria-label="نسخ الأداة"><i
-                            class="fa-regular fa-copy" aria-hidden="true"></i></button>
-                    <button type="button" data-selection-action="lock" aria-label="قفل الأداة"><i
-                            class="fa-solid fa-lock-open" aria-hidden="true"></i></button>
-                    <button type="button" data-selection-action="front" aria-label="نقل إلى الأمام"><i
-                            class="fa-solid fa-layer-group" aria-hidden="true"></i></button>
-                    <button class="danger" type="button" data-selection-action="delete" aria-label="حذف الأداة"><i
-                            class="fa-solid fa-trash" aria-hidden="true"></i></button>
+        <section class="smart-board-workspace" aria-label="مساحة العمل">
+            <div class="smart-board-workspace-bar">
+                <p id="boardModeHint"><span class="smart-board-status-dot"></span> حرّك الأدوات ورتّب حصتك</p>
+                <div class="smart-board-zoom-controls" role="group" aria-label="تكبير مساحة السبورة">
+                    <button id="boardZoomOutBtn" type="button" aria-label="تصغير السبورة" title="تصغير"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+                    <button id="boardFitBtn" type="button" title="إظهار السبورة كاملة" aria-label="ملاءمة السبورة للشاشة"><i class="fa-solid fa-compress" aria-hidden="true"></i><span id="boardZoomValue">ملاءمة</span></button>
+                    <button id="boardZoomInBtn" type="button" aria-label="تكبير السبورة" title="تكبير"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                </div>
+            </div>
+            <div class="smart-board-stage-shell" id="boardStageShell">
+                <div class="smart-board-viewport" id="boardViewport">
+                    <div class="smart-board-stage" id="smartBoardStage" tabindex="0" aria-label="مساحة السبورة الذكية">
+                        <div class="smart-board-grid" aria-hidden="true"></div>
+                        <div id="smartBoardWidgets"></div>
+                        <canvas class="smart-board-drawing-layer" id="smartBoardDrawingCanvas"
+                            aria-label="طبقة الرسم على كامل السبورة"></canvas>
+                        <div class="smart-board-selection-toolbar" id="selectionToolbar" hidden>
+                            <button type="button" data-selection-action="edit" aria-label="تعديل الأداة"><i
+                                    class="fa-solid fa-sliders" aria-hidden="true"></i></button>
+                            <button type="button" data-selection-action="duplicate" aria-label="نسخ الأداة"><i
+                                    class="fa-regular fa-copy" aria-hidden="true"></i></button>
+                            <button type="button" data-selection-action="lock" aria-label="قفل الأداة"><i
+                                    class="fa-solid fa-lock-open" aria-hidden="true"></i></button>
+                            <button type="button" data-selection-action="front" aria-label="نقل إلى الأمام"><i
+                                    class="fa-solid fa-layer-group" aria-hidden="true"></i></button>
+                            <button class="danger" type="button" data-selection-action="delete" aria-label="حذف الأداة"><i
+                                    class="fa-solid fa-trash" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="smart-board-empty" id="boardEmptyState" hidden>
+                <span class="smart-board-empty-icon"><i class="fa-solid fa-chalkboard" aria-hidden="true"></i></span>
+                <p class="smart-board-eyebrow">كل حصة تبدأ بفكرة</p>
+                <h1>مساحة لأفكارك، وتفاعل طلابك</h1>
+                <p>اكتب، ارسم، أو ابدأ نشاطًا. الأدوات جاهزة بين يديك.</p>
+                <div class="flex flex-wrap justify-center gap-2">
+                    <button class="smart-board-primary-button" type="button" data-quick-widget="text"><i class="fa-solid fa-font" aria-hidden="true"></i> اكتب فكرة</button>
+                    <button class="smart-board-secondary-button" type="button" data-quick-widget="timer"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> مؤقت نشاط</button>
+                    <button class="smart-board-secondary-button" type="button" data-import-classroom><i class="fa-solid fa-users" aria-hidden="true"></i> استيراد صف</button>
                 </div>
             </div>
         </section>
+
+        <button class="smart-board-exit-presentation smart-board-secondary-button" id="exitPresentationBtn" type="button" hidden><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> عودة للتحرير <kbd>Esc</kbd></button>
 
         <div class="smart-board-drawing-toolbar" id="smartBoardDrawingToolbar" aria-label="أدوات الرسم" hidden>
             <button type="button" data-drawing-tool="pen" aria-label="قلم" title="قلم">
@@ -178,6 +209,44 @@
         </nav>
 
         <input id="boardImageInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+
+        <dialog class="smart-board-dialog smart-board-classroom-dialog" id="boardClassroomDialog" aria-labelledby="boardClassroomTitle">
+            <div class="smart-board-dialog-heading">
+                <div><p class="smart-board-eyebrow">طلابك، في قلب النشاط</p><h2 id="boardClassroomTitle">استيراد صف</h2></div>
+                <button class="smart-board-icon-button" type="button" data-classroom-close aria-label="إغلاق"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </div>
+            @if($smartBoardConfig['routes']['classrooms'])
+                <p class="mt-2 text-sm text-slate-500">اختر صفك، عاين أسماء الطلاب، ثم ابدأ النشاط.</p>
+                <label class="smart-board-field mt-4">ابحث عن صف<input type="search" data-classroom-search placeholder="اسم الصف…" maxlength="120" autocomplete="off"></label>
+                <p class="smart-board-classroom-status" data-classroom-status role="status" aria-live="polite"></p>
+                <div class="smart-board-classroom-list" data-classroom-list aria-label="صفوفي"></div>
+                <button class="smart-board-inline-action" type="button" data-classroom-more hidden>عرض المزيد من الصفوف</button>
+                <button class="smart-board-inline-action" type="button" data-classroom-retry hidden>إعادة المحاولة</button>
+                <section class="smart-board-classroom-preview" data-classroom-preview hidden aria-label="معاينة طلاب الصف">
+                    <strong data-classroom-preview-title></strong>
+                    <div class="smart-board-student-chips" data-classroom-students></div>
+                </section>
+                <fieldset class="smart-board-classroom-destination" data-classroom-destination>
+                    <legend>كيف تحب تشارك طلابك؟</legend>
+                    <label><input type="radio" name="classroom_activity" value="randomizer" checked><i class="fa-solid fa-shuffle" aria-hidden="true"></i><span>اختيار طالب<small>مشاركة عشوائية في الحصة</small></span></label>
+                    <label><input type="radio" name="classroom_activity" value="groups"><i class="fa-solid fa-users-rectangle" aria-hidden="true"></i><span>مجموعات<small>وزّع الطلاب لنشاط جماعي</small></span></label>
+                </fieldset>
+                <p class="my-3 text-xs leading-6 text-slate-500">تُنسخ الأسماء لهذا النشاط فقط. يبقى الصف الأصلي كما هو.</p>
+                <div class="smart-board-dialog-actions">
+                    <button class="smart-board-primary-button" type="button" data-classroom-confirm disabled>استخدام الصف</button>
+                    <a class="smart-board-secondary-button" href="{{ route('teacher.classrooms.index') }}" target="_blank" rel="noopener">إدارة صفوفي <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                </div>
+            @else
+                <div class="smart-board-auth-prompt">
+                    <i class="fa-solid fa-users" aria-hidden="true"></i>
+                    <h3>{{ $smartBoardConfig['authenticated'] ? 'الصفوف متاحة لحسابات المعلمين' : 'صفوفك جاهزة بعد تسجيل الدخول' }}</h3>
+                    <p>يمكنك أيضًا كتابة الأسماء يدويًا داخل أداة الاختيار أو المجموعات.</p>
+                    @guest
+                        <a href="{{ $smartBoardConfig['routes']['login'] }}">تسجيل الدخول</a>
+                    @endguest
+                </div>
+            @endif
+        </dialog>
 
         <dialog class="smart-board-dialog" id="widgetSettingsDialog">
             <form method="dialog">
@@ -342,7 +411,7 @@
             </form>
         </dialog>
 
-        <dialog class="smart-board-dialog smart-board-onboarding" id="onboardingDialog">
+        <dialog class="smart-board-dialog smart-board-onboarding" id="onboardingDialog" aria-label="دليل السبورة والاختصارات">
             <form method="dialog">
                 <div class="smart-board-onboarding-icon"><i class="fa-solid fa-wand-magic-sparkles"
                         aria-hidden="true"></i></div>
@@ -351,7 +420,10 @@
                     <li><strong>أضف أداة</strong><span>اخترها من الشريط السفلي.</span></li>
                     <li><strong>رتّبها بحرية</strong><span>اسحبها وكبّرها كما يناسب الحصة.</span></li>
                     <li><strong>اعرضها للطلاب</strong><span>اضغط وضع العرض لشاشة نظيفة.</span></li>
+                    <li><strong>استورد صفك</strong><span>استخدم طلاب الصف في الاختيار العشوائي أو المجموعات.</span></li>
+                    <li><strong>قرّب ما يهمك</strong><span>كبّر السبورة، ومرّر مساحة العمل للوصول إلى الأدوات. اضغط النسبة لإظهارها كاملة.</span></li>
                 </ol>
+                <p class="mb-4 text-sm leading-7 text-slate-500"><kbd>P</kbd> رسم · <kbd>V</kbd> تحريك · <kbd>Ctrl Z</kbd> تراجع · <kbd>Ctrl D</kbd> نسخ الأداة · <kbd>Esc</kbd> عودة للتحرير</p>
                 <button class="smart-board-primary-button w-full justify-center" value="default">ابدأ الآن</button>
             </form>
         </dialog>

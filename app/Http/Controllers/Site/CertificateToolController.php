@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers\Site;
 
-use App\AdPlacement;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CertificateResource;
 use App\Models\Certificate;
 use App\Models\CertificateTemplate;
+use App\Models\Classroom;
 use App\SeoPage;
-use App\Services\AdCampaignSelector;
 use App\Services\MetricService;
 use App\Services\SeoManager;
 use App\Services\VisitorIdentity;
@@ -22,7 +21,6 @@ class CertificateToolController extends Controller
 {
     public function __invoke(
         Request $request,
-        AdCampaignSelector $ads,
         MetricService $metrics,
         SeoManager $seoManager,
         VisitorIdentity $visitors,
@@ -39,11 +37,6 @@ class CertificateToolController extends Controller
         }
 
         $seo = $seoManager->forPage(SeoPage::Certificates);
-        $campaigns = [
-            'top' => $ads->select(AdPlacement::Top),
-            'side' => $ads->select(AdPlacement::Side),
-            'bottom' => $ads->select(AdPlacement::Bottom),
-        ];
         $templates = CertificateTemplate::query()->active()->ordered()->get();
         $savedTemplateKey = $loadedCertificate?->template_key;
 
@@ -55,7 +48,9 @@ class CertificateToolController extends Controller
             }
         }
 
+        $canImportClassroom = $request->user()?->can('viewAny', Classroom::class) ?? false;
         $certificateConfig = [
+            'draftScope' => $request->user()?->id ?? 'guest',
             'authenticated' => (bool) $request->user(),
             'verified' => $request->user()?->hasVerifiedEmail() ?? false,
             'limits' => [
@@ -76,10 +71,12 @@ class CertificateToolController extends Controller
                 'register' => route('tools.certificates.auth', 'register'),
                 'dashboard' => $request->user() ? route('dashboard', ['section' => 'certificates']) : null,
                 'verification' => $request->user() ? route('verification.notice') : null,
+                'classrooms' => $canImportClassroom ? route('teacher.classrooms.index') : null,
+                'classroomRoster' => $canImportClassroom ? route('teacher.classrooms.roster', ['classroom' => '__CLASSROOM__']) : null,
             ],
             'csrfToken' => csrf_token(),
         ];
 
-        return view('public.tools.certificates', compact('seo', 'campaigns', 'certificateConfig'));
+        return view('public.tools.certificates', compact('seo', 'certificateConfig'));
     }
 }

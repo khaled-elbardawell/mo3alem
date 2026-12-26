@@ -1,14 +1,25 @@
+import { cleanName, nameKey, uniqueNames, createNamesParsingState, parseNamesChunk, finishNamesParsing, parseNamesText } from "./names.js";
+import { uniformIndex } from "./selection.js";
+
 const canvas = document.getElementById("wheelCanvas");
 if (canvas) {
 const ctx = canvas.getContext("2d");
 
 const dataTabLabel = document.getElementById("dataTabLabel");
+const participantCount = document.getElementById("participantCount");
+const namesSearch = document.getElementById("namesSearch");
+const quickNameInput = document.getElementById("quickNameInput");
+const quickAddNameBtn = document.getElementById("quickAddNameBtn");
+const autoExclude = document.getElementById("autoExclude");
+const soundEnabled = document.getElementById("soundEnabled");
+const spinDuration = document.getElementById("spinDuration");
 const selectAllNames = document.getElementById("selectAllNames");
 const selectedCountEl = document.getElementById("selectedCount");
 const virtualList = document.getElementById("virtualList");
 const virtualSpacer = document.getElementById("virtualSpacer");
 const virtualItems = document.getElementById("virtualItems");
 const spinBtn = document.getElementById("spinBtn");
+const emptyStageNamesBtn = document.getElementById("emptyStageNamesBtn");
 const centerSpinBtn = document.getElementById("centerSpinBtn");
 const resultCard = document.getElementById("resultCard");
 const resultName = document.getElementById("resultName");
@@ -22,6 +33,7 @@ const pasteNamesInput = document.getElementById("pasteNamesInput");
 const pasteNamesPreview = document.getElementById("pasteNamesPreview");
 const confirmPasteNames = document.getElementById("confirmPasteNames");
 const namesPasteStatus = document.getElementById("namesPasteStatus");
+const wheelActionStatus = document.getElementById("wheelActionStatus");
 const importInput = document.getElementById("importInput");
 const importTrigger = document.getElementById("importTrigger");
 const importLoader = document.getElementById("importLoader");
@@ -39,10 +51,17 @@ const autoSpin = document.getElementById("autoSpin");
 const autoSpinDelay = document.getElementById("autoSpinDelay");
 const wheelWrap = document.getElementById("wheelWrap");
 const wheelStage = document.querySelector(".wheel-stage");
+const recallClassroomBtn = document.getElementById("recallClassroomBtn");
+const guestClassroomDialog = document.getElementById("guestClassroomDialog");
+const namesPanel = document.getElementById("namesPanel");
+const mobileViewButtons = document.querySelectorAll("[data-wheel-view]");
+const sideTabButtons = document.querySelectorAll("[data-side-tab]");
+const spinSettingsPage = document.getElementById("spinSettingsPage");
+const compactWheelLayout = window.matchMedia("(max-width: 1023px)");
+const showResultsBtn = document.getElementById("showResultsBtn");
+const saveCurrentSessionBtn = document.getElementById("saveCurrentSessionBtn");
 const mobileMenuBtn = document.getElementById("mobileMenuBtn");
 const mobileDrawer = document.getElementById("mobileDrawer");
-const modeTabs = document.querySelectorAll(".mode-tabs button");
-const modeHint = document.getElementById("modeHint");
 const panelTabs = document.querySelectorAll(".panel-tabs button");
 const dataPage = document.getElementById("dataPage");
 const resultsPage = document.getElementById("resultsPage");
@@ -52,6 +71,7 @@ const resultsTabLabel = document.getElementById("resultsTabLabel");
 const emptyResults = document.getElementById("emptyResults");
 const emptyNames = document.getElementById("emptyNames");
 const clearResultsBtn = document.getElementById("clearResultsBtn");
+const exportResultsBtn = document.getElementById("exportResultsBtn");
 const restoreAllResultsBtn = document.getElementById("restoreAllResultsBtn");
 const celebration = document.getElementById("celebration");
 const celebrationName = document.getElementById("celebrationName");
@@ -71,8 +91,6 @@ const faqSummaries = document.querySelectorAll(".faq-list summary");
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const configElement = document.getElementById("wheelAppConfig");
 const wheelConfig = JSON.parse(configElement?.dataset.config || "{}");
-const cloudSavePanel = document.getElementById("cloudSavePanel");
-const guestSaveActions = document.getElementById("guestSaveActions");
 const wheelEditor = document.getElementById("wheelEditor");
 const savedWheelEditorHeader = document.getElementById("savedWheelEditorHeader");
 const teacherWorkspace = document.querySelector("[data-teacher-workspace]");
@@ -126,18 +144,10 @@ const copyConflictBtn = document.getElementById("copyConflictBtn");
 const localDraftKey = "nard-wheel-draft-v1";
 
 const colors = [
-  "#ef4444", "#f97316", "#f59e0b", "#22c55e", "#14b8a6", "#06b6d4",
-  "#3b82f6", "#6366f1", "#8b5cf6", "#a855f7", "#ec4899", "#0ea5e9"
+  "#862bc5", "#3b82f6", "#65dba6", "#ffa544", "#e75a96", "#1ca6a4"
 ];
 
-const arabicNames = [
-  "أحمد محمد", "سارة خالد", "محمد علي", "أريج ناصر", "فاطمة سالم", "علي حسن",
-  "نورة عبدالله", "ماجد عبدالله", "كريم محمد", "تركي سالم", "يوسف ماجد", "عبدالله فهد",
-  "سعود خالد", "إبراهيم علي", "ياسر ناصر", "ناصر سعود", "صالح وليد", "راشد حسن",
-  "خالد إبراهيم", "منى أحمد", "رنا سامي", "هند يوسف", "ريم حسن", "لينا فارس"
-];
-
-let names = createInitialNames(10);
+let names = [];
 let winners = [];
 let selectedIds = new Set();
 let rotation = 0;
@@ -179,7 +189,6 @@ let selectedCompetitionListId = null;
 let selectedClassroomId = null;
 let selectedClassroomName = null;
 let isHydrating = true;
-let activeMode = wheelConfig.authenticated ? "save" : "guest";
 let importingNames = false;
 let savedWheelsCount = Number(wheelConfig.usage?.savedWheels) || 0;
 let namesPasteStatusTimer = null;
@@ -189,24 +198,13 @@ const overscan = 8;
 const maximumSavedWheels = Number(wheelConfig.limits?.savedWheels) || 5;
 const maximumNames = Number(wheelConfig.limits?.namesPerSavedWheel) || 2000;
 const maximumImportFileSize = 20 * 1024 * 1024;
-const spinDurationMs = 5100;
 const idleSpinSpeedDegPerSecond = 8;
-const wheelSpinTransition = "transform 5s cubic-bezier(0.11, 0.75, 0.13, 1)";
+const wheelSpinEasing = "cubic-bezier(0.11, 0.75, 0.13, 1)";
 
 celebrationAudio.preload = "auto";
 
-function createInitialNames(count) {
-  return Array.from({ length: count }, (_, i) => arabicNames[i % arabicNames.length]);
-}
-
-function normalizeNames(inputNames) {
-  return Array.isArray(inputNames)
-    ? inputNames
-      .filter((name) => typeof name === "string")
-      .map((name) => name.trim().slice(0, 120))
-      .filter(Boolean)
-      .slice(0, maximumNames)
-    : [];
+function normalizeNames(inputNames, limit = maximumNames) {
+  return uniqueNames(inputNames, limit);
 }
 
 function readLocalDraft() {
@@ -243,6 +241,7 @@ function deserializeResults(results) {
 function persistLocalDraft(pending = false) {
   const draft = {
     names,
+    excludedNames: names.filter((_, index) => !selectedIds.has(index)),
     results: serializeResults(),
     title: currentCompetition?.title || currentSavedWheel?.title || savedWheelTitle?.value?.trim() || "",
     savedWheelId: currentSavedWheel?.id || null,
@@ -263,10 +262,12 @@ function hydrateState(state) {
   isHydrating = true;
   names = normalizeNames(state?.names);
   winners = deserializeResults(state?.results);
-  selectedIds.clear();
+  const excludedNames = new Set((Array.isArray(state?.excludedNames) ? state.excludedNames : []).map(nameKey));
+  selectedIds = new Set(names.flatMap((name, index) => excludedNames.has(nameKey(name)) ? [] : [index]));
   rotation = 0;
   setWheelRotation(0);
-  resultCard.hidden = true;
+  resultName.textContent = winners[0]?.name || "—";
+  resultCard.hidden = false;
   drawWheel();
   renderVirtualList();
   renderWinners();
@@ -281,7 +282,7 @@ function hydrateInitialState() {
 
   if (serverCompetition) {
     currentCompetition = serverCompetition;
-    hydrateState({ names: serverCompetition.names, results: serverCompetition.results });
+    hydrateState({ names: serverCompetition.names, results: serverCompetition.results, excludedNames: localDraft?.competitionId === serverCompetition.id ? localDraft.excludedNames : [] });
     lastSavedSnapshot = getSavedListSnapshot();
     setSaveWorkspace("active");
     return;
@@ -289,14 +290,15 @@ function hydrateInitialState() {
 
   if (serverWheel) {
     currentSavedWheel = serverWheel;
-    hydrateState({ names: serverWheel.names, results: [] });
+    hydrateState({ names: serverWheel.names, results: [], excludedNames: localDraft?.savedWheelId === serverWheel.id ? localDraft.excludedNames : [] });
     lastSavedSnapshot = getSavedListSnapshot();
     setSaveWorkspace("active");
     return;
   }
 
-  if (!wheelConfig.authenticated && localDraft) {
+  if (localDraft) {
     hydrateState(localDraft);
+    setSaveWorkspace(null);
     return;
   }
 
@@ -329,6 +331,13 @@ function setSaveStatus(message, tone = "neutral") {
 function setSaveWorkspace(view = null) {
   const activeWorkspace = currentCompetition || currentSavedWheel;
   const showActiveState = view === "active" && Boolean(activeWorkspace);
+  const selectedLabel = document.querySelector("[data-selected-classroom]");
+  if (selectedLabel) {
+    if (showActiveState) selectedLabel.textContent = `${currentCompetition ? "مسابقة" : "قائمة"}: ${activeWorkspace.title}`;
+    else if (!selectedClassroomId) selectedLabel.textContent = names.length
+      ? "قائمة مؤقتة جاهزة للاستخدام"
+      : "أضف أسماء أو استدعِ صفًا للبدء";
+  }
   const selectedWorkspace = view === "lists" || (showActiveState && currentSavedWheel)
     ? "lists"
     : "competitions";
@@ -360,26 +369,10 @@ function setSaveWorkspace(view = null) {
       ? ""
       : "يتم حفظ الأسماء ونتائج اللفات تلقائيًا";
     if (copyConflictBtn) copyConflictBtn.hidden = Boolean(currentCompetition);
-    document.getElementById("resultsTab")?.classList.toggle("hidden", Boolean(currentSavedWheel));
     if (currentSavedWheel) switchTab("data");
   }
 
   updateControlStates();
-}
-
-function updateSaveInterface(mode = "guest") {
-  const showGuestSavePanel = !wheelConfig.authenticated && mode === "save";
-  cloudSavePanel?.classList.toggle("hidden", !showGuestSavePanel);
-  guestSaveActions?.classList.toggle("hidden", !showGuestSavePanel);
-  if (!wheelConfig.authenticated) {
-    wheelEditor?.classList.toggle("hidden", showGuestSavePanel);
-  }
-
-  if (currentCompetition) {
-    setSaveStatus(`المسابقة المفتوحة: ${currentCompetition.title}`, "success");
-  } else if (currentSavedWheel) {
-    setSaveStatus(`القائمة المفتوحة: ${currentSavedWheel.title}`, "success");
-  }
 }
 
 function getSavedListSnapshot() {
@@ -394,6 +387,10 @@ function getSavedListSnapshot() {
 
 function markChanged(saveList = true) {
   if (isHydrating) return;
+  if (selectedClassroomId) {
+    const selectedLabel = document.querySelector("[data-selected-classroom]");
+    if (selectedLabel) selectedLabel.textContent = "قائمة مخصصة جاهزة للاستخدام";
+  }
   selectedClassroomId = null;
   selectedClassroomName = null;
   const activeWorkspace = currentCompetition || currentSavedWheel;
@@ -1142,7 +1139,15 @@ function formatNumber(number) {
 
 function updateCounts() {
   dataTabLabel.textContent = `الأسماء (${formatNumber(names.length)})`;
-  selectedCountEl.textContent = `عدد المحدد (${formatNumber(selectedIds.size)})`;
+  participantCount.textContent = formatNumber(selectedIds.size);
+  document.getElementById("mobileParticipantCount").textContent = formatNumber(names.length);
+  if (!currentCompetition && !currentSavedWheel && !selectedClassroomId) {
+    const selectedLabel = document.querySelector("[data-selected-classroom]");
+    if (selectedLabel) selectedLabel.textContent = names.length
+      ? `${formatNumber(names.length)} أسماء · ${formatNumber(selectedIds.size)} مشارك في السحب`
+      : "أضف أسماء أو استدعِ صفًا للبدء";
+  }
+  selectedCountEl.textContent = `نشط: ${formatNumber(selectedIds.size)} من ${formatNumber(names.length)}`;
   clearSelectedBtn.disabled = spinning || selectedIds.size === 0;
   selectAllNames.disabled = spinning || names.length === 0;
   selectAllNames.checked = names.length > 0 && selectedIds.size === names.length;
@@ -1158,8 +1163,8 @@ function setDisabled(elements, disabled) {
 }
 
 function updateControlStates() {
-  const hasEditableWorkspace = wheelConfig.authenticated || activeMode === "guest";
-  const hasNames = hasEditableWorkspace && names.length > 0;
+  const hasEditableWorkspace = true;
+  const hasNames = hasEditableWorkspace && selectedIds.size > 0;
   const canRunCompetition = true;
   const controlsLocked = spinning || importingNames || celebration.classList.contains("is-show");
   const spinDisabled = controlsLocked || !hasNames || !canRunCompetition;
@@ -1168,17 +1173,23 @@ function updateControlStates() {
   else startIdleSpin();
 
   setDisabled([spinBtn, centerSpinBtn], spinDisabled);
+  if (emptyStageNamesBtn) {
+    emptyStageNamesBtn.hidden = selectedIds.size > 0;
+    emptyStageNamesBtn.textContent = names.length ? "اختر أسماء للمشاركة في السحب" : "أضف أسماء للبدء";
+  }
   setDisabled(
-    [addNameBtn, pasteNamesBtn, importTrigger, importInput],
+    [addNameBtn, pasteNamesBtn, importTrigger, importInput, quickNameInput, quickAddNameBtn, selectAllNames, clearSelectedBtn],
     !hasEditableWorkspace || controlsLocked
   );
-  setDisabled([clearBtn, shuffleBtn], !hasNames || controlsLocked);
-  setDisabled(
-    [newWheelBtn],
-    controlsLocked || (wheelConfig.authenticated && !wheelConfig.verified)
-  );
+  selectAllNames.disabled = controlsLocked || names.length === 0;
+  clearSelectedBtn.disabled = controlsLocked || selectedIds.size === 0;
+  setDisabled([recallClassroomBtn, document.getElementById("classroomSelect"), saveCurrentSessionBtn], controlsLocked);
+  if (saveCurrentSessionBtn) saveCurrentSessionBtn.disabled = controlsLocked || !wheelConfig.verified;
+  setDisabled([clearBtn, shuffleBtn, document.getElementById("stageShuffleBtn")], names.length === 0 || controlsLocked);
+  setDisabled([newWheelBtn], controlsLocked);
   setDisabled([autoSpin, autoSpinDelay], !canRunCompetition || controlsLocked);
   setDisabled([clearResultsBtn], winners.length === 0 || controlsLocked);
+  setDisabled([exportResultsBtn], winners.length === 0 || controlsLocked);
   setDisabled([restoreAllResultsBtn], winners.length === 0 || controlsLocked);
   setDisabled(Array.from(winnersList.querySelectorAll("button")), controlsLocked);
   syncNameRowControls(controlsLocked);
@@ -1215,8 +1226,12 @@ function syncNameRowControls(controlsLocked) {
 }
 
 function updateWheelDensityClass() {
-  wheelWrap.classList.toggle("is-few", names.length > 0 && names.length <= 24);
-  wheelWrap.classList.toggle("is-many", names.length >= 500);
+  wheelWrap.classList.toggle("is-few", selectedIds.size > 0 && selectedIds.size <= 24);
+  wheelWrap.classList.toggle("is-many", selectedIds.size >= 500);
+  const densityNote = document.getElementById("wheelDensityNote");
+  if (densityNote) densityNote.textContent = selectedIds.size > 60
+    ? `${formatNumber(selectedIds.size)} مشاركًا في السحب؛ لكل اسم فرصة متساوية.`
+    : "";
 }
 
 function setWheelRotation(degrees, transition = "none") {
@@ -1229,12 +1244,12 @@ function normalizeDegrees(degrees) {
 }
 
 function startIdleSpin() {
-  if (prefersReducedMotion || idleSpinFrame || spinning || names.length === 0) return;
+  if (prefersReducedMotion || idleSpinFrame || spinning || selectedIds.size === 0) return;
 
   lastIdleSpinTime = null;
 
   const tick = (timestamp) => {
-    if (spinning || names.length === 0) {
+    if (spinning || selectedIds.size === 0) {
       idleSpinFrame = null;
       lastIdleSpinTime = null;
       return;
@@ -1264,9 +1279,11 @@ function stopIdleSpin() {
 
 function drawWheel() {
   updateWheelDensityClass();
+  const displayNames = names.filter((_, index) => selectedIds.has(index));
 
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.getBoundingClientRect();
+  if (rect.width < 1 || rect.height < 1) return;
   const cssWidth = Math.max(1, rect.width);
   const cssHeight = Math.max(1, rect.height);
 
@@ -1276,7 +1293,7 @@ function drawWheel() {
 
   const size = Math.min(cssWidth, cssHeight);
   const center = size / 2;
-  const count = Math.max(names.length, 1);
+  const count = Math.max(displayNames.length, 1);
 
   const zoom = getWheelZoom(count);
   const radius = (center - 10) * zoom.radiusScale;
@@ -1286,12 +1303,12 @@ function drawWheel() {
 
   ctx.clearRect(0, 0, cssWidth, cssHeight);
 
-  if (names.length === 0) {
+  if (displayNames.length === 0) {
     drawEmptyWheel(center, radius, innerRadius);
     return;
   }
 
-  const maxDrawnSegments = count > 3500 ? 900 : count;
+  const maxDrawnSegments = count > 180 ? 180 : count;
 
   if (count > maxDrawnSegments) {
     const groupSlice = fullCircle / maxDrawnSegments;
@@ -1311,7 +1328,8 @@ function drawWheel() {
     radius,
     count,
     slice,
-    zoom
+    zoom,
+    displayNames
   });
 }
 
@@ -1319,11 +1337,9 @@ function getWheelZoom(count) {
   // العدد القليل: نكبر القطاعات والخط.
   // العدد الكبير: نصغر الخط والـinner gap ونرسم القطاعات بكثافة أعلى.
   if (count <= 12) return { radiusScale: 1, innerScale: 0.13, maxLabels: count, font: 20 };
-  if (count <= 36) return { radiusScale: 1, innerScale: 0.14, maxLabels: count, font: 15 };
-  if (count <= 120) return { radiusScale: 0.99, innerScale: 0.15, maxLabels: 80, font: 12 };
-  if (count <= 600) return { radiusScale: 0.97, innerScale: 0.13, maxLabels: 70, font: 10 };
-  if (count <= 2000) return { radiusScale: 0.94, innerScale: 0.11, maxLabels: 56, font: 9 };
-  return { radiusScale: 0.91, innerScale: 0.10, maxLabels: 48, font: 8 };
+  if (count <= 18) return { radiusScale: 1, innerScale: 0.14, maxLabels: count, font: 15 };
+  if (count <= 60) return { radiusScale: 0.99, innerScale: 0.15, maxLabels: 12, font: 13 };
+  return { radiusScale: 0.97, innerScale: 0.12, maxLabels: 0, font: 10 };
 }
 
 function drawEmptyWheel(center, radius, innerRadius) {
@@ -1337,7 +1353,7 @@ function drawEmptyWheel(center, radius, innerRadius) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#6d28d9";
-  ctx.font = "900 18px Tajawal, sans-serif";
+  ctx.font = "900 18px Tajawal, RB, sans-serif";
   ctx.fillText("أضف أسماء للبدء", center, center - radius * .38);
   ctx.restore();
 
@@ -1377,25 +1393,30 @@ function drawOuterRings(center, radius) {
   ctx.restore();
 }
 
-function drawLabels({ center, radius, count, slice, zoom }) {
+function drawLabels({ center, radius, count, slice, zoom, displayNames }) {
+  if (zoom.maxLabels === 0) return;
   const maxLabels = Math.min(count, zoom.maxLabels);
-  const labelEvery = Math.max(1, Math.floor(count / maxLabels));
-  const showNames = count <= 140;
+  const labelEvery = Math.max(1, Math.ceil(count / maxLabels));
+  const showNames = count <= 18;
 
   ctx.save();
-  ctx.translate(center, center);
-  ctx.font = `800 ${zoom.font}px Tajawal, sans-serif`;
-  ctx.textAlign = "right";
+  ctx.font = `800 ${zoom.font}px Tajawal, RB, sans-serif`;
+  ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#fff";
 
   for (let i = 0; i < count; i += labelEvery) {
     const angle = i * slice + slice / 2;
-    ctx.save();
-    ctx.rotate(angle);
-    const label = showNames ? names[i].slice(0, 18) : `${i + 1}`;
-    ctx.fillText(label, radius - 22, 0);
-    ctx.restore();
+    const x = center + Math.cos(angle) * radius * 0.72;
+    const y = center + Math.sin(angle) * radius * 0.72;
+    const label = showNames ? displayNames[i].slice(0, 22) : `${i + 1}`;
+    const words = count <= 18 ? label.split(/\s+/) : [label];
+    if (words.length === 2) {
+      ctx.fillText(words[0], x, y - zoom.font * 0.48, radius * 0.48);
+      ctx.fillText(words[1], x, y + zoom.font * 0.52, radius * 0.48);
+    } else {
+      ctx.fillText(label, x, y, radius * 0.5);
+    }
   }
 
   ctx.restore();
@@ -1403,10 +1424,19 @@ function drawLabels({ center, radius, count, slice, zoom }) {
 
 function renderVirtualList() {
   updateCounts();
-  const isEmpty = names.length === 0;
+  const controlsLocked = spinning || importingNames || celebration.classList.contains("is-show");
+  const query = namesSearch?.value.trim().toLocaleLowerCase() || "";
+  const filteredIndices = names.flatMap((name, index) => name.toLocaleLowerCase().includes(query) ? [index] : []);
+  const isEmpty = filteredIndices.length === 0;
 
-  virtualSpacer.style.height = "0px";
-  virtualItems.style.transform = "none";
+  const firstVisible = Math.max(0, Math.floor(virtualList.scrollTop / rowHeight) - overscan);
+  const visibleCount = Math.ceil(virtualList.clientHeight / rowHeight) + overscan * 2;
+  virtualSpacer.classList.toggle("hidden", isEmpty);
+  virtualSpacer.style.height = `${filteredIndices.length * rowHeight}px`;
+  virtualItems.style.position = "absolute";
+  virtualItems.style.insetInline = "0";
+  virtualItems.style.top = "0";
+  virtualItems.style.transform = `translateY(${firstVisible * rowHeight}px)`;
   virtualItems.replaceChildren();
   virtualList.classList.toggle("is-empty", isEmpty);
   emptyNames.hidden = !isEmpty;
@@ -1417,11 +1447,11 @@ function renderVirtualList() {
 
   const fragment = document.createDocumentFragment();
 
-  for (let i = 0; i < names.length; i++) {
+  for (const i of filteredIndices.slice(firstVisible, firstVisible + visibleCount)) {
     const row = document.createElement("div");
     row.className = "name-row";
     row.setAttribute("role", "option");
-    row.draggable = !spinning;
+    row.draggable = !controlsLocked;
     row.addEventListener("dragstart", (event) => {
       draggedNameIndex = i;
       row.classList.add("is-dragging");
@@ -1454,11 +1484,14 @@ function renderVirtualList() {
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = selectedIds.has(i);
-    checkbox.disabled = spinning;
+    checkbox.disabled = controlsLocked;
+    checkbox.setAttribute("aria-label", `إشراك ${names[i]} في العجلة`);
     checkbox.addEventListener("change", () => {
       if (checkbox.checked) selectedIds.add(i);
       else selectedIds.delete(i);
       updateCounts();
+      drawWheel();
+      persistLocalDraft(false);
     });
 
     const text = document.createElement("span");
@@ -1468,8 +1501,8 @@ function renderVirtualList() {
     const actions = document.createElement("div");
     actions.className = "name-row__actions inline-flex shrink-0 items-center gap-[5px] max-[620px]:gap-[3px]";
 
-    const deleteBtn = createRowButton("fa-trash", "حذف الاسم", () => deleteName(i));
-    deleteBtn.disabled = spinning;
+    const deleteBtn = createRowButton("حذف الاسم", () => deleteName(i));
+    deleteBtn.disabled = controlsLocked;
 
     actions.append(deleteBtn);
     row.append(order, checkbox, text, actions);
@@ -1479,42 +1512,45 @@ function renderVirtualList() {
   virtualItems.appendChild(fragment);
 }
 
-function createRowButton(icon, label, onClick) {
+function createRowButton(label, onClick) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "name-row__btn grid h-[30px] w-[30px] cursor-pointer place-items-center rounded-[9px] border border-[#e7e2f0] bg-white text-[13px] text-[#ef4444] transition-[background,border-color,color,transform] duration-200 enabled:hover:-translate-y-px enabled:hover:border-[rgba(239,68,68,0.25)] enabled:hover:bg-[#fff1f2] disabled:cursor-not-allowed disabled:opacity-[0.38] max-[620px]:h-7 max-[620px]:w-7 max-[620px]:rounded-lg max-[620px]:text-xs";
   button.setAttribute("aria-label", label);
   button.title = label;
-  button.innerHTML = `<i class="fa-solid ${icon}"></i>`;
+  button.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>';
   button.addEventListener("click", onClick);
   return button;
 }
 
 function setData(newNames) {
+  const previouslyExcluded = new Set(names.filter((_, index) => !selectedIds.has(index)).map(nameKey));
   names = normalizeNames(newNames);
-  selectedIds.clear();
+  selectedIds = new Set(names.flatMap((name, index) => previouslyExcluded.has(nameKey(name)) ? [] : [index]));
   virtualList.scrollTop = 0;
-  resultCard.hidden = true;
+  resultName.textContent = "—";
+  resultCard.hidden = false;
   drawWheel();
   renderVirtualList();
   markChanged();
 }
 
 function spinWheel() {
-  if (spinning || names.length === 0) return;
+  const eligibleIndices = [...selectedIds].filter((index) => index >= 0 && index < names.length).sort((a, b) => a - b);
+  if (spinning || importingNames || eligibleIndices.length === 0 || celebration.classList.contains("is-show") || document.querySelector("dialog[open]")) return;
 
   recordActivity("spin");
   stopIdleSpin();
   spinning = true;
   updateControlStates();
-  resultCard.hidden = true;
 
-  const selectedIndex = Math.floor(Math.random() * names.length);
+  const selectedPosition = uniformIndex(eligibleIndices.length);
+  const selectedIndex = eligibleIndices[selectedPosition];
   const selectedName = names[selectedIndex];
-  const sliceDeg = 360 / names.length;
-  const pointerDeg = 180;
-  const selectedMiddleDeg = selectedIndex * sliceDeg + sliceDeg / 2;
-  const extraSpins = 6 + Math.floor(Math.random() * 3);
+  const sliceDeg = 360 / eligibleIndices.length;
+  const pointerDeg = 270;
+  const selectedMiddleDeg = selectedPosition * sliceDeg + sliceDeg / 2;
+  const extraSpins = 6 + uniformIndex(3);
   const targetDeg = normalizeDegrees(pointerDeg - selectedMiddleDeg);
   const currentDeg = normalizeDegrees(rotation);
   const targetRotation = (extraSpins * 360) + normalizeDegrees(targetDeg - currentDeg);
@@ -1522,7 +1558,8 @@ function spinWheel() {
   setWheelRotation(rotation);
   void canvas.offsetWidth;
   rotation += targetRotation;
-  setWheelRotation(rotation, wheelSpinTransition);
+  const durationMs = Math.min(12000, Math.max(3000, Number(spinDuration?.value || 5) * 1000));
+  setWheelRotation(rotation, `transform ${durationMs}ms ${wheelSpinEasing}`);
 
   if (!muted) spinTickSound();
 
@@ -1532,10 +1569,17 @@ function spinWheel() {
     resultName.textContent = winner;
     resultCard.hidden = false;
 
-    selectedIds.clear();
-    showCelebration(winner, selectedIndex);
+    if (autoExclude?.checked) {
+      addWinner(winner, selectedIndex + 1);
+      removeWinnerFromNames(selectedIndex, winner);
+      celebrationSound();
+    } else if (autoSpin.checked) {
+      addWinner(winner, selectedIndex + 1);
+    } else {
+      showCelebration(winner, selectedIndex);
+    }
     updateControlStates();
-  }, spinDurationMs);
+  }, durationMs);
 }
 
 function addWinner(name, nameNumber) {
@@ -1552,6 +1596,7 @@ function addWinner(name, nameNumber) {
   });
 
   renderWinners();
+  markChanged(Boolean(currentCompetition));
 }
 
 function removeWinnerFromNames(index, winnerName) {
@@ -1572,7 +1617,6 @@ function deleteName(index) {
   if (index < 0 || index >= names.length) return;
   names.splice(index, 1);
   updateSelectionAfterDelete(index);
-  resultCard.hidden = true;
   clampVirtualScroll();
   drawWheel();
   renderVirtualList();
@@ -1584,8 +1628,7 @@ function deleteSelectedNames() {
   if (!confirm("هل تريد حذف كل الأسماء المحددة؟")) return;
 
   names = names.filter((_, index) => !selectedIds.has(index));
-  selectedIds.clear();
-  resultCard.hidden = true;
+  selectedIds = new Set(names.map((_, index) => index));
   clampVirtualScroll();
   drawWheel();
   renderVirtualList();
@@ -1605,7 +1648,6 @@ function moveNameToIndex(index, targetIndex) {
   }));
 
   virtualList.scrollTop = Math.max(0, targetIndex * rowHeight - virtualList.clientHeight / 2);
-  resultCard.hidden = true;
   drawWheel();
   renderVirtualList();
   markChanged();
@@ -1636,10 +1678,13 @@ function getRestoreIndex(winner) {
 
 function restoreWinnerToNames(winner) {
   if (!winner?.name) return;
+  if (names.some((name) => nameKey(name) === nameKey(winner.name))) return;
+  if (names.length >= maximumNames) return;
 
   const restoreIndex = getRestoreIndex(winner);
   names.splice(restoreIndex, 0, winner.name);
   updateSelectionAfterInsert(restoreIndex);
+  selectedIds.add(restoreIndex);
 }
 
 function refreshWheelAndNames() {
@@ -1683,6 +1728,7 @@ function renderWinners() {
 
   winnersTitle.textContent = `سجل اللفات (${winnersCount})`;
   resultsTabLabel.textContent = `النتائج (${winnersCount})`;
+  document.getElementById("sideResultsCount").textContent = winnersCount;
   emptyResults.hidden = !isEmpty;
   winnersList.hidden = isEmpty;
   winnersList.classList.toggle("is-empty", isEmpty);
@@ -1705,12 +1751,29 @@ function renderWinners() {
     restoreBtn.disabled = spinning;
     restoreBtn.title = "إرجاع للقائمة";
     restoreBtn.setAttribute("aria-label", `إرجاع ${winner.name} للقائمة`);
-    restoreBtn.innerHTML = '<i class="fa-solid fa-rotate-left"></i>';
+    restoreBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 8"/></svg>';
     restoreBtn.addEventListener("click", () => restoreWinner(index));
 
     li.append(entry, restoreBtn);
     winnersList.appendChild(li);
   });
+}
+
+function exportResults() {
+  if (!winners.length) return;
+  const csvCell = (value) => `"${String(value).replace(/^[=+\-@]/, "'$&").replaceAll('"', '""')}"`;
+  const rows = [["اللفة", "الاسم", "الوقت"], ...winners.slice().reverse().map((winner) => [
+    winner.round,
+    winner.name,
+    winner.time.toLocaleString("ar")
+  ])];
+  const blob = new Blob(["\ufeff", rows.map((row) => row.map(csvCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "wheel-results.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function formatTime(date) {
@@ -1808,7 +1871,9 @@ function removeCelebrationWinner() {
 }
 
 function keepCelebrationWinner() {
+  const winnerDecision = pendingWinnerDecision;
   stopCelebration();
+  if (winnerDecision) addWinner(winnerDecision.name, winnerDecision.nameNumber);
   updateControlStates();
   spinBtn.focus();
 }
@@ -1846,20 +1911,18 @@ function launchConfetti() {
 }
 
 function addName(name) {
-  if (
-    (wheelConfig.authenticated && !currentCompetition && !currentSavedWheel)
-    || (!wheelConfig.authenticated && activeMode !== "guest")
-  ) {
+  const clean = cleanName(name);
+  if (!clean) return;
+  if (names.some((existingName) => nameKey(existingName) === nameKey(clean))) {
+    announceNamesPaste(`«${clean}» موجود بالفعل في العجلة.`);
     return;
   }
-
-  const clean = String(name || "").trim().slice(0, 120);
-  if (!clean) return;
   if (names.length >= maximumNames) {
-    alert(`الحد الأقصى للقائمة هو ${maximumNames} اسم.`);
+    announceNamesPaste(`الحد الأقصى للقائمة هو ${maximumNames} اسم.`);
     return;
   }
   setData([clean, ...names]);
+  announceNamesPaste(`أُضيف «${clean}» إلى العجلة.`);
 }
 
 function waitForNextPaint() {
@@ -1894,40 +1957,6 @@ function hideImportLoader() {
   updateControlStates();
 }
 
-function parseNamesChunk(text, state) {
-  for (let index = 0; index < text.length && state.names.length < state.limit; index++) {
-    const character = text[index];
-
-    if (character === "," || character === "\t" || character === "\r" || character === "\n") {
-      const importedName = state.currentName.trim().slice(0, 120);
-      if (importedName) state.names.push(importedName);
-      state.currentName = "";
-      continue;
-    }
-
-    if (state.currentName.length < 240) {
-      state.currentName += character;
-    }
-  }
-}
-
-function finishNamesParsing(state) {
-  if (state.names.length >= state.limit) return;
-
-  const importedName = state.currentName.trim().slice(0, 120);
-  if (importedName) state.names.push(importedName);
-  state.currentName = "";
-}
-
-function parseNamesText(text, limit = maximumNames + 1) {
-  const state = { names: [], currentName: "", limit };
-
-  parseNamesChunk(String(text || ""), state);
-  finishNamesParsing(state);
-
-  return state.names;
-}
-
 function getPasteNamesMode() {
   return pasteNamesDialog
     ?.querySelector('input[name="paste_names_mode"]:checked')
@@ -1937,17 +1966,18 @@ function getPasteNamesMode() {
 }
 
 function getPasteNamesSelection() {
-  const parsedNames = parseNamesText(pasteNamesInput?.value);
   const mode = getPasteNamesMode();
-  const existingNamesCount = mode === "replace" ? 0 : names.length;
+  const existingNames = mode === "replace" ? [] : names;
+  const existingNamesCount = existingNames.length;
   const availableSlots = Math.max(maximumNames - existingNamesCount, 0);
+  const parsed = parseNamesText(pasteNamesInput?.value, availableSlots, existingNames);
 
   return {
-    acceptedNames: parsedNames.slice(0, availableSlots),
+    acceptedNames: parsed.names,
     availableSlots,
     existingNamesCount,
     mode,
-    parsedNames
+    parsed
   };
 }
 
@@ -1955,7 +1985,7 @@ function updatePasteNamesPreview() {
   if (!pasteNamesPreview || !confirmPasteNames) return;
 
   const selection = getPasteNamesSelection();
-  const parsedNamesCount = selection.parsedNames.length;
+  const parsedNamesCount = selection.parsed.total;
   const acceptedNamesCount = selection.acceptedNames.length;
 
   confirmPasteNames.disabled = acceptedNamesCount === 0;
@@ -1965,31 +1995,16 @@ function updatePasteNamesPreview() {
     return;
   }
 
-  if (selection.availableSlots === 0) {
-    pasteNamesPreview.textContent = `القائمة تحتوي بالفعل على الحد الأقصى وهو ${formatNumber(maximumNames)} اسم.`;
-    return;
-  }
-
-  if (parsedNamesCount > selection.availableSlots) {
-    const parsedCountLabel = parsedNamesCount > maximumNames
-      ? `أكثر من ${formatNumber(maximumNames)}`
-      : formatNumber(parsedNamesCount);
-
-    pasteNamesPreview.textContent = `تم التعرف على ${parsedCountLabel} اسم. سيُطبّق أول ${formatNumber(acceptedNamesCount)} اسم فقط بسبب الحد الأقصى.`;
-    return;
-  }
-
   const finalNamesCount = selection.existingNamesCount + acceptedNamesCount;
-  pasteNamesPreview.textContent = `تم التعرف على ${formatNumber(acceptedNamesCount)} اسم. سيصبح إجمالي القائمة ${formatNumber(finalNamesCount)} اسم.`;
+  pasteNamesPreview.textContent = `سيُضاف ${formatNumber(acceptedNamesCount)} اسم، وتُجاهل ${formatNumber(selection.parsed.duplicates)} مكرر و${formatNumber(selection.parsed.excess)} فوق الحد. سيصبح الإجمالي ${formatNumber(finalNamesCount)}.`;
 }
 
 function announceNamesPaste(message) {
-  if (!namesPasteStatus) return;
-
-  namesPasteStatus.textContent = message;
+  if (wheelActionStatus) wheelActionStatus.textContent = message;
   window.clearTimeout(namesPasteStatusTimer);
   namesPasteStatusTimer = window.setTimeout(() => {
-    namesPasteStatus.textContent = "";
+    if (namesPasteStatus) namesPasteStatus.textContent = "";
+    if (wheelActionStatus) wheelActionStatus.textContent = "";
   }, 5_000);
 }
 
@@ -2001,9 +2016,7 @@ function applyPastedNames() {
   const updatedNames = selection.mode === "replace"
     ? selection.acceptedNames
     : selection.acceptedNames.concat(names);
-  const successMessage = selection.mode === "replace"
-    ? `تم استبدال القائمة بـ ${formatNumber(selection.acceptedNames.length)} اسم.`
-    : `تمت إضافة ${formatNumber(selection.acceptedNames.length)} اسم إلى القائمة.`;
+  const successMessage = `أُضيف ${formatNumber(selection.acceptedNames.length)} اسم، وتُجاهل ${formatNumber(selection.parsed.duplicates)} مكرر و${formatNumber(selection.parsed.excess)} فوق الحد.`;
 
   setData(updatedNames);
   announceNamesPaste(successMessage);
@@ -2013,11 +2026,11 @@ function applyPastedNames() {
 function openPasteNamesDialog(pastedText = "") {
   if (!pasteNamesDialog || typeof pasteNamesDialog.showModal !== "function") {
     const fallbackText = pastedText || prompt("الصق الأسماء، واجعل كل اسم في سطر مستقل");
-    const fallbackNames = parseNamesText(fallbackText, Math.max(maximumNames - names.length, 0));
+    const parsed = parseNamesText(fallbackText, Math.max(maximumNames - names.length, 0), names);
 
-    if (fallbackNames.length > 0) {
-      setData(fallbackNames.concat(names));
-      announceNamesPaste(`تمت إضافة ${formatNumber(fallbackNames.length)} اسم إلى القائمة.`);
+    if (parsed.names.length > 0) {
+      setData(parsed.names.concat(names));
+      announceNamesPaste(`أُضيف ${formatNumber(parsed.names.length)} اسم، وتُجاهل ${formatNumber(parsed.duplicates)} مكرر.`);
     }
 
     return;
@@ -2032,14 +2045,14 @@ function openPasteNamesDialog(pastedText = "") {
 }
 
 async function readNamesFromFile(file, limit) {
-  const state = { names: [], currentName: "", limit };
+  const state = createNamesParsingState(limit, names);
   const decoder = new TextDecoder();
   let bytesRead = 0;
 
   if (typeof file.stream !== "function") {
     const text = await file.text();
 
-    for (let offset = 0; offset < text.length && state.names.length < limit; offset += 65536) {
+    for (let offset = 0; offset < text.length; offset += 65536) {
       parseNamesChunk(text.slice(offset, offset + 65536), state);
       updateImportProgress(
         (offset / Math.max(text.length, 1)) * 100,
@@ -2050,12 +2063,12 @@ async function readNamesFromFile(file, limit) {
 
     finishNamesParsing(state);
     updateImportProgress(100, `تمت قراءة ${formatNumber(state.names.length)} اسم`);
-    return state.names;
+    return state;
   }
 
   const reader = file.stream().getReader();
 
-  while (state.names.length < limit) {
+  while (true) {
     const { done, value } = await reader.read();
     if (done) break;
 
@@ -2070,15 +2083,11 @@ async function readNamesFromFile(file, limit) {
     await waitForNextPaint();
   }
 
-  if (state.names.length >= limit) {
-    await reader.cancel();
-  } else {
-    parseNamesChunk(decoder.decode(), state);
-    finishNamesParsing(state);
-  }
+  parseNamesChunk(decoder.decode(), state);
+  finishNamesParsing(state);
 
   updateImportProgress(100, `تمت قراءة ${formatNumber(state.names.length)} اسم`);
-  return state.names;
+  return state;
 }
 
 async function importNamesFromFile(file) {
@@ -2104,16 +2113,20 @@ async function importNamesFromFile(file) {
   await waitForNextPaint();
 
   try {
-    const importedNames = await readNamesFromFile(file, availableSlots);
+    const imported = await readNamesFromFile(file, availableSlots);
 
-    if (!importedNames.length) {
+    if (!imported.total) {
       throw new Error("لم يتم العثور على أسماء صالحة داخل الملف.");
     }
 
-    setData(importedNames.concat(names));
-    recordActivity("import");
+    if (imported.names.length) {
+      setData(imported.names.concat(names));
+      recordActivity("import");
+    }
     if (importLoaderTitle) importLoaderTitle.textContent = "اكتمل الاستيراد";
-    updateImportProgress(100, `تمت إضافة ${formatNumber(importedNames.length)} اسم`);
+    const message = `أُضيف ${formatNumber(imported.names.length)} اسم، وتُجاهل ${formatNumber(imported.duplicates)} مكرر و${formatNumber(imported.excess)} فوق الحد.`;
+    updateImportProgress(100, message);
+    announceNamesPaste(message);
     await new Promise((resolve) => window.setTimeout(resolve, 450));
   } catch (error) {
     alert(error.message || "تعذر قراءة الملف. تأكد من صيغته وحاول مجددًا.");
@@ -2137,20 +2150,23 @@ function clearNames() {
   setData([]);
 }
 
-function startNewWheel() {
+async function startNewWheel() {
   if (spinning) return;
-
-  if (wheelConfig.authenticated) {
-    beginNewCompetition();
-    return;
-  }
 
   const hasCurrentData = names.length > 0 || winners.length > 0;
   if (
     hasCurrentData &&
-    !confirm("هل تريد بدء مسابقة جديدة؟ سيتم مسح الأسماء والنتائج الحالية.")
+    !confirm("هل تريد بدء عجلة جديدة؟ سيتم مسح الأسماء والنتائج الحالية.")
   ) {
     return;
+  }
+
+  if (currentCompetition || currentSavedWheel) {
+    const saved = await flushAutosave();
+    if (!saved && getSavedListSnapshot() !== lastSavedSnapshot) {
+      alert("تعذر حفظ آخر تعديل. حاول مرة أخرى.");
+      return;
+    }
   }
 
   stopCelebration();
@@ -2159,12 +2175,20 @@ function startNewWheel() {
   currentSavedWheel = null;
   currentCompetition = null;
   serverConflictWheel = null;
+  lastSavedSnapshot = null;
+  selectedClassroomId = null;
+  selectedClassroomName = null;
+  const selectedLabel = document.querySelector("[data-selected-classroom]");
+  if (selectedLabel) selectedLabel.textContent = "أضف أسماء أو استدعِ صفًا للبدء";
+  history.replaceState(null, "", location.pathname);
+  document.getElementById("wheelMoreMenu")?.removeAttribute("open");
   if (savedWheelTitle) savedWheelTitle.value = "";
   saveConflict?.classList.add("hidden");
   setSaveWorkspace(null);
   rotation = 0;
   setWheelRotation(0);
-  resultCard.hidden = true;
+  resultName.textContent = "—";
+  resultCard.hidden = false;
   autoSpin.checked = false;
   setAutoSpin(false);
   setData([]);
@@ -2172,42 +2196,47 @@ function startNewWheel() {
   switchTab("data");
 }
 
-function toggleFullscreen() {
-  const target = document.querySelector(".wheel-stage");
-  if (!document.fullscreenElement) target?.requestFullscreen?.();
-  else document.exitFullscreen?.();
+async function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen?.();
+    else if (wheelStage?.requestFullscreen) {
+      selectMobileView("wheel");
+      await wheelStage.requestFullscreen();
+    }
+    else announceNamesPaste("ملء الشاشة غير متاح في هذا المتصفح.");
+  } catch {
+    announceNamesPaste("تعذّر فتح ملء الشاشة. يمكنك متابعة استخدام العجلة هنا.");
+  }
 }
 
 function updateSoundControls() {
-  const icon = muted ? "fa-volume-xmark" : "fa-volume-high";
-
   if (toolbarSoundBtn) {
-    toolbarSoundBtn.querySelector(".wheel-tool__icon").innerHTML =
-      `<i class="fa-solid ${icon}"></i>`;
-    toolbarSoundBtn.querySelector("strong").textContent =
-      muted ? "تشغيل الصوت" : "كتم الصوت";
+    toolbarSoundBtn.querySelector("span").textContent = muted ? "تشغيل الصوت" : "الصوت";
+    toolbarSoundBtn.querySelector("[data-sound-waves]").classList.toggle("hidden", muted);
+    toolbarSoundBtn.querySelector("[data-sound-muted]").classList.toggle("hidden", !muted);
     toolbarSoundBtn.setAttribute("aria-pressed", String(muted));
+    toolbarSoundBtn.setAttribute("aria-label", muted ? "تشغيل الصوت" : "كتم الصوت");
+    toolbarSoundBtn.title = muted ? "تشغيل الصوت" : "كتم الصوت";
     toolbarSoundBtn.classList.toggle("is-active", muted);
   }
+  if (soundEnabled) soundEnabled.checked = !muted;
 }
 
 function toggleSound() {
   muted = !muted;
-  if (muted) stopCelebration();
+  if (muted) celebrationAudio.pause();
   updateSoundControls();
 }
 
 function updateFullscreenControls() {
   const isFullscreen = Boolean(document.fullscreenElement);
-  const icon = isFullscreen ? "fa-compress" : "fa-expand";
-
   if (toolbarFullscreenBtn) {
-    toolbarFullscreenBtn.querySelector(".wheel-tool__icon").innerHTML =
-      `<i class="fa-solid ${icon}"></i>`;
-    toolbarFullscreenBtn.querySelector("strong").textContent =
-      isFullscreen ? "تصغير" : "تكبير";
+    toolbarFullscreenBtn.querySelector("span").textContent = isFullscreen ? "تصغير" : "ملء الشاشة";
     toolbarFullscreenBtn.classList.toggle("is-active", isFullscreen);
+    toolbarFullscreenBtn.setAttribute("aria-label", isFullscreen ? "الخروج من ملء الشاشة" : "ملء الشاشة");
   }
+  (isFullscreen ? wheelStage : document.querySelector(".wheel-app")).append(celebration);
+  requestAnimationFrame(drawWheel);
 }
 
 function setAutoSpin(enabled) {
@@ -2245,28 +2274,35 @@ function switchTab(tab) {
     button.tabIndex = isActive ? 0 : -1;
   });
 
-  const showData = tab === "data";
-  dataPage.classList.toggle("active", showData);
-  dataPage.hidden = !showData;
-  resultsPage.classList.toggle("active", !showData);
-  resultsPage.hidden = showData;
+  dataPage.classList.add("active");
+  dataPage.hidden = false;
+  if (tab === "results") {
+    selectSideTab("results");
+    selectMobileView("results");
+  } else {
+    selectMobileView("names");
+  }
 }
 
-function switchMode(mode) {
-  const selectedMode = wheelConfig.authenticated ? "save" : mode;
-  activeMode = selectedMode;
-
-  modeTabs.forEach((button) => {
-    const isActive = button.dataset.mode === selectedMode;
-    button.classList.toggle("active", isActive);
-    button.setAttribute("aria-pressed", String(isActive));
+function selectSideTab(tab) {
+  sideTabButtons.forEach((button) => {
+    const active = button.dataset.sideTab === tab;
+    button.setAttribute("aria-selected", String(active));
+    button.tabIndex = active ? 0 : -1;
   });
-  modeHint.hidden = selectedMode === "save";
-  modeHint.textContent = selectedMode === "save"
-    ? ""
-    : "وضع الضيف: استخدم العجلة مباشرة بدون حفظ دائم.";
-  updateSaveInterface(selectedMode);
-  updateControlStates();
+  resultsPage.hidden = tab !== "results";
+  spinSettingsPage.hidden = tab !== "settings";
+}
+
+function selectMobileView(view) {
+  document.getElementById("wheel").dataset.mobileView = view;
+  mobileViewButtons.forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.wheelView === view));
+  });
+  requestAnimationFrame(() => {
+    renderVirtualList();
+    drawWheel();
+  });
 }
 
 function getKeyboardStep(event) {
@@ -2395,9 +2431,6 @@ function isInteractiveElement(element) {
 function setupScrollAnimations() {
   const animatedElements = document.querySelectorAll([
     ".media-card-link",
-    ".wheel-toolbar",
-    ".wheel-stage",
-    ".names-panel",
     ".stats-section h2",
     ".stat-card",
     ".section-heading",
@@ -2461,9 +2494,9 @@ function scrollToTarget(target, behavior = "smooth") {
 }
 
 function closeMobileDrawer() {
-  mobileDrawer.classList.remove("is-open");
-  mobileMenuBtn.setAttribute("aria-expanded", "false");
-  mobileMenuBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
+  mobileDrawer?.classList.remove("is-open");
+  mobileMenuBtn?.setAttribute("aria-expanded", "false");
+  if (mobileMenuBtn) mobileMenuBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
 }
 
 function setActiveNav(hash) {
@@ -2554,11 +2587,18 @@ smoothScrollLinks.forEach((link) => {
 
 spinBtn.addEventListener("click", spinWheel);
 centerSpinBtn.addEventListener("click", spinWheel);
+emptyStageNamesBtn?.addEventListener("click", () => {
+  selectMobileView("names");
+  if (names.length) selectAllNames.focus({ preventScroll: true });
+  else quickNameInput?.focus({ preventScroll: true });
+});
 virtualList.addEventListener("scroll", renderVirtualList);
 window.addEventListener("resize", () => {
   requestAnimationFrame(drawWheel);
   requestScrollStateUpdate();
 });
+new ResizeObserver(() => requestAnimationFrame(renderVirtualList)).observe(virtualList);
+new ResizeObserver(() => requestAnimationFrame(drawWheel)).observe(wheelWrap);
 window.addEventListener("scroll", requestScrollStateUpdate, { passive: true });
 
 addNameBtn.addEventListener("click", () => {
@@ -2569,6 +2609,23 @@ addNameBtn.addEventListener("click", () => {
   } else {
     addName(prompt("اكتب الاسم"));
   }
+});
+quickAddNameBtn?.addEventListener("click", () => {
+  if (quickAddNameBtn.disabled) return;
+  if (!quickNameInput.value.trim()) return quickNameInput.focus();
+  addName(quickNameInput.value);
+  quickNameInput.value = "";
+  quickNameInput.focus();
+});
+quickNameInput?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.isComposing) {
+    event.preventDefault();
+    quickAddNameBtn.click();
+  }
+});
+namesSearch?.addEventListener("input", () => {
+  virtualList.scrollTop = 0;
+  renderVirtualList();
 });
 pasteNamesBtn?.addEventListener("click", () => openPasteNamesDialog());
 importTrigger?.addEventListener("click", () => importInput.click());
@@ -2623,27 +2680,82 @@ importInput.addEventListener("change", async (event) => {
 clearBtn.addEventListener("click", clearNames);
 clearSelectedBtn.addEventListener("click", deleteSelectedNames);
 shuffleBtn.addEventListener("click", shuffleNames);
+document.getElementById("stageShuffleBtn")?.addEventListener("click", shuffleNames);
 newWheelBtn?.addEventListener("click", startNewWheel);
+saveCurrentSessionBtn?.addEventListener("click", () => {
+  document.getElementById("wheelMoreMenu")?.removeAttribute("open");
+  if (currentCompetition) {
+    flushAutosave().then((saved) => {
+      if (saved) announceNamesPaste("تم حفظ آخر تغييرات المسابقة.");
+    });
+  } else beginNewCompetition();
+});
+document.getElementById("guestSaveBtn")?.addEventListener("click", () => {
+  persistLocalDraft(false);
+  document.getElementById("guestSaveDialog")?.showModal();
+});
+recallClassroomBtn?.addEventListener("click", () => {
+  if (guestClassroomDialog) guestClassroomDialog.showModal();
+  else if (!teacherWorkspace) alert("استدعاء الصفوف المحفوظة متاح لحساب المعلم.");
+});
+document.getElementById("closeGuestClassroomDialog")?.addEventListener("click", () => guestClassroomDialog?.close());
+guestClassroomDialog?.addEventListener("close", () => recallClassroomBtn?.focus());
+
+mobileViewButtons.forEach((button) => {
+  button.addEventListener("click", () => selectMobileView(button.dataset.wheelView));
+});
+sideTabButtons.forEach((button) => {
+  button.addEventListener("click", () => selectSideTab(button.dataset.sideTab));
+});
+setupButtonGroupKeyboard(sideTabButtons, (button) => selectSideTab(button.dataset.sideTab));
+compactWheelLayout.addEventListener("change", () => {
+  const focusedPanel = document.activeElement?.closest(".names-panel, .results-panel, .wheel-stage");
+  if (focusedPanel) selectMobileView(focusedPanel === namesPanel ? "names" : focusedPanel === wheelStage ? "wheel" : "results");
+});
+showResultsBtn?.addEventListener("click", () => {
+  switchTab("results");
+  document.getElementById("wheelMoreMenu")?.removeAttribute("open");
+});
+document.addEventListener("click", (event) => {
+  const menu = document.getElementById("wheelMoreMenu");
+  if (!menu?.contains(event.target)) menu?.removeAttribute("open");
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") document.getElementById("wheelMoreMenu")?.removeAttribute("open");
+});
 
 selectAllNames.addEventListener("change", () => {
   selectedIds = selectAllNames.checked
     ? new Set(names.map((_, index) => index))
     : new Set();
   renderVirtualList();
+  drawWheel();
+  persistLocalDraft(false);
 });
 
 clearResultsBtn.addEventListener("click", () => {
   winners = [];
+  resultName.textContent = "—";
   renderWinners();
   markChanged(Boolean(currentCompetition));
 });
+exportResultsBtn?.addEventListener("click", exportResults);
 
 restoreAllResultsBtn.addEventListener("click", restoreAllWinners);
 
 toolbarFullscreenBtn?.addEventListener("click", toggleFullscreen);
+document.getElementById("exitStageFullscreenBtn")?.addEventListener("click", toggleFullscreen);
 document.addEventListener("fullscreenchange", updateFullscreenControls);
 
 toolbarSoundBtn?.addEventListener("click", toggleSound);
+soundEnabled?.addEventListener("change", () => {
+  muted = !soundEnabled.checked;
+  if (muted) celebrationAudio.pause();
+  updateSoundControls();
+});
+autoExclude?.addEventListener("change", () => {
+  if (autoExclude.checked && celebration.classList.contains("is-show")) removeCelebrationWinner();
+});
 
 document.querySelector('label.wheel-tool[for="importInput"]')?.addEventListener(
   "keydown",
@@ -2659,6 +2771,12 @@ removeCelebrationWinnerBtn.addEventListener("click", removeCelebrationWinner);
 keepCelebrationWinnerBtn.addEventListener("click", keepCelebrationWinner);
 celebration.addEventListener("keydown", (event) => {
   if (event.key === "Escape") keepCelebrationWinner();
+  if (event.key === "Tab") {
+    const buttons = [celebrationCloseBtn, removeCelebrationWinnerBtn, keepCelebrationWinnerBtn];
+    const index = buttons.indexOf(document.activeElement);
+    event.preventDefault();
+    focusIndexedElement(buttons, index + (event.shiftKey ? -1 : 1));
+  }
 });
 
 autoSpin.addEventListener("change", (event) => setAutoSpin(event.target.checked));
@@ -2671,17 +2789,17 @@ panelTabs.forEach((button) => {
   button.addEventListener("click", () => switchTab(button.dataset.tab));
 });
 
-modeTabs.forEach((button) => {
-  button.addEventListener("click", () => switchMode(button.dataset.mode));
-});
-
 createCompetitionBtn?.addEventListener("click", beginNewCompetition);
 teacherWorkspace?.addEventListener("workspace:works-opened", () => loadCompetitions({ reset: true }));
+document.getElementById("savedCompetitionsDetails")?.addEventListener("toggle", (event) => {
+  if (event.currentTarget.open) loadCompetitions({ reset: true });
+});
 teacherWorkspace?.addEventListener("workspace:classroom-selected", async (event) => {
   if (spinning || importingNames) return;
   const classroom = event.detail;
-  if (classroom.names.length === 0 || classroom.names.length > maximumNames) {
-    alert(classroom.names.length === 0 ? "أضف طلابًا إلى الصف أولًا." : "هذا الصف يتجاوز الحد الأقصى للعجلة.");
+  const classroomNames = normalizeNames(classroom.names, Infinity);
+  if (classroomNames.length === 0 || classroomNames.length > maximumNames) {
+    alert(classroomNames.length === 0 ? "أضف طلابًا إلى الصف أولًا." : "هذا الصف يتجاوز الحد الأقصى للعجلة.");
     return;
   }
   if ((names.length || winners.length) && !confirm("استدعاء هذا الصف سيستبدل الأسماء والنتائج المعروضة. هل تريد المتابعة؟")) return;
@@ -2697,13 +2815,14 @@ teacherWorkspace?.addEventListener("workspace:classroom-selected", async (event)
   serverConflictWheel = null;
   lastSavedSnapshot = null;
   history.replaceState(null, "", location.pathname);
-  hydrateState({ names: classroom.names, results: [] });
+  hydrateState({ names: classroomNames, results: [] });
   selectedClassroomId = classroom.id;
   selectedClassroomName = classroom.name;
   const selectedLabel = document.querySelector("[data-selected-classroom]");
-  if (selectedLabel) selectedLabel.textContent = `الصف المختار: ${classroom.name} (${classroom.names.length} طالب)`;
+  if (selectedLabel) selectedLabel.textContent = `الصف المختار: ${classroom.name} (${classroomNames.length} اسم)`;
+  announceNamesPaste(`أُضيف ${formatNumber(classroomNames.length)} اسم، وتُجاهل ${formatNumber(classroom.names.length - classroomNames.length)} مكرر.`);
   setSaveWorkspace(null);
-  teacherWorkspaceDialog?.close();
+  if (teacherWorkspaceDialog?.open) teacherWorkspaceDialog.close();
 });
 saveWorkspaceTabs.forEach((button) => {
   button.addEventListener("click", () => openSaveWorkspace(button.dataset.saveWorkspace));
@@ -2798,12 +2917,10 @@ window.addEventListener("online", () => {
   if (draft?.pending && (currentCompetition || currentSavedWheel)) saveCurrentWheel();
 });
 
-setupButtonGroupKeyboard(panelTabs, (button) => switchTab(button.dataset.tab));
-setupButtonGroupKeyboard(modeTabs, (button) => switchMode(button.dataset.mode));
 setupFaqKeyboard();
 setupFaqToggleAnimations();
 
-mobileMenuBtn.addEventListener("click", () => {
+mobileMenuBtn?.addEventListener("click", () => {
   const isOpen = mobileDrawer.classList.toggle("is-open");
   mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
   mobileMenuBtn.innerHTML = isOpen
@@ -2811,13 +2928,15 @@ mobileMenuBtn.addEventListener("click", () => {
     : '<i class="fa-solid fa-bars"></i>';
 });
 
-mobileDrawer.querySelectorAll("a").forEach((link) => {
+mobileDrawer?.querySelectorAll("a").forEach((link) => {
   link.addEventListener("click", () => {
     closeMobileDrawer();
   });
 });
 
 document.addEventListener("keydown", (event) => {
+  if (document.querySelector("dialog[open]") || celebration.classList.contains("is-show")) return;
+  if (compactWheelLayout.matches && document.getElementById("wheel").dataset.mobileView !== "wheel") return;
   if (event.code === "Space" && !isInteractiveElement(document.activeElement)) {
     event.preventDefault();
     spinWheel();
@@ -2825,11 +2944,9 @@ document.addEventListener("keydown", (event) => {
 });
 
 hydrateInitialState();
-switchMode(
-  wheelConfig.authenticated || wheelConfig.savedWheel || wheelConfig.competition
-    ? "save"
-    : "guest"
-);
+updateSoundControls();
+updateControlStates();
+document.fonts?.ready.then(drawWheel);
 setupScrollAnimations();
 if (location.hash) {
   const target = getHashTarget(location.hash);

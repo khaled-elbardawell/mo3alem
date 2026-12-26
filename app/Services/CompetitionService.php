@@ -39,6 +39,7 @@ class CompetitionService
                         Classroom::query()->whereKey($data['classroom_id'])->firstOrFail(),
                     )
                     : $data['names'];
+                $names = WheelNameNormalizer::normalize($names);
 
                 if ($names === [] || count($names) > 2000) {
                     throw ValidationException::withMessages([
@@ -70,15 +71,16 @@ class CompetitionService
                     ->lockForUpdate()
                     ->firstOrFail();
 
+            $names = WheelNameNormalizer::normalize($savedWheel->names);
             $competition = $lockedUser->competitions()->create([
                 'saved_wheel_id' => $savedWheel->id,
                 'title' => $data['title'],
-                'names_count' => $savedWheel->names_count,
+                'names_count' => count($names),
                 'results_count' => 0,
                 'sync_source_list' => $createsNewList,
                 'last_opened_at' => now(),
             ]);
-            $competition->replaceParticipants($savedWheel->names);
+            $competition->replaceParticipants($names);
 
             $this->metrics->increment('competitions');
 
@@ -91,6 +93,10 @@ class CompetitionService
      */
     public function update(Competition $competition, array $data): ?Competition
     {
+        if (array_key_exists('names', $data)) {
+            $data['names'] = WheelNameNormalizer::normalize($data['names']);
+        }
+
         return DB::transaction(function () use ($competition, $data): ?Competition {
             $lockedCompetition = Competition::query()
                 ->whereKey($competition)
@@ -158,6 +164,10 @@ class CompetitionService
     public function addName(Competition $competition, string $name, int $version): ?Competition
     {
         $names = $competition->names;
+
+        if (WheelNameNormalizer::contains($names, $name)) {
+            throw ValidationException::withMessages(['name' => 'الاسم موجود بالفعل في المسابقة.']);
+        }
 
         if (count($names) >= 2000) {
             throw ValidationException::withMessages([

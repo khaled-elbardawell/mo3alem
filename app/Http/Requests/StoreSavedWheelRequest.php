@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\SavedWheel;
+use App\Services\WheelNameNormalizer;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -19,15 +20,7 @@ class StoreSavedWheelRequest extends FormRequest
             return;
         }
 
-        $this->merge([
-            'names' => array_values(array_filter(
-                array_map(
-                    static fn (mixed $name): mixed => is_string($name) ? trim($name) : $name,
-                    $names,
-                ),
-                static fn (mixed $name): bool => $name !== null && $name !== '',
-            )),
-        ]);
+        $this->merge(['names' => WheelNameNormalizer::normalize($names)]);
     }
 
     /**

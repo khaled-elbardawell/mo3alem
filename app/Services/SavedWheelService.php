@@ -17,6 +17,7 @@ class SavedWheelService
      */
     public function create(User $user, array $data): SavedWheel
     {
+        $data['names'] = WheelNameNormalizer::normalize($data['names']);
         $this->ensureNamesAreWithinLimit($data['names']);
 
         return DB::transaction(function () use ($user, $data): SavedWheel {
@@ -64,6 +65,7 @@ class SavedWheelService
     public function update(SavedWheel $savedWheel, array $data): ?SavedWheel
     {
         if (array_key_exists('names', $data)) {
+            $data['names'] = WheelNameNormalizer::normalize($data['names']);
             $this->ensureNamesAreWithinLimit($data['names']);
         }
 
@@ -120,6 +122,10 @@ class SavedWheelService
     public function addName(SavedWheel $savedWheel, string $name, int $version): ?SavedWheel
     {
         $names = $savedWheel->names;
+
+        if (WheelNameNormalizer::contains($names, $name)) {
+            throw ValidationException::withMessages(['name' => 'الاسم موجود بالفعل في القائمة.']);
+        }
 
         $maximumNames = (int) config('resource_limits.names_per_saved_wheel', 2000);
 

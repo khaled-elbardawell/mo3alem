@@ -30,6 +30,19 @@ function smartBoardPayload(array $overrides = []): array
     ], $overrides);
 }
 
+test('a board can save its default calendar widget', function () {
+    $user = User::factory()->create();
+    $payload = smartBoardPayload();
+    $payload['state']['widgets'][0]['type'] = 'calendar';
+    $payload['state']['widgets'][0]['config'] = ['year' => 2026, 'month' => 11];
+
+    $boardId = $this->actingAs($user)->postJson(route('smart-boards.store'), $payload)
+        ->assertCreated()
+        ->json('data.id');
+    $this->getJson(route('smart-boards.show', $boardId))
+        ->assertSuccessful()->assertJsonPath('data.state.widgets.0.type', 'calendar');
+});
+
 test('a verified user may create load and update a smart board', function () {
     $user = User::factory()->create();
     $created = $this->actingAs($user)

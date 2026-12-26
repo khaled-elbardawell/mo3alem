@@ -33,6 +33,7 @@ use App\Http\Controllers\Site\TypingTrainerController;
 use App\Http\Controllers\Site\WheelController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SmartBoardAssetController;
+use App\Http\Controllers\SmartBoardAuthRedirectController;
 use App\Http\Controllers\SmartBoardController;
 use App\Http\Controllers\SmartBoardJoinController;
 use App\Http\Controllers\SmartBoardPollResponseController;
@@ -43,10 +44,14 @@ use App\Http\Controllers\User\CompetitionNameController;
 use App\Http\Controllers\User\SavedWheelController as UserSavedWheelController;
 use App\Http\Controllers\User\SavedWheelNameController;
 use App\Http\Controllers\User\ShortLinkController as UserShortLinkController;
+use App\Http\Controllers\WheelAuthRedirectController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/tools/wheel', WheelController::class)->name('tools.wheel');
+Route::get('/tools/wheel/auth/{action}', WheelAuthRedirectController::class)
+    ->whereIn('action', ['login', 'register'])
+    ->name('tools.wheel.auth');
 Route::get('/q/{qrCode:public_code}', QrRedirectController::class)
     ->withTrashed()
     ->middleware('throttle:qr-redirect')
@@ -64,6 +69,9 @@ Route::get('/tools/short-url/auth/{action}', ShortUrlAuthRedirectController::cla
     ->whereIn('action', ['login', 'register'])
     ->name('tools.short-url.auth');
 Route::get('/tools/smart-board', SmartBoardToolController::class)->name('tools.smart-board');
+Route::get('/tools/smart-board/auth/{action}', SmartBoardAuthRedirectController::class)
+    ->whereIn('action', ['login', 'register'])
+    ->name('tools.smart-board.auth');
 Route::get('/tools/typing-trainer', TypingTrainerController::class)->name('tools.typing-trainer');
 Route::get('/tools/screen-recorder', ScreenRecorderToolController::class)->name('tools.screen-recorder');
 Route::get('/board/join/{smartBoardSession:public_code}', SmartBoardJoinController::class)

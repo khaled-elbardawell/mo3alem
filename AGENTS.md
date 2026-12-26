@@ -162,3 +162,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Do NOT delete tests without approval.
 
 </laravel-boost-guidelines>
+
+## Project context
+
+Read [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) before starting project tasks. It documents the current architecture, feature map, and verification baseline. Check the current code before relying on it, preserve existing user changes, and update the relevant sections when a task changes documented behavior.

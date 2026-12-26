@@ -22,7 +22,8 @@ test('a verified user may create and update a saved wheel', function () {
         ->assertCreated()
         ->json('data');
 
-    expect($created['names_count'])->toBe(3)
+    expect($created['names_count'])->toBe(2)
+        ->and($created['names'])->toBe(['أحمد', 'سارة'])
         ->and($created['version'])->toBe(1)
         ->and($created)->not->toHaveKey('results');
 
@@ -34,7 +35,7 @@ test('a verified user may create and update a saved wheel', function () {
         ->assertSuccessful()
         ->assertJsonPath('data.version', 2);
 
-    expect(DailyMetric::query()->where('date', today()->toDateString())->value('names_saved'))->toBe(3);
+    expect(DailyMetric::query()->where('date', today()->toDateString())->value('names_saved'))->toBe(2);
 
     $this->actingAs($user)
         ->patchJson(route('saved-wheels.update', $created['id']), wheelPayload([
@@ -44,7 +45,7 @@ test('a verified user may create and update a saved wheel', function () {
         ->assertSuccessful()
         ->assertJsonPath('data.version', 3);
 
-    expect(DailyMetric::query()->where('date', today()->toDateString())->value('names_saved'))->toBe(4);
+    expect(DailyMetric::query()->where('date', today()->toDateString())->value('names_saved'))->toBe(3);
 });
 
 test('stale saved wheel updates return a conflict response', function () {
@@ -126,7 +127,7 @@ test('a saved wheel accepts an empty list and at most two thousand names', funct
     $this->actingAs($user)
         ->postJson(route('saved-wheels.store'), wheelPayload([
             'title' => 'قائمة كبيرة',
-            'names' => array_fill(0, 2001, 'اسم'),
+            'names' => array_map(static fn (int $index): string => "اسم {$index}", range(1, 2001)),
         ]))
         ->assertUnprocessable()
         ->assertJsonValidationErrors('names');
@@ -134,7 +135,7 @@ test('a saved wheel accepts an empty list and at most two thousand names', funct
     $this->actingAs($user)
         ->postJson(route('saved-wheels.store'), wheelPayload([
             'title' => 'قائمة عند الحد',
-            'names' => array_fill(0, 2000, 'اسم'),
+            'names' => array_map(static fn (int $index): string => "اسم {$index}", range(1, 2000)),
         ]))
         ->assertCreated()
         ->assertJsonPath('data.names_count', 2000);

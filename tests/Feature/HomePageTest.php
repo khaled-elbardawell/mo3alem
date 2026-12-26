@@ -97,7 +97,7 @@ test('the shared entry loads the directory and campaign tracking separately', fu
         ->and($campaigns)->toContain('data-view-endpoint');
 });
 
-test('the wheel uses the shared public site shell', function () {
+test('the wheel uses a focused workspace with a route back to the public site', function () {
     $response = $this->get(route('tools.wheel'))
         ->assertSuccessful()
         ->assertViewIs('public.tools.wheel')
@@ -105,13 +105,14 @@ test('the wheel uses the shared public site shell', function () {
         ->assertDontSee('class="stats-section', false)
         ->assertDontSee('class="faq-section', false)
         ->assertDontSee('id="faq"', false)
-        ->assertSee('aria-label="التنقل الرئيسي"', false)
-        ->assertSee('صُممت لتجعل يوم المعلم أسهل.')
-        ->assertSee(asset('assets/logo.png'), false);
+        ->assertSee('aria-label="شريط أداة العجلة"', false)
+        ->assertSee('aria-label="العودة إلى الرئيسية"', false)
+        ->assertSee(route('home'), false)
+        ->assertSee(asset('assets/icon.png'), false);
 
     expect(substr_count($response->getContent(), '<header'))->toBe(1)
-        ->and(substr_count($response->getContent(), '<footer'))->toBe(1)
-        ->and(substr_count($response->getContent(), 'id="backToTopBtn"'))->toBe(1)
+        ->and(substr_count($response->getContent(), '<footer'))->toBe(0)
+        ->and(substr_count($response->getContent(), 'id="backToTopBtn"'))->toBe(0)
         ->and((string) str($response->getContent())->between('<header', '</header>'))
         ->not->toContain('data-scrollspy-target');
 });

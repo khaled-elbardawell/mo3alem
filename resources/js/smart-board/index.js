@@ -19,6 +19,9 @@ import {
 } from "./state.js";
 import { decodeImageSource, optimizeBackgroundImage, safeBoardBackgroundImage } from "./image.js";
 import { loadDraft, saveDraft } from "./storage.js";
+import { setupClassroomPicker } from "./classrooms.js";
+import { boardViewport } from "./viewport.js";
+import { setupBoardIcons } from "./icons.js";
 
 const joinRoot = document.querySelector("[data-smart-board-join]");
 const boardRoot = document.querySelector("[data-smart-board]");
@@ -27,6 +30,7 @@ if (joinRoot) setupStudentPoll(joinRoot);
 if (boardRoot) setupBoard(boardRoot);
 
 async function setupBoard(root) {
+  setupBoardIcons(root);
   const config = JSON.parse(document.getElementById("smartBoardConfig")?.dataset.config || "{}");
   const elements = {
     stage: document.getElementById("smartBoardStage"),
@@ -80,6 +84,14 @@ async function setupBoard(root) {
   let pendingAppearanceBackground = "plain";
   let appearanceImageProcessing = null;
   let appearanceImageVersion = 0;
+  let zoom = null;
+  let viewportScale = 1;
+  let viewportFit = 1;
+  const stageShell = document.getElementById("boardStageShell");
+  const viewport = document.getElementById("boardViewport");
+  const emptyState = document.getElementById("boardEmptyState");
+  root.append(elements.toolbar);
+  stageShell.addEventListener("scroll", renderSelection, { passive: true });
   const draft = config.board ? null : await loadDraft().catch(() => null);
   let history = createHistory(migrateState(config.board?.state || draft || createDefaultBoard()));
 
@@ -87,13 +99,36 @@ async function setupBoard(root) {
   setDockCollapsed(localStorage.getItem("mo3alem-smart-board-dock-collapsed") === "1");
   setupBoardDrawing();
   render();
+  elements.status.textContent = config.board ? "محفوظة في حسابك" : draft ? "تم استرجاع مسودة هذا الجهاز" : "مسودة جديدة · تُحفظ تلقائيًا على هذا الجهاز";
 
-  if (!localStorage.getItem("mo3alem-smart-board-onboarded")) {
-    document.getElementById("onboardingDialog")?.showModal();
-    document.getElementById("onboardingDialog")?.addEventListener("close", () => {
-      localStorage.setItem("mo3alem-smart-board-onboarded", "1");
-    }, { once: true });
-  }
+  const classroomPicker = setupClassroomPicker({
+    dialog: document.getElementById("boardClassroomDialog"), routes: config.routes,
+    onImport({ names, name, target, activity }) {
+      if (target) {
+        if (selectedId !== target || !elements.settingsDialog.open) return false;
+        const textarea = elements.settingsContent.querySelector('[name="names"]');
+        if (!textarea) return false;
+        textarea.value = names.join("\n");
+        textarea.dispatchEvent(new Event("input", { bubbles: true }));
+      } else {
+        const widget = addWidget(activity, false, { names, selected: null, groups: [] });
+        if (!widget) return false;
+      }
+      notify(`تم استيراد ${names.length} طالب من «${name}».${target ? " اضغط تطبيق لحفظ التغيير." : ""}`);
+    }
+  });
+  document.getElementById("importClassroomBtn").addEventListener("click", () => classroomPicker.open());
+  root.querySelectorAll("[data-import-classroom]").forEach((button) => button.addEventListener("click", () => classroomPicker.open()));
+  root.querySelectorAll("[data-quick-widget]").forEach((button) => button.addEventListener("click", () => addWidget(button.dataset.quickWidget)));
+  document.getElementById("boardHelpBtn").addEventListener("click", () => document.getElementById("onboardingDialog").showModal());
+  document.getElementById("exitPresentationBtn").addEventListener("click", togglePresentation);
+  document.getElementById("boardZoomInBtn").addEventListener("click", () => changeZoom(0.2));
+  document.getElementById("boardZoomOutBtn").addEventListener("click", () => changeZoom(-0.2));
+  document.getElementById("boardFitBtn").addEventListener("click", () => { zoom = null; resizeViewport(); });
+  const fileMenu = document.getElementById("boardFileMenu");
+  fileMenu.addEventListener("click", (event) => { if (event.target.closest("button")) fileMenu.open = false; });
+  document.addEventListener("click", (event) => { if (!fileMenu.contains(event.target)) fileMenu.open = false; });
+  new ResizeObserver(resizeViewport).observe(stageShell);
 
   elements.dock.querySelectorAll("[data-add-widget]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -104,11 +139,7 @@ async function setupBoard(root) {
         elements.imageInput.click();
         return;
       }
-      const widget = createWidget(type, history.present.widgets.length);
-      commit(reduceBoard(history.present, { type: "add", widget }));
-      selectedId = widget.id;
-      renderWidget(widget.id);
-      if (["text", "randomizer", "groups", "embed", "qr", "poll"].includes(type)) openSettings(widget.id);
+      addWidget(type);
     });
   });
 
@@ -122,11 +153,7 @@ async function setupBoard(root) {
     if (imageTargetId) {
       updateWidget(imageTargetId, { config: { ...findWidget(imageTargetId).config, src, alt: file.name, localAsset: true } });
     } else {
-      const widget = createWidget("image", history.present.widgets.length);
-      widget.config = { src, alt: file.name, localAsset: true };
-      commit(reduceBoard(history.present, { type: "add", widget }));
-      selectedId = widget.id;
-      renderWidget(widget.id);
+      addWidget("image", false, { src, alt: file.name, localAsset: true });
     }
   });
 
@@ -146,6 +173,11 @@ async function setupBoard(root) {
   });
 
   elements.widgets.addEventListener("pointerdown", startPointerInteraction);
+  elements.widgets.addEventListener("dblclick", (event) => {
+    if (presentation || interactionMode !== "move" || event.target.closest("button,input,iframe")) return;
+    const id = event.target.closest("[data-widget-id]")?.dataset.widgetId;
+    if (id) openSettings(id);
+  });
   document.addEventListener("keydown", handleKeyboard);
 
   document.querySelectorAll("[data-board-mode]").forEach((button) => {
@@ -189,6 +221,10 @@ async function setupBoard(root) {
   });
   elements.stage.addEventListener("pointerdown", (event) => {
     if (!event.target.closest("#selectionToolbar")) armedSelectionAction = null;
+    if (!event.target.closest("[data-widget-id],#selectionToolbar")) {
+      selectedId = null;
+      renderSelection();
+    }
   }, true);
   elements.toolbar.addEventListener("pointercancel", () => {
     armedSelectionAction = null;
@@ -303,6 +339,12 @@ async function setupBoard(root) {
   document.getElementById("applyWidgetSettingsBtn").addEventListener("click", applySettings);
   document.addEventListener("fullscreenchange", updateFullscreenIcon);
   document.addEventListener("keydown", (event) => {
+    if (document.querySelector("dialog[open]")) return;
+    if (event.key === "Escape" && fileMenu.open) {
+      fileMenu.open = false;
+      fileMenu.querySelector("summary").focus();
+      return;
+    }
     if (event.key === "Escape" && !elements.moreMenu.hidden) {
       setMoreMenuOpen(false);
       return;
@@ -313,8 +355,50 @@ async function setupBoard(root) {
 
   window.setInterval(updateLiveWidgets, 250);
 
+  function addWidget(type, edit = true, widgetConfig = {}) {
+    if (history.present.widgets.length >= (config.limits?.widgets || 40)) {
+      notify("وصلت إلى الحد الأقصى للأدوات. احذف أداة أو ابدأ سبورة جديدة.", true);
+      return null;
+    }
+    setInteractionMode("move");
+    const widget = createWidget(type, history.present.widgets.length);
+    widget.config = { ...widget.config, ...widgetConfig };
+    commit(reduceBoard(history.present, { type: "add", widget }));
+    selectedId = widget.id;
+    renderWidget(widget.id);
+    elements.widgets.querySelector(`[data-widget-id="${cssEscape(widget.id)}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (edit && ["text", "timer", "randomizer", "groups", "embed", "qr", "poll"].includes(type)) openSettings(widget.id);
+    return widget;
+  }
+
+  function changeZoom(delta) {
+    zoom = clamp(viewportScale + delta, viewportFit, 2);
+    resizeViewport();
+  }
+
+  function resizeViewport() {
+    const size = boardViewport(stageShell.clientWidth - 24, stageShell.clientHeight - 24, presentation ? null : zoom, elements.stage.style.aspectRatio || "auto");
+    viewportScale = size.scale;
+    viewportFit = size.fit;
+    viewport.style.width = `${size.width * size.scale}px`;
+    viewport.style.height = `${size.height * size.scale}px`;
+    elements.stage.style.width = `${size.width}px`;
+    elements.stage.style.height = `${size.height}px`;
+    elements.stage.style.transform = `scale(${size.scale})`;
+    document.getElementById("boardZoomValue").textContent = `${Math.round(size.scale * 100)}%`;
+    document.getElementById("boardZoomOutBtn").disabled = size.scale <= size.fit;
+    document.getElementById("boardZoomInBtn").disabled = size.scale >= 2;
+    renderBoardDrawing();
+    renderSelection();
+  }
+
+  function updateEmptyState() {
+    emptyState.hidden = presentation || interactionMode === "draw" || history.present.widgets.length > 0 || history.present.board.drawing.strokes.length > 0;
+  }
+
   function commit(nextState) {
     history = commitHistory(history, nextState);
+    updateEmptyState();
     schedulePersistence();
   }
 
@@ -358,8 +442,12 @@ async function setupBoard(root) {
     elements.status.textContent = "جارٍ الحفظ…";
     clearTimeout(draftTimer);
     draftTimer = window.setTimeout(async () => {
-      await saveDraft(history.present).catch(() => {});
-      elements.status.textContent = boardId ? "محفوظ محليًا، بانتظار المزامنة" : "محفوظة على هذا الجهاز";
+      try {
+        await saveDraft(history.present);
+        elements.status.textContent = boardId ? "محفوظ محليًا، بانتظار المزامنة" : "محفوظة على هذا الجهاز";
+      } catch {
+        elements.status.textContent = "تعذر حفظ المسودة على الجهاز";
+      }
     }, 350);
 
     if (config.authenticated && config.verified && boardId) {
@@ -377,6 +465,7 @@ async function setupBoard(root) {
     renderDrawingControls();
     renderBoardDrawing();
     requestQrGeneration();
+    updateEmptyState();
   }
 
   function renderWidget(id) {
@@ -413,8 +502,15 @@ async function setupBoard(root) {
     const widgetElement = widget ? document.querySelector(`[data-widget-id="${cssEscape(widget.id)}"]`) : null;
     elements.toolbar.hidden = !widgetElement || presentation || interactionMode === "draw";
     if (!widgetElement || presentation || interactionMode === "draw") return;
-    elements.toolbar.style.left = `${clamp(widget.x + widget.width / 2, 10, 90)}%`;
-    elements.toolbar.style.top = `${Math.max(widget.y - 1, 1)}%`;
+    const rectangle = widgetElement.getBoundingClientRect();
+    const shell = stageShell.getBoundingClientRect();
+    if (rectangle.bottom < shell.top || rectangle.top > shell.bottom || rectangle.right < shell.left || rectangle.left > shell.right) {
+      elements.toolbar.hidden = true;
+      return;
+    }
+    const halfWidth = elements.toolbar.offsetWidth / 2;
+    elements.toolbar.style.left = `${clamp(rectangle.left + rectangle.width / 2, halfWidth + 8, root.clientWidth - halfWidth - 8)}px`;
+    elements.toolbar.style.top = `${clamp(rectangle.top - elements.toolbar.offsetHeight - 8, shell.top + 8, shell.bottom - elements.toolbar.offsetHeight - 8)}px`;
     const lockIcon = elements.toolbar.querySelector('[data-selection-action="lock"] i');
     lockIcon.className = `fa-solid ${widget.locked ? "fa-lock" : "fa-lock-open"}`;
   }
@@ -605,8 +701,8 @@ async function setupBoard(root) {
         return;
       }
 
-      const translateX = ((geometry.x - widget.x) / 100) * rectangle.width;
-      const translateY = ((geometry.y - widget.y) / 100) * rectangle.height;
+      const translateX = ((geometry.x - widget.x) / 100) * elements.stage.clientWidth;
+      const translateY = ((geometry.y - widget.y) / 100) * elements.stage.clientHeight;
       widgetElement.style.transform = `translate3d(${translateX}px, ${translateY}px, 0)`;
     };
 
@@ -646,6 +742,12 @@ async function setupBoard(root) {
 
   function handleKeyboard(event) {
     if (event.target.closest?.("input,textarea,select,[contenteditable='true'],dialog[open]")) return;
+    if (presentation || document.querySelector("dialog[open]")) return;
+    if (!event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat) {
+      if (event.key.toLowerCase() === "p") return setInteractionMode("draw");
+      if (event.key.toLowerCase() === "v") return setInteractionMode("move");
+      if (event.key === "?" ) return document.getElementById("onboardingDialog").showModal();
+    }
     const command = boardKeyboardCommand(event, Boolean(selectedId));
 
     if (command === "undo" || command === "redo") {
@@ -665,7 +767,7 @@ async function setupBoard(root) {
     if (!selectedId) return;
     const widget = findWidget(selectedId);
     if (!widget || widget.locked) return;
-    const movements = { ArrowRight: [-0.5, 0], ArrowLeft: [0.5, 0], ArrowUp: [0, -0.5], ArrowDown: [0, 0.5] };
+    const movements = { ArrowRight: [0.5, 0], ArrowLeft: [-0.5, 0], ArrowUp: [0, -0.5], ArrowDown: [0, 0.5] };
     if (movements[event.key]) {
       event.preventDefault();
       const [dx, dy] = movements[event.key];
@@ -675,6 +777,7 @@ async function setupBoard(root) {
 
   function duplicateSelectedWidget() {
     if (!selectedId || !findWidget(selectedId)) return;
+    if (history.present.widgets.length >= (config.limits?.widgets || 40)) return notify("وصلت إلى الحد الأقصى للأدوات.", true);
     commit(reduceBoard(history.present, { type: "duplicate", id: selectedId }));
     selectedId = history.present.widgets.at(-1)?.id || selectedId;
     renderWidget(selectedId);
@@ -688,6 +791,10 @@ async function setupBoard(root) {
     elements.settingsContent.innerHTML = settingsTemplate(widget);
     elements.settingsDialog.classList.toggle("is-text-editor", widget.type === "text");
     if (widget.type === "text") setupTextEditor(widget);
+    const namesInput = elements.settingsContent.querySelector('[name="names"]');
+    namesInput?.addEventListener("input", () => {
+      elements.settingsContent.querySelector("[data-names-count]").textContent = `${lines(namesInput.value).length} طالب`;
+    });
     elements.settingsDialog.showModal();
   }
 
@@ -700,7 +807,7 @@ async function setupBoard(root) {
     if (widget.type === "timer") return field("المدة بالدقائق", "minutes", Math.max(1, Math.round(value.duration / 60)), "number");
     if (widget.type === "scoreboard") return field("أسماء الفرق، كل فريق في سطر", "teams", value.teams.map((team) => team.name).join("\n"), "textarea");
     if (["randomizer", "groups"].includes(widget.type)) {
-      return `${field("الأسماء، كل اسم في سطر", "names", value.names.join("\n"), "textarea")}${widget.type === "groups" ? field("عدد المجموعات", "groupCount", value.groupCount, "number") : ""}<button class="smart-board-inline-action" type="button" id="loadSavedNamesBtn" aria-controls="savedNamesPicker" aria-expanded="false"><i class="fa-solid fa-list"></i> استيراد قائمة محفوظة</button><div class="smart-board-saved-list-picker" id="savedNamesPicker" hidden><p data-saved-list-status role="status"></p><div class="smart-board-saved-list-options" data-saved-list-options></div></div>`;
+      return `<button class="smart-board-classroom-import" type="button" id="importWidgetClassroomBtn"><i class="fa-solid fa-users" aria-hidden="true"></i><span>استيراد صف<small>أسماء طلابك جاهزة للنشاط</small></span><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>${field("أسماء الطلاب، كل اسم في سطر", "names", value.names.join("\n"), "textarea")}<p class="smart-board-names-count" data-names-count role="status">${value.names.length} طالب</p>${widget.type === "groups" ? field("عدد المجموعات", "groupCount", value.groupCount, "number") : ""}`;
     }
     if (widget.type === "image") return '<button class="smart-board-inline-action" type="button" id="replaceImageBtn"><i class="fa-solid fa-image"></i> استبدال الصورة</button>';
     if (widget.type === "embed") return field("رابط YouTube أو Vimeo أو Canva أو Google Slides", "url", value.url, "url");
@@ -824,15 +931,9 @@ async function setupBoard(root) {
       elements.settingsDialog.close();
       elements.imageInput.click();
     }
-    const savedListButton = event.target.closest("[data-saved-list-id]");
-    if (savedListButton) {
+    if (event.target.closest("#importWidgetClassroomBtn")) {
       event.preventDefault();
-      await importSavedNames(savedListButton);
-      return;
-    }
-    if (event.target.closest("#loadSavedNamesBtn")) {
-      event.preventDefault();
-      await showSavedNamesPicker();
+      classroomPicker.open(selectedId);
     }
   });
 
@@ -865,7 +966,12 @@ async function setupBoard(root) {
     } else if (widget.type === "scoreboard") {
       value.teams = lines(data.get("teams")).slice(0, 6).map((name, index) => ({ name, score: value.teams[index]?.score || 0 }));
     } else if (["randomizer", "groups"].includes(widget.type)) {
-      value.names = lines(data.get("names")).slice(0, 2000);
+      const names = lines(data.get("names"));
+      if (!names.length) return notify("أضف اسم طالب واحد على الأقل أو استورد صفًا.", true);
+      if (names.length > 2000) return notify("الحد الأقصى 2000 طالب للنشاط.", true);
+      value.names = names;
+      value.selected = null;
+      value.groups = [];
       if (widget.type === "groups") value.groupCount = clamp(Number(data.get("groupCount")), 2, 10);
     } else if (widget.type === "embed") {
       value.url = String(data.get("url") || "").trim();
@@ -881,74 +987,6 @@ async function setupBoard(root) {
     }
     updateWidget(widget.id, { config: value });
     elements.settingsDialog.close();
-  }
-
-  async function showSavedNamesPicker() {
-    if (!config.authenticated) return notify("سجّل الدخول لاستيراد قوائمك.", true);
-    const picker = elements.settingsContent.querySelector("#savedNamesPicker");
-    const status = picker?.querySelector("[data-saved-list-status]");
-    const options = picker?.querySelector("[data-saved-list-options]");
-    const trigger = elements.settingsContent.querySelector("#loadSavedNamesBtn");
-    if (!picker || !status || !options || !trigger) return;
-
-    picker.hidden = false;
-    picker.setAttribute("aria-busy", "true");
-    trigger.disabled = true;
-    trigger.setAttribute("aria-expanded", "true");
-    status.textContent = "جارٍ تحميل القوائم المحفوظة…";
-    options.replaceChildren();
-
-    try {
-      const response = await fetch(config.routes.savedLists, { headers: { Accept: "application/json" } });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(firstError(payload) || "تعذر تحميل القوائم المحفوظة.");
-      const savedLists = Array.isArray(payload.data) ? payload.data : [];
-      if (!savedLists.length) {
-        status.textContent = "لا توجد قوائم محفوظة حتى الآن.";
-        return;
-      }
-
-      status.textContent = "اختر القائمة التي تريد استيرادها:";
-      options.innerHTML = savedLists.map(savedListOptionTemplate).join("");
-    } catch (error) {
-      status.textContent = error.message;
-      notify(error.message, true);
-    } finally {
-      picker.setAttribute("aria-busy", "false");
-      trigger.disabled = false;
-    }
-  }
-
-  async function importSavedNames(button) {
-    const listId = Number(button.dataset.savedListId);
-    if (!Number.isInteger(listId) || listId < 1) return;
-    const picker = elements.settingsContent.querySelector("#savedNamesPicker");
-    const status = picker?.querySelector("[data-saved-list-status]");
-    const title = String(button.dataset.savedListTitle || "القائمة");
-    const optionButtons = picker?.querySelectorAll("[data-saved-list-id]") || [];
-    optionButtons.forEach((option) => { option.disabled = true; });
-    button.classList.add("is-loading");
-    if (status) status.textContent = `جارٍ تحميل قائمة «${title}»…`;
-
-    try {
-      const response = await fetch(`${config.routes.savedLists}/${encodeURIComponent(listId)}`, { headers: { Accept: "application/json" } });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(firstError(payload) || "تعذر تحميل القائمة.");
-      const names = Array.isArray(payload.data?.names)
-        ? payload.data.names.filter((name) => typeof name === "string").map((name) => name.trim()).filter(Boolean).slice(0, 2000)
-        : [];
-      const textarea = elements.settingsContent.querySelector('[name="names"]');
-      if (textarea) textarea.value = names.join("\n");
-      picker.hidden = true;
-      elements.settingsContent.querySelector("#loadSavedNamesBtn")?.setAttribute("aria-expanded", "false");
-      notify(`تم تحميل قائمة «${title}».`);
-    } catch (error) {
-      if (status) status.textContent = error.message;
-      notify(error.message, true);
-    } finally {
-      optionButtons.forEach((option) => { option.disabled = false; });
-      button.classList.remove("is-loading");
-    }
   }
 
   function openAppearance() {
@@ -1128,6 +1166,7 @@ async function setupBoard(root) {
     root.dataset.background = board.background || "plain";
     root.classList.toggle("has-board-grid", board.showGrid === true);
     elements.stage.style.aspectRatio = board.aspectRatio === "auto" ? "" : board.aspectRatio;
+    resizeViewport();
     elements.stage.style.setProperty("--board-background-color", safeColor(board.backgroundColor || "#ffffff"));
     elements.stage.style.setProperty("--board-background-size", board.backgroundSize === "contain" ? "contain" : "cover");
     elements.stage.style.setProperty("--board-background-overlay", String(clamp(Number(board.backgroundOverlay ?? 18), 0, 70) / 100));
@@ -1207,7 +1246,7 @@ async function setupBoard(root) {
       await saveDraft(history.present);
       elements.status.textContent = "تم الحفظ على حسابك";
     } catch (error) {
-      elements.status.textContent = "تعذر الحفظ السحابي؛ المسودة آمنة محليًا";
+      elements.status.textContent = "تعذر الحفظ السحابي؛ حاول مجددًا";
       notify(error.message, true);
     }
   }
@@ -1320,12 +1359,23 @@ async function setupBoard(root) {
     document.getElementById("presentationModeBtn").innerHTML = presentation
       ? '<i class="fa-solid fa-pen-to-square"></i><span>عودة للتحرير</span>'
       : '<i class="fa-solid fa-display"></i><span>وضع العرض</span>';
+    document.getElementById("exitPresentationBtn").hidden = !presentation;
+    document.getElementById("presentationModeBtn").setAttribute("aria-pressed", String(presentation));
+    setMoreMenuOpen(false);
     renderSelection();
+    updateEmptyState();
+    resizeViewport();
+    (presentation ? document.getElementById("exitPresentationBtn") : document.getElementById("presentationModeBtn")).focus();
   }
 
   async function toggleFullscreen() {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await root.requestFullscreen();
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (root.requestFullscreen) await root.requestFullscreen();
+      else notify("ملء الشاشة غير متاح في هذا المتصفح. يمكنك استخدام وضع العرض.", true);
+    } catch {
+      notify("تعذر تفعيل ملء الشاشة. يمكنك استخدام وضع العرض.", true);
+    }
   }
 
   function updateFullscreenIcon() {
@@ -1386,6 +1436,10 @@ async function setupBoard(root) {
   function setInteractionMode(mode) {
     interactionMode = mode === "draw" && !presentation ? "draw" : "move";
     root.dataset.interactionMode = interactionMode;
+    document.getElementById("boardModeHint").textContent = interactionMode === "draw"
+      ? "وضع الرسم · ارسم بالقلم أو اللمس، وEsc للتحريك"
+      : "حرّك الأدوات ورتّب حصتك · انقر مرتين للتعديل";
+    updateEmptyState();
     if (interactionMode === "draw") selectedId = null;
 
     document.querySelectorAll("[data-board-mode]").forEach((button) => {
@@ -1577,7 +1631,7 @@ async function setupBoard(root) {
     context.strokeStyle = safeColor(stroke.color);
     context.globalCompositeOperation = stroke.mode === "eraser" ? "destination-out" : "source-over";
     context.globalAlpha = stroke.mode === "highlight" ? 0.3 : 1;
-    context.lineWidth = (stroke.mode === "eraser" ? Math.max(12, width * 3) : width) * devicePixelRatio;
+    context.lineWidth = (stroke.mode === "eraser" ? Math.max(12, width * 3) : width) * devicePixelRatio * viewportScale;
   }
 
   function resetStrokeContext(context) {
@@ -1826,15 +1880,6 @@ function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>'"]/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#039;", '"': "&quot;"
   })[character]);
-}
-
-function savedListOptionTemplate(savedList) {
-  const id = Number(savedList?.id);
-  if (!Number.isInteger(id) || id < 1) return "";
-  const title = String(savedList?.title || "قائمة بلا اسم").slice(0, 120);
-  const namesCount = Math.max(0, Number(savedList?.names_count) || 0);
-
-  return `<button type="button" data-saved-list-id="${id}" data-saved-list-title="${escapeHtml(title)}"><span><strong>${escapeHtml(title)}</strong><small>${new Intl.NumberFormat("en-GB").format(namesCount)} اسم</small></span><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>`;
 }
 
 function cssEscape(value) {

@@ -3,7 +3,10 @@ const root = document.querySelector("[data-teacher-workspace]");
 if (root) {
   const routes = JSON.parse(root.dataset.config || "{}");
   const dialog = root.querySelector("[data-workspace-dialog]");
-  const opener = root.querySelector("[data-workspace-open]");
+  const opener = document.getElementById("recallClassroomBtn");
+  const classroomSelect = document.getElementById("classroomSelect");
+  const manageClassroomsBtn = document.getElementById("manageClassroomsBtn");
+  const worksOpener = document.getElementById("openSavedWorksBtn");
   const status = root.querySelector("[data-workspace-status]");
   const classrooms = root.querySelector("[data-workspace-classrooms]");
   const detail = root.querySelector("[data-workspace-classroom-detail]");
@@ -12,6 +15,7 @@ if (root) {
   let selected = null;
   let roster = [];
   let nextPage = null;
+  let lastOpener = opener;
 
   const routeFor = (template, classroomId, studentId) => template
     .replace("__CLASSROOM__", String(classroomId))
@@ -114,9 +118,18 @@ if (root) {
 
   function addClassroomCard(classroom) {
     if (classroom.deleted) return;
+    if (classroomSelect) {
+      const option = document.createElement("option");
+      option.value = String(classroom.id);
+      option.textContent = `${classroom.name} · ${classroom.students_count} طالب`;
+      classroomSelect.append(option);
+    }
+    const row = document.createElement("div");
+    row.className = "flex items-center gap-2";
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "flex min-h-12 items-center justify-between rounded-xl border border-slate-200 px-3 text-right hover:border-violet-300 hover:bg-violet-50";
+    button.className = "flex min-h-12 min-w-0 flex-1 items-center justify-between rounded-xl border border-violet-200 bg-violet-50 px-3 text-right hover:border-violet-400 hover:bg-violet-100";
+    button.setAttribute("aria-label", `استدعاء صف ${classroom.name}`);
     const name = document.createElement("strong");
     name.className = "truncate text-sm text-[#111a35]";
     name.textContent = classroom.name;
@@ -124,29 +137,87 @@ if (root) {
     count.className = "shrink-0 text-xs font-bold text-slate-500";
     count.textContent = `${classroom.students_count} طالب`;
     button.append(name, count);
-    button.addEventListener("click", () => openClassroom(classroom));
-    classrooms.append(button);
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        const body = await request(routeFor(routes.roster, classroom.id));
+        root.dispatchEvent(new CustomEvent("workspace:classroom-selected", {
+          detail: { id: body.data.id, name: body.data.name, names: body.data.students.map((student) => student.name) }
+        }));
+      } catch (error) { setStatus(error.message, true); }
+      finally { button.disabled = false; }
+    });
+    const manage = document.createElement("button");
+    manage.type = "button";
+    manage.className = "min-h-12 rounded-xl border border-slate-200 px-3 text-xs font-black text-slate-600 hover:bg-slate-50";
+    manage.textContent = "إدارة";
+    manage.setAttribute("aria-label", `إدارة طلاب صف ${classroom.name}`);
+    manage.addEventListener("click", () => openClassroom(classroom));
+    row.append(button, manage);
+    classrooms.append(row);
   }
 
   async function loadClassrooms(reset = false) {
-    if (reset) { classrooms.replaceChildren(); nextPage = routes.classrooms; }
+    if (reset) {
+      classrooms.replaceChildren();
+      classroomSelect?.replaceChildren(new Option("اختر صفًا محفوظًا", ""));
+      nextPage = routes.classrooms;
+    }
     if (!nextPage) return;
     try {
       setStatus("جارٍ تحميل الصفوف…");
+      classroomSelect?.querySelector('option[value="__more__"]')?.remove();
       const body = await request(nextPage);
       body.data.forEach(addClassroomCard);
       nextPage = body.next_page_url;
+      if (classroomSelect && nextPage) classroomSelect.add(new Option("المزيد من الصفوف…", "__more__"));
       more.classList.toggle("hidden", !nextPage);
       setStatus(classrooms.children.length ? "اختر صفًا أو أضف صفًا جديدًا." : "لا توجد صفوف بعد. أضف صفك الأول.");
     } catch (error) { setStatus(error.message, true); }
   }
 
-  opener.addEventListener("click", () => {
+  opener?.addEventListener("click", () => {
+    if (classroomSelect) {
+      loadClassrooms(true).then(() => classroomSelect.focus());
+      return;
+    }
+    lastOpener = opener;
     dialog.showModal();
     showTab("classes");
     if (!classrooms.children.length) loadClassrooms(true);
   });
-  dialog.addEventListener("close", () => opener.focus());
+  classroomSelect?.addEventListener("change", async () => {
+    const classroomId = classroomSelect.value;
+    if (!classroomId) return;
+    if (classroomId === "__more__") {
+      await loadClassrooms();
+      classroomSelect.value = "";
+      classroomSelect.focus();
+      return;
+    }
+    classroomSelect.disabled = true;
+    try {
+      const body = await request(routeFor(routes.roster, classroomId));
+      root.dispatchEvent(new CustomEvent("workspace:classroom-selected", {
+        detail: { id: body.data.id, name: body.data.name, names: body.data.students.map((student) => student.name) }
+      }));
+    } catch (error) { setStatus(error.message, true); }
+    finally { classroomSelect.disabled = false; }
+  });
+  manageClassroomsBtn?.addEventListener("click", () => {
+    lastOpener = manageClassroomsBtn;
+    dialog.showModal();
+    showTab("classes");
+    loadClassrooms(true);
+  });
+  if (classroomSelect) loadClassrooms(true);
+  worksOpener?.addEventListener("click", () => {
+    lastOpener = worksOpener;
+    document.getElementById("wheelMoreMenu")?.removeAttribute("open");
+    dialog.showModal();
+    showTab("works");
+  });
+  dialog.addEventListener("close", () => lastOpener?.focus());
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });

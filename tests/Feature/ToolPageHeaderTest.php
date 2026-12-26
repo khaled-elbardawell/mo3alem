@@ -1,6 +1,29 @@
 <?php
 
-test('each public tool starts with the shared compact page header', function (string $route, string $title, string $current, string $icon) {
+test('public tools use either their focused toolbar or the compact page header', function (string $route, string $title, string $current, string $icon) {
+    if ($route === 'tools.certificates') {
+        $this->get(route($route))
+            ->assertSuccessful()
+            ->assertSee('aria-label="شريط أداة الشهادات"', false)
+            ->assertSee('aria-label="العودة إلى الرئيسية"', false)
+            ->assertSee($current)
+            ->assertSee('الأدوات')
+            ->assertDontSee('data-tool-page-header', false);
+
+        return;
+    }
+
+    if ($route === 'tools.wheel') {
+        $this->get(route($route))
+            ->assertSuccessful()
+            ->assertSee('aria-label="شريط أداة العجلة"', false)
+            ->assertSee('aria-label="العودة إلى الرئيسية"', false)
+            ->assertSee($current)
+            ->assertSee($icon, false);
+
+        return;
+    }
+
     $this->get(route($route))
         ->assertSuccessful()
         ->assertSee('data-tool-page-header', false)

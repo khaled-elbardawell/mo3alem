@@ -85,6 +85,23 @@ test('certificate writes require a verified owner', function () {
         ->assertForbidden();
 });
 
+test('a reusable student variable survives saving reopening and updating a certificate', function () {
+    $user = User::factory()->create();
+    $payload = certificatePayload(['design' => ['student_name' => 'سارة أحمد', 'elements' => [['text' => 'تهنئة {{student_name}}']]]]);
+    $created = $this->actingAs($user)->postJson(route('certificates.store'), $payload)
+        ->assertCreated()->assertJsonPath('data.design.elements.0.text', 'تهنئة {{student_name}}')->json('data');
+
+    $certificate = Certificate::findOrFail($created['id']);
+    $this->getJson(route('certificates.show', $certificate))
+        ->assertSuccessful()->assertJsonPath('data.design.elements.0.text', 'تهنئة {{student_name}}')
+        ->assertJsonPath('data.design.student_name', 'سارة أحمد');
+    $this->patchJson(route('certificates.update', $certificate), [...$payload, 'version' => 1])
+        ->assertSuccessful()->assertJsonPath('data.design.elements.0.text', 'تهنئة {{student_name}}');
+
+    $this->postJson(route('certificates.store'), certificatePayload(['design' => ['student_name' => str_repeat('أ', 151)]]))
+        ->assertUnprocessable()->assertJsonValidationErrors('design.student_name');
+});
+
 test('stale certificate updates return the latest server copy', function () {
     $user = User::factory()->create();
     $certificate = Certificate::factory()->for($user)->create(['version' => 3]);

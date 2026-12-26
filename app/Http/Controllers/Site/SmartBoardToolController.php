@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Models\Classroom;
 use App\Models\SmartBoard;
 use App\SeoPage;
 use App\Services\SeoManager;
@@ -23,6 +24,7 @@ class SmartBoardToolController extends Controller
         }
 
         $seo = $seoManager->forPage(SeoPage::SmartBoard);
+        $canImportClassroom = $request->user()?->can('viewAny', Classroom::class) ?? false;
         $smartBoardConfig = [
             'authenticated' => (bool) $request->user(),
             'verified' => $request->user()?->hasVerifiedEmail() ?? false,
@@ -32,11 +34,12 @@ class SmartBoardToolController extends Controller
                 'widgets' => (int) config('resource_limits.smart_board_widgets', 40),
             ],
             'routes' => [
-                'login' => route('login'),
-                'register' => route('register'),
+                'login' => route('tools.smart-board.auth', ['action' => 'login']),
+                'register' => route('tools.smart-board.auth', ['action' => 'register']),
                 'dashboard' => $request->user() ? route('dashboard', ['section' => 'boards']) : null,
                 'boards' => $request->user() ? route('smart-boards.index') : null,
-                'savedLists' => $request->user() ? route('saved-wheels.index') : null,
+                'classrooms' => $canImportClassroom ? route('teacher.classrooms.index') : null,
+                'classroomRoster' => $canImportClassroom ? route('teacher.classrooms.roster', ['classroom' => '__CLASSROOM__']) : null,
                 'sessions' => route('smart-board-sessions.store'),
                 'qrRender' => route('tools.qr.render'),
             ],

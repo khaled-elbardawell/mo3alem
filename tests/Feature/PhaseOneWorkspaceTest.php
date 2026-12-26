@@ -81,6 +81,23 @@ test('a competition snapshots classroom students and keeps results after roster 
         ->and($competition->fresh()->results[0]['name'])->toBe('First');
 });
 
+test('students with the same name remain in the classroom but appear once in a wheel competition', function () {
+    $teacher = User::factory()->create();
+    $classroom = Classroom::factory()->for($teacher, 'teacher')->create();
+    $first = Student::factory()->for($teacher, 'teacher')->create(['name' => '  Sara  Ali ']);
+    $second = Student::factory()->for($teacher, 'teacher')->create(['name' => 'sara ali']);
+    $classroom->students()->attach([$first->id, $second->id], ['teacher_id' => $teacher->id]);
+
+    $this->actingAs($teacher)->postJson(route('competitions.store'), [
+        'title' => 'Class activity',
+        'classroom_id' => $classroom->id,
+    ])->assertCreated()
+        ->assertJsonPath('data.names', ['Sara Ali'])
+        ->assertJsonPath('data.names_count', 1);
+
+    expect($classroom->students()->count())->toBe(2);
+});
+
 test('a teacher cannot start a competition from another teachers classroom', function () {
     $owner = User::factory()->create();
     $otherTeacher = User::factory()->create();
@@ -92,13 +109,13 @@ test('a teacher cannot start a competition from another teachers classroom', fun
     ])->assertUnprocessable()->assertJsonValidationErrors('classroom_id');
 });
 
-test('temporary manual names can be saved as a competition without a saved list', function () {
+test('temporary manual names are deduplicated when saved as a competition', function () {
     $teacher = User::factory()->create();
 
     $competitionId = $this->actingAs($teacher)->postJson(route('competitions.store'), [
         'title' => 'One-off activity',
         'names' => ['First', 'First', 'Second'],
-    ])->assertCreated()->assertJsonPath('data.names', ['First', 'First', 'Second'])->json('data.id');
+    ])->assertCreated()->assertJsonPath('data.names', ['First', 'Second'])->json('data.id');
 
     expect(Competition::query()->findOrFail($competitionId)->saved_wheel_id)->toBeNull();
 });

@@ -163,9 +163,9 @@ export function createWidget(type, index = 0) {
 export function createDefaultBoard() {
   const welcome = createWidget("text", 0);
   welcome.x = 38;
-  welcome.y = 37;
+  welcome.y = 33;
   welcome.width = 24;
-  welcome.height = 20;
+  welcome.height = 28;
   welcome.config.content = "أهلًا بكم 👋\nلنبدأ حصة رائعة";
   welcome.config.fontSize = 34;
 

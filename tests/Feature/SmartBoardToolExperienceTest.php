@@ -1,6 +1,9 @@
 <?php
 
 use App\Models\SmartBoardSession;
+use App\Models\User;
+use App\UserRole;
+use Illuminate\Support\Facades\File;
 
 test('the smart board opens for guests with classroom widgets and full board drawing controls', function () {
     $response = $this->get(route('tools.smart-board'));
@@ -66,6 +69,45 @@ test('the smart board opens for guests with classroom widgets and full board dra
     }
     $response->assertDontSee('data-widget-type="work-mode"', false);
     expect($response->viewData('smartBoardConfig'))->toMatchArray(['authenticated' => false, 'verified' => false]);
+    expect($response->viewData('smartBoardConfig')['routes'])
+        ->not->toHaveKey('savedLists')
+        ->toMatchArray(['classrooms' => null, 'classroomRoster' => null]);
+    $response->assertSee('id="importClassroomBtn"', false)
+        ->assertSee('id="exitPresentationBtn"', false)
+        ->assertSee('id="boardFitBtn"', false)
+        ->assertSee('id="boardZoomInBtn"', false)
+        ->assertSee('id="boardEmptyState"', false)
+        ->assertDontSee('استيراد قائمة محفوظة')
+        ->assertDontSee('data-classroom-search', false);
+});
+
+test('teachers can import their classrooms into the board', function () {
+    $teacher = User::factory()->create();
+    $response = $this->actingAs($teacher)->get(route('tools.smart-board'));
+    $response->assertSuccessful()
+        ->assertSee('data-classroom-search', false)
+        ->assertSee('data-classroom-preview', false)
+        ->assertSee('data-classroom-confirm disabled', false)
+        ->assertSee('name="classroom_activity" value="groups"', false)
+        ->assertDontSee('saved-wheels');
+
+    expect($response->viewData('smartBoardConfig')['routes'])->toMatchArray([
+        'classrooms' => route('teacher.classrooms.index'),
+        'classroomRoster' => route('teacher.classrooms.roster', ['classroom' => '__CLASSROOM__']),
+    ]);
+
+    if (getenv('BOARD_BROWSER_FIXTURES')) {
+        File::ensureDirectoryExists(storage_path('framework/testing/smart-board'));
+        File::put(storage_path('framework/testing/smart-board/teacher.html'), $response->getContent());
+    }
+});
+
+test('non teacher accounts do not receive classroom import endpoints', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $response = $this->actingAs($admin)->get(route('tools.smart-board'));
+    $response->assertSuccessful()->assertDontSee('data-classroom-search', false);
+    expect($response->viewData('smartBoardConfig')['routes'])
+        ->toMatchArray(['classrooms' => null, 'classroomRoster' => null]);
 });
 
 test('the home page promotes the smart board', function () {
