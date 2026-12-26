@@ -1,10 +1,14 @@
 {
+  "_classrooms-BUShYLrm.js": {
+    "file": "assets/classrooms-BUShYLrm.js",
+    "name": "classrooms"
+  },
   "_fonts-C9MNnjVw.css": {
     "file": "assets/fonts-C9MNnjVw.css",
     "src": "_fonts-C9MNnjVw.css"
   },
-  "_icons-EnPimuvr.js": {
-    "file": "assets/icons-EnPimuvr.js",
+  "_icons-BBPfmyxz.js": {
+    "file": "assets/icons-BBPfmyxz.js",
     "name": "icons"
   },
   "_instrument-sans-400-normal-D1W7dsQl.woff": {
@@ -40,7 +44,7 @@
     "name": "renderer"
   },
   "resources/css/app.css": {
-    "file": "assets/app-C7nQ1pKW.css",
+    "file": "assets/app-C_dR4qEq.css",
     "name": "app",
     "names": [
       "app.css"
@@ -61,7 +65,7 @@
     "src": "resources/fonts/rb/RB-Regular.ttf"
   },
   "resources/js/app.js": {
-    "file": "assets/app-C93j0JPU.js",
+    "file": "assets/app-DX_sFFJt.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -79,12 +83,13 @@
     ]
   },
   "resources/js/certificate-tool.js": {
-    "file": "assets/certificate-tool-WH7-Wc-t.js",
+    "file": "assets/certificate-tool-OfnNUgit.js",
     "name": "certificate-tool",
     "src": "resources/js/certificate-tool.js",
     "isDynamicEntry": true,
     "imports": [
-      "_icons-EnPimuvr.js"
+      "_classrooms-BUShYLrm.js",
+      "_icons-BBPfmyxz.js"
     ]
   },
   "resources/js/common/teacher-workspace.js": {
@@ -100,11 +105,12 @@
     "isDynamicEntry": true
   },
   "resources/js/qr-tool.js": {
-    "file": "assets/qr-tool-D7eRvk01.js",
+    "file": "assets/qr-tool-4wvdt8-i.js",
     "name": "qr-tool",
     "src": "resources/js/qr-tool.js",
     "isDynamicEntry": true,
     "imports": [
+      "_icons-BBPfmyxz.js",
       "_qr-downloads-BBceOc_F.js"
     ]
   },
@@ -118,7 +124,7 @@
     ]
   },
   "resources/js/screen-recorder/index.js": {
-    "file": "assets/screen-recorder-BtBMp10d.js",
+    "file": "assets/screen-recorder-BKgUjJUA.js",
     "name": "screen-recorder",
     "src": "resources/js/screen-recorder/index.js",
     "isDynamicEntry": true,
@@ -131,21 +137,23 @@
     ]
   },
   "resources/js/short-links.js": {
-    "file": "assets/short-links-BTEuPLdm.js",
+    "file": "assets/short-links-Azh5sthz.js",
     "name": "short-links",
     "src": "resources/js/short-links.js",
     "isDynamicEntry": true,
     "imports": [
+      "_icons-BBPfmyxz.js",
       "_qr-downloads-BBceOc_F.js"
     ]
   },
   "resources/js/smart-board/index.js": {
-    "file": "assets/smart-board-JjYfT6I1.js",
+    "file": "assets/smart-board-BYywkqr1.js",
     "name": "smart-board",
     "src": "resources/js/smart-board/index.js",
     "isDynamicEntry": true,
     "imports": [
-      "_icons-EnPimuvr.js"
+      "_classrooms-BUShYLrm.js",
+      "_icons-BBPfmyxz.js"
     ]
   },
   "resources/js/teacher-classrooms.js": {

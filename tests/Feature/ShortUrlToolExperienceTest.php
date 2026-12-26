@@ -3,13 +3,20 @@
 use App\Models\ShortLink;
 use App\Models\ShortLinkDailyStat;
 use App\Models\User;
+use Illuminate\Support\Facades\File;
 
 test('the public short url page lets guests prepare a link before signing in', function () {
     $this->get(route('tools.short-url'))
         ->assertSuccessful()
         ->assertViewIs('public.tools.short-url')
-        ->assertSee('data-tool-page-header', false)
-        ->assertSee('أداة اختصار الروابط')
+        ->assertSee('aria-label="شريط أداة اختصار الروابط"', false)
+        ->assertSee('data-tool-brand', false)
+        ->assertSee('data-short-link-fullscreen', false)
+        ->assertDontSee('data-tool-page-header', false)
+        ->assertDontSee('id="siteHeader"', false)
+        ->assertDontSee('<footer', false)
+        ->assertDontSee('id="backToTopBtn"', false)
+        ->assertSee('اختصار الروابط')
         ->assertSee('data-short-link-create', false)
         ->assertSee('data-can-create="false"', false)
         ->assertSee('data-creation-mode', false)
@@ -81,9 +88,9 @@ test('a verified user sees the creation form and its latest result', function ()
         ->assertSee('data-toggle-qr-customizer', false)
         ->assertSee('data-create-another-short-link', false)
         ->assertSee('data-close-slug-editor', false)
-        ->assertSee('fixed inset-0 z-100', false)
-        ->assertSee('data-short-link-slug-form role="dialog"', false)
-        ->assertSee('data-qr-customizer role="dialog"', false)
+        ->assertSee('id="shortLinkSlugDialog"', false)
+        ->assertSee('data-slug-status', false)
+        ->assertSee('id="shortLinkQrDialog"', false)
         ->assertSee('data-qr-customizer', false)
         ->assertSee('data-save-qr-design', false)
         ->assertSee('data-qr-style', false)
@@ -96,6 +103,43 @@ test('a verified user sees the creation form and its latest result', function ()
         ->assertSee(route('user.short-links.show', $shortLink), false)
         ->assertDontSee('اسم داخلي (اختياري)')
         ->assertDontSee('تفعيل الرابط فورًا');
+});
+
+test('unverified accounts see a focused verification prompt without a creation form', function () {
+    $this->actingAs(User::factory()->unverified()->create())
+        ->get(route('tools.short-url'))
+        ->assertSuccessful()
+        ->assertSee('data-tool-brand', false)
+        ->assertSee(route('verification.notice'), false)
+        ->assertDontSee('data-short-link-create', false);
+});
+
+test('the focused short link tool only opens links belonging to the current user', function () {
+    $link = ShortLink::factory()->create();
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('tools.short-url', ['short_link' => $link]))
+        ->assertNotFound();
+});
+
+test('short link browser fixtures render the real guest editor and saved result', function () {
+    if (! getenv('SHORT_LINK_BROWSER_FIXTURES')) {
+        $this->markTestSkipped('Browser fixtures are generated only when requested.');
+    }
+
+    $directory = storage_path('framework/testing/short-links');
+    File::ensureDirectoryExists($directory);
+    File::put($directory.'/guest.html', $this->get(route('tools.short-url'))->assertSuccessful()->getContent());
+
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    File::put($directory.'/editor.html', $this->get(route('tools.short-url'))->assertSuccessful()->getContent());
+    $link = ShortLink::factory()->for($user)->create(['slug' => 'class-link']);
+    File::put($directory.'/saved.html', $this->get(route('tools.short-url', ['short_link' => $link]))->assertSuccessful()->getContent());
+    File::put($directory.'/qr.svg', $this->get(route('short-links.qr', $link))->assertSuccessful()->getContent());
+
+    $this->actingAs(User::factory()->unverified()->create());
+    File::put($directory.'/unverified.html', $this->get(route('tools.short-url'))->assertSuccessful()->getContent());
 });
 
 test('the dashboard lists searches and sorts the current users short links', function () {

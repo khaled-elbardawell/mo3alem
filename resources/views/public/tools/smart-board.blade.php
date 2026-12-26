@@ -9,15 +9,8 @@
 
     <main class="smart-board-app" id="smartBoardApp" data-smart-board>
         <header class="smart-board-topbar" aria-label="شريط تحكم السبورة">
-            <a class="smart-board-icon-button" href="{{ route('home') }}" aria-label="العودة إلى الرئيسية" title="الرئيسية">
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </a>
-            <div class="min-w-0 flex-1">
-                <label class="sr-only" for="boardTitleInput">اسم السبورة</label>
-                <input class="smart-board-title" id="boardTitleInput" maxlength="120" value="سبورتي الذكية"
-                    autocomplete="off">
-                <p class="smart-board-save-status" id="boardSaveStatus" role="status">مساحة حصتك التفاعلية</p>
-            </div>
+            <x-public.tool-brand title="السبورة الذكية" />
+            <div class="min-w-0 flex-1"></div>
             <div class="smart-board-top-actions">
                 <button class="smart-board-icon-button" id="undoBoardBtn" type="button" aria-label="تراجع" title="تراجع"
                     disabled><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
@@ -39,6 +32,10 @@
                 <details class="smart-board-file-menu" id="boardFileMenu">
                     <summary class="smart-board-icon-button" aria-label="خيارات السبورة" title="خيارات السبورة"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></summary>
                     <div class="smart-board-file-options">
+                        <label class="smart-board-field" for="boardTitleInput">اسم السبورة
+                            <input id="boardTitleInput" maxlength="120" value="سبورتي الذكية" autocomplete="off">
+                        </label>
+                        <p class="smart-board-save-status" id="boardSaveStatus" role="status" aria-live="polite">مسودة على هذا الجهاز</p>
                         <p>مساحة العمل</p>
                         <button id="boardsLibraryBtn" type="button"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> سبوراتي المحفوظة</button>
                         <button id="newBoardBtn" type="button"><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i> سبورة جديدة</button>
@@ -51,7 +48,6 @@
 
         <section class="smart-board-workspace" aria-label="مساحة العمل">
             <div class="smart-board-workspace-bar">
-                <p id="boardModeHint"><span class="smart-board-status-dot"></span> حرّك الأدوات ورتّب حصتك</p>
                 <div class="smart-board-zoom-controls" role="group" aria-label="تكبير مساحة السبورة">
                     <button id="boardZoomOutBtn" type="button" aria-label="تصغير السبورة" title="تصغير"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
                     <button id="boardFitBtn" type="button" title="إظهار السبورة كاملة" aria-label="ملاءمة السبورة للشاشة"><i class="fa-solid fa-compress" aria-hidden="true"></i><span id="boardZoomValue">ملاءمة</span></button>
@@ -358,7 +354,7 @@
                     <div class="smart-board-general-settings">
                         <label class="smart-board-field">نسبة العرض
                             <select id="boardAspectRatio">
-                                <option value="auto">تلقائية</option>
+                                <option value="auto">ملء مساحة الشاشة</option>
                                 <option value="16/9">16:9</option>
                                 <option value="4/3">4:3</option>
                             </select>

@@ -5,6 +5,7 @@ use App\AdPlacement;
 use App\Models\AdCampaign;
 use App\Models\QrCode;
 use App\Models\User;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 test('the qr tool presents an easy guest flow and all customization controls', function () {
@@ -52,18 +53,24 @@ test('the qr tool presents an easy guest flow and all customization controls', f
         ->assertSee('id="qrPreviewImage"', false)
         ->assertSee('id="qrPreviewEmptyState"', false)
         ->assertSee('ابدأ بكتابة المحتوى')
-        ->assertSee('لا يوجد شيء للمعاينة حتى الآن.')
+        ->assertSee('أضف رابطًا أو نصًا، وسيظهر رمزك هنا تلقائيًا.')
         ->assertDontSee('value="https://cmp-tch.com"', false)
         ->assertDontSee('id="qrAuthenticatedActions"', false)
         ->assertDontSee('id="qrMyCodesLink"', false)
-        ->assertDontSee('id="createNewQrLink"', false)
+        ->assertSee('id="createNewQrLink"', false)
         ->assertSee('id="generateQrBtn"', false)
         ->assertSee('id="saveQrButtonLabel"', false)
         ->assertSee('id="renameQrTitleBtn"', false)
         ->assertSee('تنزيل ومشاركة')
         ->assertSee('id="qrExportDialog"', false)
-        ->assertSee('id="guestCloudSaveCard"', false)
-        ->assertSee('حفظ هذا التصميم مجانًا')
+        ->assertSee('id="qrStudio"', false)
+        ->assertSee('id="qrMobilePreviewBtn"', false)
+        ->assertSee('id="qrFullscreenBtn"', false)
+        ->assertSee('data-tool-brand', false)
+        ->assertDontSee('id="siteHeader"', false)
+        ->assertDontSee('data-tool-page-header', false)
+        ->assertDontSee('<footer', false)
+        ->assertDontSee('id="backToTopBtn"', false)
         ->assertSee('PNG')
         ->assertSee('SVG');
 
@@ -72,7 +79,7 @@ test('the qr tool presents an easy guest flow and all customization controls', f
         ->assertSee(asset('assets/qr-templates/'.$templateNumber.'.png'), false));
 });
 
-test('top side and bottom campaigns appear in the qr tool', function () {
+test('the focused qr workspace excludes campaign distractions', function () {
     $campaigns = collect(AdPlacement::cases())->mapWithKeys(fn (AdPlacement $placement): array => [
         $placement->value => AdCampaign::factory()->create([
             'placement' => $placement,
@@ -85,10 +92,10 @@ test('top side and bottom campaigns appear in the qr tool', function () {
         ->assertDontSee('aria-label="إعلان', false);
 
     $campaigns->each(fn (AdCampaign $campaign) => $response
-        ->assertSee('href="'.$campaign->target_url.'"', false)
-        ->assertSee(route('ads.click', $campaign), false)
-        ->assertSee(route('ads.impression', $campaign), false)
-        ->assertSee(Storage::disk('public')->url($campaign->image_path), false));
+        ->assertDontSee('href="'.$campaign->target_url.'"', false)
+        ->assertDontSee(route('ads.click', $campaign), false)
+        ->assertDontSee(route('ads.impression', $campaign), false)
+        ->assertDontSee(Storage::disk('public')->url($campaign->image_path), false));
 });
 
 test('a saved qr can be reopened in the editor by its owner', function () {
@@ -101,7 +108,7 @@ test('a saved qr can be reopened in the editor by its owner', function () {
     $response = $this->actingAs($user)->get(route('tools.qr', ['qr' => $qrCode]));
 
     $response->assertSuccessful()
-        ->assertSee('حسابك جاهز للحفظ السحابي')
+        ->assertSee('data-tool-brand', false)
         ->assertSee('id="qrAuthenticatedActions"', false)
         ->assertSee('id="qrMyCodesLink"', false)
         ->assertSee('id="createNewQrLink"', false)
@@ -109,6 +116,10 @@ test('a saved qr can be reopened in the editor by its owner', function () {
         ->assertSee('رموزي')
         ->assertSee('جديد');
     $response->assertDontSee('id="qrDynamicAccountPrompt"', false);
+    if (getenv('QR_BROWSER_FIXTURES')) {
+        File::ensureDirectoryExists(storage_path('framework/testing/qr'));
+        File::put(storage_path('framework/testing/qr/saved.html'), $response->getContent());
+    }
     expect($response->viewData('qrConfig')['savedQrCode'])
         ->toMatchArray([
             'id' => $qrCode->id,

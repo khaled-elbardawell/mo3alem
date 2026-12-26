@@ -1,4 +1,5 @@
 import { downloadBlob, svgToPngBlob } from "./qr-downloads";
+import { setupBoardIcons } from "./smart-board/icons.js";
 
 const qrForm = document.getElementById("qrForm");
 
@@ -7,6 +8,27 @@ if (qrForm) {
   const configElement = document.getElementById("qrAppConfig");
   const config = JSON.parse(configElement?.dataset.config || "{}");
   const previewImage = document.getElementById("qrPreviewImage");
+  const studio = document.getElementById("qrStudio");
+  setupBoardIcons(studio, {
+    file: "M14 2H4v20h16V8l-6-6v6h6",
+    "floppy-disk": "M3 3h15l3 3v15H3V3m4 0v6h10V3M7 21v-8h10v8",
+    eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7m13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+    download: "M12 2v13m-5-5 5 5 5-5M3 16v6h18v-6",
+    "arrows-rotate": "M21 4v6h-6M3 20v-6h6M3 10a9 9 0 0 1 15-6m3 10a9 9 0 0 1-15 6",
+    wifi: "M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0m-10 4a5 5 0 0 1 6 0m-3 4h.01",
+    ban: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M6 6l12 12",
+    "circle-check": "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0m-14 0 3 3 7-7",
+    "circle-notch": "M21 12a9 9 0 1 1-9-9",
+    "mobile-screen": "M6 2h12v20H6V2m5 17h2",
+    "bezier-curve": "M3 12h4v4H3v-4m14 0h4v4h-4v-4M5 12a7 7 0 0 1 14 0M3 5h18M10 3h4v4h-4V3",
+    "user-plus": "M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 22v-3a7 7 0 0 1 12-5m5-5v8m-4-4h8",
+    "envelope-circle-check": "M21 10V4H3v14h9M3 4l9 7 9-7m1 13a5 5 0 1 1-10 0 5 5 0 0 1 10 0m-8 0 2 2 3-3",
+    "right-to-bracket": "M14 3h7v18h-7M3 12h13m-5-5 5 5-5 5",
+    check: "m4 12 5 5L20 6"
+  });
+  const settingsPanel = document.getElementById("qrSettings");
+  const mobilePreviewButton = document.getElementById("qrMobilePreviewBtn");
+  const fileMenu = document.getElementById("qrFileMenu");
   const previewLoader = document.getElementById("qrPreviewLoader");
   const previewEmptyState = document.getElementById("qrPreviewEmptyState");
   const previewWaitingBadge = document.getElementById("qrPreviewWaitingBadge");
@@ -39,8 +61,6 @@ if (qrForm) {
   const modeLockMessage = document.getElementById("qrModeLockMessage");
   const contentTypeGrid = document.getElementById("qrContentTypeGrid");
   const dynamicLockedState = document.getElementById("qrDynamicLockedState");
-  const guestCloudSaveCard = document.getElementById("guestCloudSaveCard");
-  const ribbonActions = document.getElementById("qrRibbonActions");
   const primaryActionButtons = [...document.querySelectorAll("[data-qr-primary-action]")];
   const primaryActionLabels = [...document.querySelectorAll("[data-qr-primary-label]")];
   const primaryActionIcons = [...document.querySelectorAll("[data-qr-primary-icon]")];
@@ -56,6 +76,8 @@ if (qrForm) {
   let savedQrCodesCount = Number(config.usage?.savedQrCodes) || 0;
   let renderTimer = null;
   let renderSequence = 0;
+  let renderController = null;
+  let scheduledStateKey = "";
   let pendingDynamicExport = false;
   const sidebarPanels = [...document.querySelectorAll("[data-qr-sidebar-panel]")];
   const sidebarTabs = [...document.querySelectorAll("[data-qr-sidebar-tab]")];
@@ -73,6 +95,9 @@ if (qrForm) {
     formStatus.textContent = message;
     formStatus.className = "min-h-5 text-sm font-bold";
     formStatus.classList.add(tone === "error" ? "text-red-700" : tone === "success" ? "text-emerald-700" : "text-slate-500");
+    const previewStatus = document.getElementById("qrPreviewStatus");
+    previewStatus.textContent = message;
+    previewStatus.className = `text-center text-xs font-bold ${tone === "error" ? "text-red-700" : "text-slate-500"}`;
   }
 
   function setSaveStatus(message = "", tone = "muted") {
@@ -113,8 +138,12 @@ if (qrForm) {
     sidebarTabs.forEach((tab) => {
       const isActive = tab.dataset.qrSidebarTab === panelName;
       tab.toggleAttribute("data-selected", isActive);
-      tab.setAttribute("aria-selected", String(isActive));
+      tab.setAttribute("aria-pressed", String(isActive));
     });
+    studio.dataset.mobileView = "settings";
+    mobilePreviewButton.removeAttribute("data-selected");
+    mobilePreviewButton.setAttribute("aria-pressed", "false");
+    settingsPanel.scrollTop = 0;
 
     const details = panelDetails[panelName];
     if (details) {
@@ -123,7 +152,7 @@ if (qrForm) {
     }
 
     if (scroll && window.matchMedia("(max-width: 1023px)").matches) {
-      document.querySelector('[aria-labelledby="qrSettingsTitle"]')?.scrollIntoView({ behavior: "smooth", block: "start" });
+      activePanel.querySelector('input:not([type="radio"]):not([type="hidden"]), textarea, select')?.focus({ preventScroll: true });
     }
   }
 
@@ -209,9 +238,6 @@ if (qrForm) {
     const hideSaveButton = requiresAccount || requiresVerification;
     saveButton.classList.toggle("hidden", hideSaveButton);
     saveButton.classList.toggle("inline-flex", !hideSaveButton);
-    ribbonActions?.classList.toggle("grid-cols-1", hideSaveButton);
-    ribbonActions?.classList.toggle("grid-cols-2", !hideSaveButton);
-    guestCloudSaveCard?.classList.toggle("lg:block", !dynamic);
   }
 
   function hasPreviewContent(state) {
@@ -527,6 +553,8 @@ if (qrForm) {
   }
 
   async function renderPreview({ track = false } = {}) {
+    window.clearTimeout(renderTimer);
+    renderController?.abort();
     const state = currentState();
     if (state.mode === "dynamic" && !currentQrCode) {
       showDynamicLockedPreview();
@@ -547,6 +575,10 @@ if (qrForm) {
     }
 
     const sequence = ++renderSequence;
+    const controller = new AbortController();
+    renderController = controller;
+    setPreviewReady(false);
+    previewWaitingLabel.textContent = "جارٍ التحديث";
     dynamicLockedState?.classList.add("hidden");
     dynamicLockedState?.classList.remove("grid");
     previewLoader.classList.remove("hidden");
@@ -558,7 +590,9 @@ if (qrForm) {
 
     try {
       await loadTemplateDataUrl(state.design.frame);
+      if (sequence !== renderSequence) return false;
       const response = await fetch(config.routes.render, {
+        signal: controller.signal,
         method: "POST",
         credentials: "same-origin",
         headers: {
@@ -590,17 +624,25 @@ if (qrForm) {
       persistDraft();
       return true;
     } catch (error) {
+      if (sequence !== renderSequence || error.name === "AbortError") return false;
+      showEmptyPreview();
       setStatus(error.message, "error");
-      previewLoader.classList.add("hidden");
-      previewLoader.classList.remove("grid");
-      if (!baseQrSvg) showEmptyPreview();
       return false;
     } finally {
-      generateButton.disabled = false;
+      if (renderController === controller) generateButton.disabled = false;
     }
   }
 
   function schedulePreview() {
+    const stateKey = JSON.stringify([currentState(), logoDataUrl]);
+    if (stateKey === scheduledStateKey) return;
+    scheduledStateKey = stateKey;
+    renderSequence += 1;
+    renderController?.abort();
+    renderController = null;
+    generateButton.disabled = false;
+    setPreviewReady(false);
+    previewWaitingLabel.textContent = "جارٍ التحديث";
     showRelevantPanels();
     updateColorLabels();
     updateContrastWarning();
@@ -823,11 +865,47 @@ if (qrForm) {
   qrForm.addEventListener("input", schedulePreview);
   qrForm.addEventListener("change", schedulePreview);
   sidebarTabs.forEach((tab) => tab.addEventListener("click", () => activateSidebarPanel(tab.dataset.qrSidebarTab)));
+  mobilePreviewButton.addEventListener("click", () => {
+    studio.dataset.mobileView = "preview";
+    sidebarTabs.forEach((tab) => {
+      tab.removeAttribute("data-selected");
+      tab.setAttribute("aria-pressed", "false");
+    });
+    mobilePreviewButton.setAttribute("data-selected", "");
+    mobilePreviewButton.setAttribute("aria-pressed", "true");
+    document.getElementById("qrPreviewPanel").scrollTop = 0;
+  });
+  document.getElementById("qrStartContentBtn").addEventListener("click", () => {
+    activateSidebarPanel("content");
+    qrForm.querySelector(`[data-content-panel="${selectedValue("content_type")}"] input, [data-content-panel="${selectedValue("content_type")}"] textarea`)?.focus();
+  });
+  document.addEventListener("click", (event) => {
+    if (!fileMenu.contains(event.target)) fileMenu.open = false;
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && fileMenu.open) {
+      fileMenu.open = false;
+      fileMenu.querySelector("summary").focus();
+    }
+  });
+  const fullscreenButton = document.getElementById("qrFullscreenBtn");
+  fullscreenButton.hidden = !document.fullscreenEnabled;
+  fullscreenButton.addEventListener("click", async () => {
+    fileMenu.open = false;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await studio.requestFullscreen();
+    } catch {
+      setStatus("تعذر ملء الشاشة. يمكنك متابعة العمل هنا.", "error");
+    }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    fullscreenButton.querySelector("span").textContent = document.fullscreenElement ? "إنهاء ملء الشاشة" : "ملء الشاشة";
+  });
   document.querySelectorAll("[data-open-qr-export]").forEach((button) => button.addEventListener("click", openExportFlow));
   saveButton.addEventListener("click", openSaveFlow);
   renameButton.addEventListener("click", openSaveFlow);
   document.getElementById("createNewQrLink")?.addEventListener("click", () => localStorage.removeItem(draftKey));
-  document.getElementById("guestSavePromptBtn")?.addEventListener("click", openSaveFlow);
   document.querySelectorAll("[data-qr-register-link], [data-qr-login-link]").forEach((link) => {
     link.addEventListener("click", () => persistDraft(true));
   });
@@ -891,6 +969,7 @@ if (qrForm) {
   async function initialize() {
     const draft = readDraft();
     hydrateState(currentQrCode || draft);
+    showRelevantPanels();
     syncQrTitleUi();
 
     if (currentQrCode?.logo_url) {

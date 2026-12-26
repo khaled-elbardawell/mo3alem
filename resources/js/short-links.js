@@ -1,6 +1,45 @@
 import { downloadBlob, svgToPngBlob } from "./qr-downloads";
+import { setupBoardIcons } from "./smart-board/icons";
 
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
+const studio = document.getElementById("shortLinkStudio");
+
+if (studio) {
+  setupBoardIcons(studio, {
+    "check": "m5 12 4 4L19 6",
+    "bolt": "m13 2-9 12h7l-1 8 10-12h-7l1-8",
+    "circle-info": "M12 11v6m0-10h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0",
+    "right-to-bracket": "M14 3h7v18h-7M3 12h13m-5-5 5 5-5 5",
+    "chart-column": "M3 3v18h18M7 17v-5m5 5V7m5 10V4",
+    "envelope-circle-check": "M3 5h18v12H3V5m0 0 9 7 9-7M14 20l3 3 5-6",
+    "arrow-up-from-bracket": "M12 16V2m-5 5 5-5 5 5M3 14v7h18v-7"
+  });
+  const fullscreen = studio.querySelector("[data-short-link-fullscreen]");
+  fullscreen.hidden = !document.fullscreenEnabled;
+  fullscreen.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await studio.requestFullscreen();
+    } catch (_) {
+      studio.querySelector("[data-short-link-workspace-status]").textContent = "تعذر فتح وضع ملء الشاشة في هذا المتصفح.";
+    }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    const active = document.fullscreenElement === studio;
+    const label = active ? "الخروج من ملء الشاشة" : "ملء الشاشة";
+    fullscreen.setAttribute("aria-label", label);
+    fullscreen.title = label;
+    fullscreen.querySelector("i").className = `fa-solid ${active ? "fa-compress" : "fa-expand"}`;
+  });
+}
+
+function updateResultLocation(id = null) {
+  if (!studio) return;
+  const url = new URL(window.location.href);
+  if (id) url.searchParams.set("short_link", id);
+  else url.searchParams.delete("short_link");
+  window.history.replaceState(null, "", url);
+}
 
 function firstError(payload, fallback) {
   return Object.values(payload?.errors || {}).flat()[0] || payload?.message || fallback;
@@ -56,6 +95,7 @@ function initializeQrCustomizer(tools) {
   let renderTimer = null;
   let previewObjectUrl = null;
   let savedDesign = "";
+  let previewRequest = 0;
 
   const currentDesign = () => ({
     style: customizer.querySelector("[data-qr-style]:checked")?.value || "classic",
@@ -96,6 +136,7 @@ function initializeQrCustomizer(tools) {
 
   const renderPreview = async () => {
     if (!tools.dataset.shortUrl || !tools.dataset.qrPreviewUrl) return;
+    const request = ++previewRequest;
 
     try {
       const response = await fetch(tools.dataset.qrPreviewUrl, {
@@ -119,13 +160,14 @@ function initializeQrCustomizer(tools) {
         })
       });
       const payload = await response.json().catch(() => ({}));
+      if (request !== previewRequest) return;
       if (!response.ok || !payload.svg) throw new Error(firstError(payload, "تعذرت معاينة رمز QR."));
 
       if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
       previewObjectUrl = URL.createObjectURL(new Blob([payload.svg], { type: "image/svg+xml" }));
       preview.src = previewObjectUrl;
     } catch (error) {
-      setFeedback(status, error.message, "error");
+      if (request === previewRequest) setFeedback(status, error.message, "error");
     }
   };
 
@@ -190,6 +232,8 @@ function initializeQrCustomizer(tools) {
   tools.applyQrDesign = applyDesign;
   tools.saveQrDesign = saveDesign;
   tools.resetQrPreview = () => {
+    window.clearTimeout(renderTimer);
+    previewRequest++;
     if (previewObjectUrl) {
       URL.revokeObjectURL(previewObjectUrl);
       previewObjectUrl = null;
@@ -205,26 +249,23 @@ function initializeShortLinkTools(tools) {
 
   tools.dataset.toolsInitialized = "true";
   const status = tools.querySelector("[data-short-link-status]");
-  const slugEditor = tools.querySelector("[data-short-link-slug-form]");
+  const slugEditor = tools.querySelector("[data-short-link-slug-dialog]");
   const qrCustomizer = tools.querySelector("[data-qr-customizer]");
   const slugToggle = tools.querySelector("[data-toggle-slug-editor]");
   const qrToggle = tools.querySelector("[data-toggle-qr-customizer]");
   const resultSection = tools.closest("[data-short-link-result]");
   const createForm = document.querySelector("[data-short-link-create]");
-  const panelIsHidden = (panel) => panel.hidden || panel.classList.contains("hidden");
-  const syncPageScroll = () => {
-    const panelOpen = !panelIsHidden(slugEditor) || !panelIsHidden(qrCustomizer);
-    document.documentElement.classList.toggle("overflow-hidden", panelOpen);
-  };
+  const panelIsHidden = (panel) => !panel?.open;
   const setPanelOpen = (panel, open) => {
-    panel.hidden = !open;
-    panel.classList.toggle("hidden", !open);
-    syncPageScroll();
+    if (!panel) return;
+    if (open && !panel.open) panel.showModal();
+    else if (!open && panel.open) panel.close();
   };
 
   tools.querySelectorAll("[data-copy-short-link]").forEach((button) => {
     button.addEventListener("click", async () => {
       const copied = await copyText(tools.dataset.shortUrl || "");
+      if (!copied) tools.querySelector("[data-short-url-output]")?.select();
       setFeedback(
         status,
         copied ? "تم نسخ الرابط المختصر." : "تعذر النسخ التلقائي؛ حدّد الرابط وانسخه يدويًا.",
@@ -232,6 +273,17 @@ function initializeShortLinkTools(tools) {
       );
     });
   });
+
+  if (typeof navigator.share === "function") {
+    tools.querySelector("[data-short-link-share-container]")?.classList.remove("hidden");
+    tools.querySelector("[data-share-short-link]")?.addEventListener("click", async () => {
+      try {
+        await navigator.share({ url: tools.dataset.shortUrl });
+      } catch (error) {
+        if (error.name !== "AbortError") setFeedback(status, "تعذرت المشاركة. يمكنك نسخ الرابط وإرساله.", "error");
+      }
+    });
+  }
 
   slugToggle?.addEventListener("click", () => {
     const opening = panelIsHidden(slugEditor);
@@ -258,6 +310,14 @@ function initializeShortLinkTools(tools) {
   qrToggle?.addEventListener("click", () => setQrCustomizerOpen(panelIsHidden(qrCustomizer)));
   tools.querySelector("[data-close-qr-customizer]")?.addEventListener("click", () => setQrCustomizerOpen(false));
 
+  for (const [panel, toggle] of [[slugEditor, slugToggle], [qrCustomizer, qrToggle]]) {
+    panel?.addEventListener("cancel", () => toggle?.setAttribute("aria-expanded", "false"));
+    panel?.addEventListener("close", () => toggle?.setAttribute("aria-expanded", "false"));
+    panel?.addEventListener("click", (event) => {
+      if (event.target === panel) panel.close();
+    });
+  }
+
   tools.querySelector("[data-create-another-short-link]")?.addEventListener("click", () => {
     closeSlugEditor();
     setQrCustomizerOpen(false);
@@ -265,16 +325,16 @@ function initializeShortLinkTools(tools) {
     createForm.hidden = false;
     createForm.classList.remove("hidden");
     createForm.reset();
+    createForm.querySelector('[data-creation-mode][value="automatic"]').checked = true;
+    createForm.querySelector("[data-short-link-destination]").value = "";
+    createForm.querySelector("[data-custom-alias-input]").value = "";
+    createForm.querySelector("[data-expiry-toggle]").checked = false;
+    createForm.querySelector("details").open = false;
     createForm.querySelector("[data-creation-mode]:checked")?.dispatchEvent(new Event("change", { bubbles: true }));
     createForm.querySelector("[data-expiry-toggle]")?.dispatchEvent(new Event("change", { bubbles: true }));
     createForm.querySelector("[data-short-link-create-status]").hidden = true;
     createForm.querySelector("[data-short-link-destination]")?.focus();
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    if (!panelIsHidden(slugEditor)) closeSlugEditor();
-    if (!panelIsHidden(qrCustomizer)) setQrCustomizerOpen(false);
+    updateResultLocation();
   });
 
   initializeQrCustomizer(tools);
@@ -334,6 +394,7 @@ async function applyShortLinkResult(result, message, { copy = false } = {}) {
   managementLink.href = result.management_url;
   managementLink.hidden = false;
   resultSection.hidden = false;
+  updateResultLocation(result.id);
   const createForm = document.querySelector("[data-short-link-create]");
   if (createForm) {
     createForm.hidden = true;
@@ -350,6 +411,9 @@ async function applyShortLinkResult(result, message, { copy = false } = {}) {
     feedback = copied ? `${message} وتم نسخه.` : `${message} انسخه من الحقل الظاهر.`;
   }
   setFeedback(resultSection.querySelector("[data-short-link-status]"), feedback);
+  if (!resultSection.querySelector("dialog[open]")) resultSection.focus({ preventScroll: true });
+  const workspace = document.querySelector("[data-short-link-workspace]");
+  if (workspace) workspace.scrollTop = 0;
 }
 
 function saveFormDraft(form) {
@@ -360,7 +424,8 @@ function saveFormDraft(form) {
     sessionStorage.setItem(key, JSON.stringify({
       destination_url: form.querySelector("[data-short-link-destination]")?.value || "",
       creation_mode: form.querySelector("[data-creation-mode]:checked")?.value || "automatic",
-      custom_alias: form.querySelector("[data-custom-alias-input]")?.value || ""
+      custom_alias: form.querySelector("[data-custom-alias-input]")?.value || "",
+      expires_at: form.querySelector("[data-expiry-toggle]")?.checked ? form.querySelector("[data-expiry-input]")?.value || "" : ""
     }));
   } catch (_) {
     // The form still works when storage is unavailable.
@@ -393,6 +458,7 @@ document.querySelectorAll("[data-short-link-create]").forEach((form) => {
     const enabled = expiryToggle.checked;
     expiryFields.hidden = !enabled;
     expiryInput.disabled = !enabled;
+    expiryInput.required = enabled;
     if (!enabled) expiryInput.value = "";
   };
 
@@ -403,6 +469,9 @@ document.querySelectorAll("[data-short-link-create]").forEach((form) => {
       const mode = modeInputs.find((input) => input.value === draft.creation_mode);
       if (mode) mode.checked = true;
       customAliasInput.value = draft.custom_alias || "";
+      expiryToggle.checked = Boolean(draft.expires_at);
+      expiryInput.value = draft.expires_at || "";
+      if (expiryToggle.checked) expiryToggle.closest("details").open = true;
       if (canCreate) setFeedback(status, "استعدنا الرابط الذي أدخلته قبل تسجيل الدخول.");
     }
   } catch (_) {
@@ -469,10 +538,12 @@ document.querySelectorAll("[data-short-link-slug-form]").forEach((form) => {
   const saveButton = form.querySelector("[data-save-short-link-slug]");
   const resultSection = form.closest("[data-short-link-result]");
   const status = resultSection?.querySelector("[data-short-link-status]");
+  const slugStatus = form.querySelector("[data-slug-status]");
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     saveButton.disabled = true;
+    if (slugStatus) slugStatus.hidden = true;
     saveButton.textContent = "جارٍ الحفظ...";
 
     try {
@@ -496,7 +567,7 @@ document.querySelectorAll("[data-short-link-slug-form]").forEach((form) => {
       await applyShortLinkResult(payload.data, payload.message, { copy: true });
       resultSection.querySelector("[data-short-link-tools]")?.closeSlugEditor?.();
     } catch (error) {
-      setFeedback(status, error.message, "error");
+      setFeedback(slugStatus || status, error.message, "error");
     } finally {
       saveButton.disabled = false;
       saveButton.textContent = "حفظ ونسخ";

@@ -10,10 +10,7 @@
         <div id="wheel" data-mobile-view="wheel">
             <header class="wheel-toolbar relative z-30 shrink-0 border-b border-slate-200 bg-white px-3 py-2 sm:px-5" aria-label="شريط أداة العجلة">
                 <div class="mx-auto flex w-full max-w-[1600px] flex-wrap items-center gap-1 sm:gap-2">
-                    <a class="inline-flex min-h-12 items-center gap-3 rounded-xl px-2 font-black text-violet-800 hover:bg-violet-50" href="{{ route('home') }}" aria-label="العودة إلى الرئيسية">
-                        <img class="size-11 object-contain" src="{{ asset('assets/icon.png') }}" alt="" />
-                        <span class="hidden border-r border-slate-200 pr-3 text-sm text-slate-600 sm:inline">الأدوات <span class="mx-1 text-slate-300">/</span> <strong class="text-violet-700">عجلة الأسماء</strong></span>
-                    </a>
+                    <x-public.tool-brand title="عجلة الأسماء" />
                     <div class="min-w-0 flex-1"></div>
                     <button class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-bold text-slate-600 hover:bg-slate-50" type="button" id="toolbarFullscreenBtn" aria-label="ملء الشاشة" title="ملء الشاشة"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" /></svg><span class="hidden sm:inline">ملء الشاشة</span></button>
                     <button class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-bold text-slate-600 hover:bg-slate-50" type="button" id="toolbarSoundBtn" aria-label="كتم الصوت" title="كتم الصوت" aria-pressed="false"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4Z" /><path data-sound-waves d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" /><path data-sound-muted class="hidden" d="m16 9 6 6m0-6-6 6" /></svg><span class="hidden sm:inline">الصوت</span></button>

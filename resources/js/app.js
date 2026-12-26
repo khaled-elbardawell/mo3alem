@@ -1,7 +1,7 @@
 import "./campaigns/tracking.js";
 if (document.getElementById("qrForm")) import("./qr-tool.js");
 if (document.getElementById("certificateAppConfig")) import("./certificate-tool.js");
-if (document.querySelector("[data-short-link-create], [data-short-link-tools]")) import("./short-links.js");
+if (document.querySelector("#shortLinkStudio, [data-short-link-create], [data-short-link-tools]")) import("./short-links.js");
 if (document.querySelector("[data-tool-directory]")) import("./home/index.js");
 if (document.querySelector("[data-teacher-workspace]")) import("./common/teacher-workspace.js");
 

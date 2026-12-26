@@ -47,6 +47,8 @@ test("the whole board fits phone tablet desktop and short landscape viewports", 
     assert.ok(size.height * size.scale <= height + 0.01);
     assert.ok(size.width >= 960);
     assert.ok(size.height >= 600);
+    assert.ok(Math.abs(size.width * size.scale - width) < 0.01);
+    assert.ok(Math.abs(size.height * size.scale - height) < 0.01);
   }
 });
 
@@ -60,7 +62,7 @@ test("board zoom is bounded and honors fixed aspect ratios", () => {
   assert.equal(standard.width / standard.height, 4 / 3);
 });
 
-test("successful board saves use the top status without a duplicate toast", () => {
+test("successful board saves use the file menu status without a duplicate toast", () => {
   assert.match(boardInterfaceSource, /elements\.status\.textContent = "تم الحفظ على حسابك"/);
   assert.doesNotMatch(boardInterfaceSource, /notify\("تم حفظ السبورة\."\)/);
 });

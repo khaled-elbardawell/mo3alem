@@ -128,7 +128,14 @@ async function setupBoard(root) {
   const fileMenu = document.getElementById("boardFileMenu");
   fileMenu.addEventListener("click", (event) => { if (event.target.closest("button")) fileMenu.open = false; });
   document.addEventListener("click", (event) => { if (!fileMenu.contains(event.target)) fileMenu.open = false; });
-  new ResizeObserver(resizeViewport).observe(stageShell);
+  let viewportResizeFrame = null;
+  new ResizeObserver(() => {
+    if (viewportResizeFrame !== null) return;
+    viewportResizeFrame = requestAnimationFrame(() => {
+      viewportResizeFrame = null;
+      resizeViewport();
+    });
+  }).observe(stageShell);
 
   elements.dock.querySelectorAll("[data-add-widget]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -377,7 +384,9 @@ async function setupBoard(root) {
   }
 
   function resizeViewport() {
-    const size = boardViewport(stageShell.clientWidth - 24, stageShell.clientHeight - 24, presentation ? null : zoom, elements.stage.style.aspectRatio || "auto");
+    const bounds = stageShell.getBoundingClientRect();
+    const size = boardViewport(Math.floor(bounds.width), Math.floor(bounds.height), presentation ? null : zoom, elements.stage.style.aspectRatio || "auto");
+    stageShell.classList.toggle("is-zoomed", size.scale > size.fit + 0.001);
     viewportScale = size.scale;
     viewportFit = size.fit;
     viewport.style.width = `${size.width * size.scale}px`;
@@ -1365,7 +1374,8 @@ async function setupBoard(root) {
     renderSelection();
     updateEmptyState();
     resizeViewport();
-    (presentation ? document.getElementById("exitPresentationBtn") : document.getElementById("presentationModeBtn")).focus();
+    if (presentation) stageShell.scrollTo(0, 0);
+    (presentation ? document.getElementById("exitPresentationBtn") : document.getElementById("presentationModeBtn")).focus({ preventScroll: true });
   }
 
   async function toggleFullscreen() {
@@ -1436,9 +1446,6 @@ async function setupBoard(root) {
   function setInteractionMode(mode) {
     interactionMode = mode === "draw" && !presentation ? "draw" : "move";
     root.dataset.interactionMode = interactionMode;
-    document.getElementById("boardModeHint").textContent = interactionMode === "draw"
-      ? "وضع الرسم · ارسم بالقلم أو اللمس، وEsc للتحريك"
-      : "حرّك الأدوات ورتّب حصتك · انقر مرتين للتعديل";
     updateEmptyState();
     if (interactionMode === "draw") selectedId = null;
 

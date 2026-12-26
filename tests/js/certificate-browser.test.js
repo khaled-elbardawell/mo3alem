@@ -15,6 +15,51 @@ before(async () => {
 });
 after(async () => { await browser?.close(); });
 
+test("wheel certificates board and QR share matching responsive header branding", async () => {
+  for (const width of [320, 844, 1366]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    let reference;
+    try {
+      for (const tool of ["wheel", "certificates", "smart-board", "qr"]) {
+        await page.goto(new URL(`/tools/${tool}`, baseUrl).href, { waitUntil: "networkidle" });
+        await page.addStyleTag({ content: ".phpdebugbar { display: none !important; }" });
+        const brand = page.locator("header [data-tool-brand]");
+        assert.equal(await brand.count(), 1);
+        const dimensions = await brand.evaluate((node) => {
+          const style = getComputedStyle(node);
+          const logo = node.querySelector("img").getBoundingClientRect();
+          const title = node.querySelector("[data-tool-brand-title]");
+          const titleStyle = getComputedStyle(title);
+          return { font: style.fontFamily, weight: style.fontWeight, gap: style.gap, padding: style.paddingInline,
+            minHeight: style.minHeight, radius: style.borderRadius, logoWidth: logo.width, logoHeight: logo.height,
+            titleDisplay: titleStyle.display, titleSize: titleStyle.fontSize, titleColor: titleStyle.color,
+            divider: titleStyle.borderRightWidth };
+        });
+        reference ||= dimensions;
+        assert.deepEqual(dimensions, reference, `${tool} at ${width}px`);
+        assert.equal(dimensions.logoWidth, width < 1024 ? 32 : 44);
+        assert.equal(dimensions.titleDisplay === "none", width < 640);
+        const box = await brand.boundingBox();
+        assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= width);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        if (tool === "smart-board") {
+          assert.equal(await page.locator("#boardTitleInput").isVisible(), false);
+          await page.locator("#boardFileMenu summary").click();
+          const title = await page.locator("#boardTitleInput").boundingBox();
+          assert.ok(title.width >= 120 && title.x >= 0 && title.x + title.width <= width);
+          await page.locator("#boardTitleInput").fill("حصة العلوم");
+          assert.equal(await page.locator("#boardTitleInput").inputValue(), "حصة العلوم");
+          await page.locator("#boardFileMenu summary").click();
+        }
+        await page.screenshot({ path: `${artifactDirectory}/brand-${tool}-${width}.png` });
+      }
+      assert.deepEqual(errors, []);
+    } finally { await page.close(); }
+  }
+});
+
 async function openEditor(viewport = { width: 1366, height: 900 }, teacher = false, classroomHandler = null) {
   const page = await browser.newPage({ viewport, reducedMotion: "reduce" });
   page.setDefaultTimeout(12000);
@@ -192,7 +237,7 @@ test("certificate icons stay single with external icon CSS and the heading stays
       }
     };
     await checkIcons();
-    assert.match(await page.locator("#certificateRibbon h1").textContent(), /الأدوات.*إنشاء الشهادات/s);
+    assert.match(await page.locator("#certificateRibbon [data-tool-brand-title]").textContent(), /الأدوات.*إنشاء الشهادات/s);
     assert.equal(await page.locator("#certificateRibbon #certificateSaveIndicator, #certificateRibbon #certificateWorkingTitle, #certificateRibbon h1 i").count(), 0);
     await page.locator("#addCertificateTextBtn").click();
     await page.locator(".certificate-element-actions.is-visible [data-certificate-element-action] svg").first().waitFor();

@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers\Site;
 
-use App\AdPlacement;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\QrCodeResource;
 use App\Models\QrCode;
 use App\Models\QrTemplate;
 use App\SeoPage;
-use App\Services\AdCampaignSelector;
 use App\Services\MetricService;
 use App\Services\SeoManager;
 use App\Services\VisitorIdentity;
@@ -22,7 +20,6 @@ class QrToolController extends Controller
 {
     public function __invoke(
         Request $request,
-        AdCampaignSelector $ads,
         MetricService $metrics,
         SeoManager $seoManager,
         VisitorIdentity $visitors,
@@ -39,11 +36,6 @@ class QrToolController extends Controller
         }
 
         $seo = $seoManager->forPage(SeoPage::Qr);
-        $campaigns = [
-            'top' => $ads->select(AdPlacement::Top),
-            'side' => $ads->select(AdPlacement::Side),
-            'bottom' => $ads->select(AdPlacement::Bottom),
-        ];
         $templates = QrTemplate::query()->active()->ordered()->get();
         $savedTemplateKey = data_get($loadedQrCode?->design, 'frame');
 
@@ -81,6 +73,6 @@ class QrToolController extends Controller
             'csrfToken' => csrf_token(),
         ];
 
-        return view('public.tools.qr', compact('seo', 'campaigns', 'qrConfig'));
+        return view('public.tools.qr', compact('seo', 'qrConfig'));
     }
 }

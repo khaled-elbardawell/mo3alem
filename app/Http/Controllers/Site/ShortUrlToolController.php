@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers\Site;
 
-use App\AdPlacement;
 use App\Http\Controllers\Controller;
 use App\SeoPage;
-use App\Services\AdCampaignSelector;
 use App\Services\MetricService;
 use App\Services\SeoManager;
 use App\Services\VisitorIdentity;
@@ -21,7 +19,6 @@ class ShortUrlToolController extends Controller
      */
     public function __invoke(
         Request $request,
-        AdCampaignSelector $ads,
         MetricService $metrics,
         SeoManager $seoManager,
         VisitorIdentity $visitors,
@@ -36,12 +33,7 @@ class ShortUrlToolController extends Controller
         }
 
         $seo = $seoManager->forPage(SeoPage::ShortUrl);
-        $campaigns = [
-            'top' => $ads->select(AdPlacement::Top),
-            'side' => $ads->select(AdPlacement::Side),
-            'bottom' => $ads->select(AdPlacement::Bottom),
-        ];
 
-        return view('public.tools.short-url', compact('seo', 'campaigns', 'shortLink'));
+        return view('public.tools.short-url', compact('seo', 'shortLink'));
     }
 }

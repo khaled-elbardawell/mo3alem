@@ -17,8 +17,8 @@
         <header class="certificate-topbar" id="certificateRibbon" aria-label="شريط أداة الشهادات">
             <div class="certificate-topbar-inner">
                 <div class="certificate-identity">
-                    <a class="certificate-home" href="{{ route('home') }}" aria-label="العودة إلى الرئيسية" title="العودة إلى الرئيسية"><img src="{{ asset('assets/icon.png') }}" alt="" width="44" height="44"></a>
-                    <h1 class="certificate-tool-title"><span class="text-slate-500">الأدوات <span class="mx-1 text-slate-300" aria-hidden="true">/</span></span> إنشاء الشهادات</h1>
+                    <x-public.tool-brand title="إنشاء الشهادات" />
+                    <h1 class="sr-only">إنشاء الشهادات</h1>
                 </div>
                 <div class="certificate-topbar-actions" id="certificateRibbonScroller">
                     <a class="certificate-topbar-action" id="createNewCertificateLink" href="{{ route('tools.certificates') }}"><i class="fa-regular fa-file" aria-hidden="true"></i> جديد</a>

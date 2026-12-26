@@ -1,18 +1,8 @@
-@extends('layouts.public', ['activeNavigation' => 'tools'])
+@extends('layouts.app', ['immersive' => true, 'fullWidth' => true])
+
+@section('htmlClass', 'short-link-page')
 
 @section('content')
-    <x-public.tool-page-header
-        title="أداة اختصار الروابط"
-        description="اختصر رابطك خلال ثوانٍ، خصّص عنوانه عند الحاجة، وأنشئ له رمز QR جاهزًا للمشاركة."
-        current="اختصار الروابط"
-        icon="fa-link" />
-
-    @if($campaigns['top'])
-        <section class="mx-auto w-[min(calc(100%_-_2rem),1040px)] py-6">
-            <x-public.advertisement :campaign="$campaigns['top']" />
-        </section>
-    @endif
-
     @php
         $shortUrl = $shortLink ? route('short-links.redirect', $shortLink->slug) : '';
         $qrUrl = $shortLink ? route('short-links.qr', $shortLink) : '';
@@ -26,19 +16,27 @@
         $qrDesign = $shortLink?->resolvedQrDesign() ?? \App\Models\ShortLink::DEFAULT_QR_DESIGN;
     @endphp
 
-    <section class="mx-auto w-[min(calc(100%_-_2rem),1180px)] py-8 sm:py-12">
-        <div @class(['grid items-start gap-6', 'lg:grid-cols-[minmax(0,1fr)_260px]' => $campaigns['side']])>
-            <div>
-                <div class="overflow-hidden rounded-[2rem] border border-violet-100 bg-white shadow-[0_24px_70px_rgba(76,29,149,0.1)]">
-                    <div class="border-b border-slate-100 bg-linear-to-l from-violet-50 via-white to-indigo-50 px-5 py-7 text-center sm:px-10 sm:py-9">
-                        <span class="mx-auto grid size-13 place-items-center rounded-2xl bg-violet-700 text-xl text-white shadow-lg shadow-violet-700/20">
-                            <i class="fa-solid fa-link" aria-hidden="true"></i>
-                        </span>
-                        <h2 class="mt-4 text-2xl font-black text-[#111a35] sm:text-3xl">رابط أقصر في خطوة واحدة</h2>
-                        <p class="mx-auto mt-2 max-w-xl text-sm font-medium leading-7 text-slate-500 sm:text-base">ألصق الرابط، اختر الطريقة التي تناسبك، وسننشئه وننسخه مباشرة.</p>
+    <div class="short-link-studio" id="shortLinkStudio">
+        <header class="short-link-topbar" aria-label="شريط أداة اختصار الروابط">
+            <x-public.tool-brand title="اختصار الروابط" />
+            <span class="min-w-0 truncate text-sm font-black text-slate-700 sm:hidden">اختصار الروابط</span>
+            <nav class="ms-auto flex shrink-0 items-center gap-2" aria-label="خيارات الأداة">
+                @auth
+                    <a class="short-link-header-button" href="{{ route('dashboard', ['section' => 'links']) }}" aria-label="روابطي"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span class="hidden sm:inline">روابطي</span></a>
+                @endauth
+                <button class="short-link-header-button" type="button" data-short-link-fullscreen aria-label="ملء الشاشة" title="ملء الشاشة"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
+            </nav>
+        </header>
+        <section class="short-link-workspace" data-short-link-workspace aria-label="مساحة اختصار الروابط">
+            <div class="short-link-content">
+                <div class="mb-6 flex items-start gap-3 sm:mb-8">
+                    <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-violet-100 text-xl text-violet-700"><i class="fa-solid fa-link" aria-hidden="true"></i></span>
+                    <div>
+                        <h1 class="text-xl font-black text-slate-900 sm:text-2xl">رابط أقصر، مشاركة أسهل</h1>
+                        <p class="mt-1 text-sm font-medium leading-6 text-slate-500">ألصق رابطك، اختصره، وشاركه في ثوانٍ.</p>
                     </div>
-
-                    <div class="p-5 sm:p-8 lg:p-10" data-short-link-workspace>
+                </div>
+                <div class="short-link-card">
                         @auth
                             @unless(auth()->user()->hasVerifiedEmail())
                                 <div class="mx-auto max-w-2xl rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center text-amber-950">
@@ -63,25 +61,38 @@
                                 <input type="hidden" name="is_active" value="1">
 
                                 @guest
-                                    <div class="mb-5 flex items-start gap-3 rounded-2xl border border-violet-100 bg-violet-50/70 p-4 text-sm font-bold leading-6 text-violet-900">
+                                    <div class="mb-5 flex items-start gap-3 rounded-xl bg-violet-50 px-4 py-3 text-xs font-bold leading-6 text-violet-900">
                                         <i class="fa-solid fa-circle-info mt-1 text-violet-600" aria-hidden="true"></i>
-                                        <p>أدخل الرابط أولًا، وسنحفظه لك أثناء تسجيل الدخول حتى لا تعيد كتابته.</p>
+                                        <p>جهّز رابطك الآن. سجّل الدخول لإنشائه وحفظه في حسابك.</p>
                                     </div>
                                 @endguest
 
-                                <fieldset>
-                                    <legend class="mb-3 text-sm font-black text-slate-800">كيف تريد إنشاء الرابط؟</legend>
+                                <div class="grid gap-4">
+                                    <label class="grid gap-2" for="short-link-destination">
+                                        <span class="text-sm font-black text-slate-800">ألصق الرابط الطويل هنا</span>
+                                        <span class="flex min-h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-violet-500 focus-within:ring-4 focus-within:ring-violet-100">
+                                            <i class="fa-solid fa-link shrink-0 text-slate-400" aria-hidden="true"></i>
+                                            <input id="short-link-destination" class="min-h-12 w-full min-w-0 text-left text-base font-semibold text-slate-900 outline-none placeholder:font-medium placeholder:text-slate-400" type="url" name="destination_url" value="{{ old('destination_url') }}" maxlength="2048" dir="ltr" inputmode="url" autocomplete="url" placeholder="https://example.com/lesson" autocapitalize="none" spellcheck="false" required data-short-link-destination>
+                                        </span>
+                                    </label>
+                                    @error('destination_url')
+                                        <p class="text-sm font-bold text-red-700">{{ $message }}</p>
+                                    @enderror
+
+                                </div>
+                                <fieldset class="mt-5">
+                                    <legend class="mb-3 text-sm font-black text-slate-800">شكل الرابط المختصر</legend>
                                     <div class="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5" role="radiogroup" aria-label="طريقة إنشاء الرابط">
                                         <label class="cursor-pointer">
                                             <input class="peer sr-only" type="radio" name="creation_mode" value="automatic" @checked($creationMode === 'automatic') data-creation-mode>
-                                            <span class="flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-sm font-black text-slate-600 transition peer-checked:bg-white peer-checked:text-violet-800 peer-checked:shadow-sm peer-focus-visible:ring-4 peer-focus-visible:ring-violet-200">
+                                            <span class="flex min-h-12 items-center justify-center gap-2 rounded-xl px-2 text-xs font-black text-slate-600 transition peer-checked:bg-white peer-checked:text-violet-800 peer-checked:shadow-sm peer-focus-visible:ring-4 peer-focus-visible:ring-violet-200 sm:px-3 sm:text-sm">
                                                 <i class="fa-solid fa-bolt" aria-hidden="true"></i>
                                                 تلقائي وسريع
                                             </span>
                                         </label>
                                         <label class="cursor-pointer">
                                             <input class="peer sr-only" type="radio" name="creation_mode" value="custom" @checked($creationMode === 'custom') data-creation-mode>
-                                            <span class="flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-sm font-black text-slate-600 transition peer-checked:bg-white peer-checked:text-violet-800 peer-checked:shadow-sm peer-focus-visible:ring-4 peer-focus-visible:ring-violet-200">
+                                            <span class="flex min-h-12 items-center justify-center gap-2 rounded-xl px-2 text-xs font-black text-slate-600 transition peer-checked:bg-white peer-checked:text-violet-800 peer-checked:shadow-sm peer-focus-visible:ring-4 peer-focus-visible:ring-violet-200 sm:px-3 sm:text-sm">
                                                 <i class="fa-solid fa-pen" aria-hidden="true"></i>
                                                 رابط مخصص
                                             </span>
@@ -89,18 +100,7 @@
                                     </div>
                                 </fieldset>
 
-                                <div class="mt-5 grid gap-4">
-                                    <label class="grid gap-2" for="short-link-destination">
-                                        <span class="text-sm font-black text-slate-800">الرابط الطويل</span>
-                                        <span class="flex min-h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-violet-500 focus-within:ring-4 focus-within:ring-violet-100">
-                                            <i class="fa-solid fa-link shrink-0 text-slate-400" aria-hidden="true"></i>
-                                            <input id="short-link-destination" class="min-h-12 w-full min-w-0 text-left text-base font-semibold text-slate-900 outline-none placeholder:font-medium placeholder:text-slate-400" type="url" name="destination_url" value="{{ old('destination_url') }}" maxlength="2048" dir="ltr" inputmode="url" autocomplete="url" placeholder="https://example.com/very-long-link" required data-short-link-destination>
-                                        </span>
-                                    </label>
-                                    @error('destination_url')
-                                        <p class="text-sm font-bold text-red-700">{{ $message }}</p>
-                                    @enderror
-
+                                <div class="mt-4">
                                     <div class="grid gap-2" data-custom-alias-fields @if($creationMode !== 'custom') hidden @endif>
                                         <label class="text-sm font-black text-slate-800" for="short-link-custom-alias">المقطع المخصص</label>
                                         <div class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition focus-within:border-violet-500 focus-within:ring-4 focus-within:ring-violet-100 sm:flex-row" dir="ltr">
@@ -154,7 +154,7 @@
                         @endif
 
                         @if($canCreate)
-                            <section class="mx-auto max-w-4xl" data-short-link-result @if(! $shortLink) hidden @endif>
+                            <section class="mx-auto max-w-4xl" tabindex="-1" aria-label="الرابط جاهز للمشاركة" data-short-link-result @if(! $shortLink) hidden @endif>
                                 <div
                                     data-short-link-tools
                                     data-short-url="{{ $shortUrl }}"
@@ -164,10 +164,10 @@
                                     data-filename="{{ $shortLink ? 'muallem-'.$shortLink->slug : 'muallem-short-link' }}">
                                     <div class="rounded-3xl border border-emerald-200 bg-emerald-50/60 p-5 sm:p-7">
                                         <div class="flex items-start gap-3">
-                                            <span class="grid size-10 shrink-0 place-items-center rounded-full bg-emerald-600 text-white"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+                                            <span class="grid size-11 shrink-0 place-items-center rounded-full bg-emerald-600 text-white"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
                                             <div>
                                                 <h3 class="text-lg font-black text-emerald-950">رابطك جاهز</h3>
-                                                <p class="text-sm font-medium text-emerald-700">تم إنشاؤه، ويمكنك نسخه أو تخصيصه من هنا.</p>
+                                                <p class="text-sm font-medium text-emerald-700">انسخه وأرسله لطلابك، أو شاركه كرمز QR.</p>
                                             </div>
                                         </div>
 
@@ -177,9 +177,12 @@
                                             <button class="inline-flex min-h-13 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-6 font-black text-white transition hover:bg-violet-800" type="button" data-copy-short-link><i class="fa-regular fa-copy" aria-hidden="true"></i>نسخ</button>
                                         </div>
 
+                                        <div class="mt-3 hidden" data-short-link-share-container>
+                                            <button class="short-link-header-button w-full" type="button" data-share-short-link><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i>مشاركة الرابط</button>
+                                        </div>
                                         <div class="mt-4 grid gap-2 sm:grid-cols-3">
-                                            <button class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 text-sm font-black text-slate-700 transition hover:border-violet-300 hover:text-violet-800" type="button" data-toggle-slug-editor aria-expanded="false"><i class="fa-solid fa-pen" aria-hidden="true"></i>تعديل الرابط</button>
-                                            <button class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 text-sm font-black text-slate-700 transition hover:border-violet-300 hover:text-violet-800" type="button" data-toggle-qr-customizer aria-expanded="false"><i class="fa-solid fa-qrcode" aria-hidden="true"></i>تخصيص QR</button>
+                                            <button class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 text-sm font-black text-slate-700 transition hover:border-violet-300 hover:text-violet-800" type="button" data-toggle-slug-editor aria-controls="shortLinkSlugDialog" aria-expanded="false"><i class="fa-solid fa-pen" aria-hidden="true"></i>تعديل الرابط</button>
+                                            <button class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 text-sm font-black text-slate-700 transition hover:border-violet-300 hover:text-violet-800" type="button" data-toggle-qr-customizer aria-controls="shortLinkQrDialog" aria-expanded="false"><i class="fa-solid fa-qrcode" aria-hidden="true"></i>تنزيل QR</button>
                                             <a class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 text-sm font-black text-slate-700 transition hover:border-violet-300 hover:text-violet-800" href="{{ $managementUrl ?: '#' }}" @if(! $shortLink) hidden @endif data-short-link-management><i class="fa-solid fa-chart-column" aria-hidden="true"></i>الإدارة والإحصائيات</a>
                                         </div>
 
@@ -188,41 +191,44 @@
                                             اختصار رابط جديد
                                         </button>
 
-                                        <form class="fixed inset-0 z-100 grid items-end bg-slate-950/45 sm:justify-items-end" method="POST" action="{{ $updateSlugUrl }}" data-short-link-slug-form role="dialog" aria-modal="true" aria-labelledby="short-link-slug-title" hidden novalidate>
+                                        <dialog class="short-link-dialog short-link-slug-dialog" id="shortLinkSlugDialog" aria-labelledby="short-link-slug-title" data-short-link-slug-dialog>
+                                        <form method="POST" action="{{ $updateSlugUrl }}" data-short-link-slug-form>
                                             @csrf
                                             @method('PATCH')
-                                            <div class="max-h-[85vh] w-full overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:h-full sm:max-h-none sm:w-[430px] sm:rounded-none sm:p-7">
+                                            <div class="p-5 sm:p-7">
                                                 <div class="flex items-start justify-between gap-4">
                                                     <div>
                                                         <h3 class="text-xl font-black text-slate-900" id="short-link-slug-title">تعديل الرابط</h3>
-                                                        <p class="mt-1 text-sm font-medium text-slate-500">اختر مقطعًا قصيرًا وسهل التذكّر.</p>
+                                                        <p class="mt-1 text-sm font-medium text-slate-500">تغيير المقطع يوقف الرابط السابق. شارك الرابط الجديد بعد الحفظ.</p>
                                                     </div>
-                                                    <button class="grid size-10 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-500 hover:text-violet-700" type="button" data-close-slug-editor aria-label="إغلاق تعديل الرابط"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                                                    <button class="grid size-11 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-500 hover:text-violet-700" type="button" data-close-slug-editor aria-label="إغلاق تعديل الرابط"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                                                 </div>
                                                 <input type="hidden" name="version" value="{{ $shortLink?->version }}" data-short-link-version>
                                                 <label class="mt-7 block text-sm font-black text-slate-800" for="short-link-slug">المقطع الجديد</label>
                                                 <div class="mt-2 flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 focus-within:border-violet-500 focus-within:ring-3 focus-within:ring-violet-100" dir="ltr">
                                                     <span class="flex min-h-12 items-center border-b border-slate-100 bg-slate-50 px-3 text-sm font-bold text-slate-500">{{ $shortUrlPrefix }}</span>
-                                                    <input id="short-link-slug" class="min-h-12 min-w-0 px-3 text-left font-black text-slate-900 outline-none" type="text" name="slug" value="{{ $shortLink?->slug }}" maxlength="50" autocomplete="off" autocapitalize="none" spellcheck="false" required data-short-link-slug>
+                                                    <input id="short-link-slug" class="min-h-12 min-w-0 px-3 text-left font-black text-slate-900 outline-none" type="text" name="slug" value="{{ $shortLink?->slug }}" minlength="4" maxlength="50" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" autocomplete="off" autocapitalize="none" spellcheck="false" required data-short-link-slug>
                                                 </div>
+                                                <p class="mt-3 hidden rounded-xl border p-3 text-sm font-bold" data-slug-status role="alert"></p>
                                                 <button class="mt-5 min-h-12 w-full rounded-xl bg-slate-900 px-5 font-black text-white transition hover:bg-slate-800 disabled:opacity-60" type="submit" data-save-short-link-slug>حفظ ونسخ</button>
                                             </div>
                                         </form>
+                                        </dialog>
 
                                         <div class="mt-4 hidden rounded-2xl border px-4 py-3 text-sm font-bold" data-short-link-status role="status" aria-live="polite"></div>
                                     </div>
 
-                                    <section class="fixed inset-0 z-100 flex items-end bg-slate-950/45 sm:justify-end" data-qr-customizer role="dialog" aria-modal="true" aria-labelledby="short-link-qr-title" hidden>
-                                        <div class="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-slate-50 p-5 shadow-2xl sm:h-full sm:max-h-none sm:w-[min(780px,92vw)] sm:rounded-none sm:p-7">
-                                        <div class="flex items-start justify-between gap-4">
+                                    <dialog class="short-link-dialog" id="shortLinkQrDialog" data-qr-customizer aria-labelledby="short-link-qr-title">
+                                        <div class="bg-slate-50 p-5 sm:p-7">
+                                        <div class="sticky top-0 z-10 flex items-start justify-between gap-4 bg-slate-50 pb-4">
                                             <div>
                                                 <h3 class="text-xl font-black text-slate-900" id="short-link-qr-title">صمّم رمز QR</h3>
                                                 <p class="mt-1 text-sm font-medium text-slate-500">اختر الشكل والألوان، وشاهد النتيجة مباشرة.</p>
                                             </div>
-                                            <button class="grid size-10 shrink-0 place-items-center rounded-full bg-white text-slate-500 shadow-sm hover:text-violet-700" type="button" data-close-qr-customizer aria-label="إغلاق تخصيص QR"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                                            <button class="grid size-11 shrink-0 place-items-center rounded-full bg-white text-slate-500 shadow-sm hover:text-violet-700" type="button" data-close-qr-customizer aria-label="إغلاق تخصيص QR"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                                         </div>
 
-                                        <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px] lg:items-start">
+                                        <div class="mt-6 grid gap-6 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-start">
                                             <div class="grid gap-6">
                                                 <fieldset>
                                                     <legend class="mb-3 text-sm font-black text-slate-800">نمط الرمز</legend>
@@ -256,36 +262,27 @@
                                                 </fieldset>
                                             </div>
 
-                                            <div class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                                                <div class="grid aspect-square place-items-center overflow-hidden rounded-xl bg-slate-50 p-3">
+                                            <div class="order-first grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:order-none">
+                                                <div class="mx-auto grid aspect-square w-full max-w-56 place-items-center overflow-hidden rounded-xl bg-slate-50 p-3">
                                                     <img class="h-full w-full object-contain" @if($shortLink) src="{{ $qrUrl }}?version={{ $shortLink->version }}" @endif alt="معاينة رمز QR للرابط المختصر" data-short-link-qr>
                                                 </div>
                                                 <button class="min-h-11 rounded-xl bg-violet-700 px-4 text-sm font-black text-white transition hover:bg-violet-800 disabled:cursor-wait disabled:opacity-60" type="button" data-save-qr-design>حفظ التصميم</button>
                                                 <div class="grid grid-cols-2 gap-2">
-                                                    <button class="min-h-10 rounded-xl border border-violet-200 bg-white px-3 text-sm font-bold text-violet-800 hover:bg-violet-50 disabled:opacity-50" type="button" data-download-qr="png">PNG</button>
-                                                    <button class="min-h-10 rounded-xl border border-violet-200 bg-white px-3 text-sm font-bold text-violet-800 hover:bg-violet-50 disabled:opacity-50" type="button" data-download-qr="svg">SVG</button>
+                                                    <button class="min-h-11 rounded-xl border border-violet-200 bg-white px-3 text-sm font-bold text-violet-800 hover:bg-violet-50 disabled:opacity-50" type="button" data-download-qr="png">PNG</button>
+                                                    <button class="min-h-11 rounded-xl border border-violet-200 bg-white px-3 text-sm font-bold text-violet-800 hover:bg-violet-50 disabled:opacity-50" type="button" data-download-qr="svg">SVG</button>
                                                 </div>
                                                 <p class="hidden rounded-xl border px-3 py-2 text-xs font-bold" data-qr-design-status role="status" aria-live="polite"></p>
                                             </div>
                                         </div>
                                         </div>
-                                    </section>
+                                    </dialog>
                                 </div>
                             </section>
                         @endif
-                    </div>
                 </div>
+                <p class="mt-5 text-center text-xs font-bold leading-6 text-slate-500">روابطك وQR وإحصائيات الزيارات في مكان واحد.</p>
             </div>
-
-            @if($campaigns['side'])
-                <x-public.advertisement class="min-h-72 lg:h-full" :campaign="$campaigns['side']" placement="side" />
-            @endif
-        </div>
-    </section>
-
-    @if($campaigns['bottom'])
-        <section class="mx-auto w-[min(calc(100%_-_2rem),1040px)] pb-10">
-            <x-public.advertisement :campaign="$campaigns['bottom']" />
         </section>
-    @endif
+        <p class="sr-only" data-short-link-workspace-status role="status"></p>
+    </div>
 @endsection

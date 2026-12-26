@@ -31,7 +31,7 @@ async function openBoard(viewport, teacher = false, handleClassroomRequest = nul
       return route.fulfill({ json: { data: [{ id: 1, name: "الصف الخامس", students_count: 3 }], next_page_url: null } });
     }));
   }
-  await page.goto(baseUrl, { waitUntil: "networkidle" });
+  await page.goto(baseUrl, { waitUntil: "networkidle", timeout: 30000 });
   await page.addStyleTag({ content: ".phpdebugbar { display: none !important; }" });
   await page.locator("[data-widget-id]").first().waitFor();
   return { page, errors };
@@ -45,11 +45,47 @@ async function fits(page, selectors) {
   }
 }
 
+test("presentation settles without resizing loops or scrollbars", async () => {
+  const { page, errors } = await openBoard({ width: 1913, height: 900 });
+  try {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.locator("#boardAppearanceBtn").click();
+    await page.locator("#boardAppearanceAdvanced summary").click();
+    await page.locator("#boardAspectRatio").selectOption("16/9");
+    await page.locator("#applyAppearanceBtn").click();
+    await page.locator("#presentationModeBtn").click();
+    const samples = await page.evaluate(async () => {
+      const measurements = [];
+      for (let frame = 0; frame < 90; frame++) {
+        await new Promise(requestAnimationFrame);
+        const shell = document.getElementById("boardStageShell");
+        const stage = document.getElementById("smartBoardStage").getBoundingClientRect();
+        const widget = document.querySelector("[data-widget-id]").getBoundingClientRect();
+        if (frame > 15) measurements.push({ width: stage.width, height: stage.height, x: widget.x, y: widget.y,
+          shellWidth: shell.clientWidth, shellHeight: shell.clientHeight, scrollWidth: shell.scrollWidth, scrollHeight: shell.scrollHeight });
+      }
+      return measurements;
+    });
+    assert.equal(new Set(samples.map(JSON.stringify)).size, 1, JSON.stringify(samples.slice(-8)));
+    assert.ok(samples[0].scrollWidth <= samples[0].shellWidth + 1 && samples[0].scrollHeight <= samples[0].shellHeight + 1, JSON.stringify(samples[0]));
+    await page.screenshot({ path: "storage/framework/testing/smart-board/presentation-stable.png" });
+    await page.locator("#exitPresentationBtn").click();
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
 for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390], [1024, 600], [1366, 768], [1920, 1080]]) {
   test("board controls and fitted canvas remain accessible at " + width + "x" + height, async () => {
     const { page, errors } = await openBoard({ width, height });
     try {
       await fits(page, ["#importClassroomBtn", "#saveBoardBtn", "#presentationModeBtn", "#boardFitBtn", "#smartBoardDock", "#boardViewport"]);
+      assert.equal(await page.locator("#boardModeHint").count(), 0);
+      assert.equal(await page.locator("#boardTitleInput").isVisible(), false);
+      assert.equal(await page.locator("#boardSaveStatus").isVisible(), false);
+      const canvasBounds = await page.locator("#smartBoardStage").boundingBox();
+      const headerBounds = await page.locator(".smart-board-topbar").boundingBox();
+      assert.ok(Math.abs(canvasBounds.width - width) <= 1 && Math.abs(canvasBounds.height + headerBounds.height - height) <= 1, JSON.stringify({ canvasBounds, headerBounds }));
+      const savedGeometry = await page.locator("[data-widget-id]").evaluateAll((nodes) => nodes.map((node) => [node.style.left, node.style.top, node.style.width, node.style.height]));
       assert.equal(await page.locator("#onboardingDialog").isVisible(), false);
       assert.equal(await page.locator(".smart-board-text-widget").evaluate((element) => element.scrollHeight <= element.clientHeight + 1), true);
       assert.equal(await page.locator("#importClassroomBtn i svg").count(), 1);
@@ -58,7 +94,19 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390], 
       await page.keyboard.press("Escape");
       await page.locator("#presentationModeBtn").click();
       await fits(page, ["#exitPresentationBtn", "#boardViewport"]);
+      await page.waitForFunction(() => Math.abs(document.getElementById("smartBoardStage").getBoundingClientRect().height - innerHeight) <= 1);
+      const frames = await page.evaluate(async () => {
+        const sizes = [];
+        for (let frame = 0; frame < 40; frame++) {
+          await new Promise(requestAnimationFrame);
+          const stage = document.getElementById("smartBoardStage").getBoundingClientRect();
+          sizes.push([stage.width, stage.height]);
+        }
+        return sizes.slice(8);
+      });
+      assert.equal(new Set(frames.map(JSON.stringify)).size, 1);
       await page.locator("#exitPresentationBtn").click();
+      assert.deepEqual(await page.locator("[data-widget-id]").evaluateAll((nodes) => nodes.map((node) => [node.style.left, node.style.top, node.style.width, node.style.height])), savedGeometry);
       await page.locator("#importClassroomBtn").click();
       assert.equal(await page.locator("#boardClassroomDialog").isVisible(), true);
       await fits(page, ["#boardClassroomDialog"]);
