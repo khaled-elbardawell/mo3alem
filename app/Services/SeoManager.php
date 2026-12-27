@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\SeoSetting;
 use App\SeoPage;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
 class SeoManager
@@ -18,7 +19,45 @@ class SeoManager
             return $setting?->getAttributes() ?? $page->defaults();
         });
 
-        return (new SeoSetting)->forceFill($values);
+        $setting = (new SeoSetting)->forceFill($values);
+
+        if (blank($setting->description)) {
+            $setting->description = $page->defaults()['description'];
+        }
+
+        return $setting;
+    }
+
+    public function indexingAllowed(): bool
+    {
+        return app()->isProduction();
+    }
+
+    public function robots(Request $request, ?SeoSetting $setting = null): string
+    {
+        if (! $this->indexingAllowed() || $request->hasAny(['competition', 'qr', 'certificate', 'board', 'short_link'])) {
+            return 'noindex,nofollow';
+        }
+
+        $page = collect(SeoPage::cases())->first(fn (SeoPage $page): bool => $request->routeIs($page->routeName()));
+
+        if (! $page) {
+            return 'noindex,nofollow';
+        }
+
+        $setting ??= $this->forPage($page);
+
+        return ($setting->allow_indexing ? 'index' : 'noindex').','.($setting->allow_following ? 'follow' : 'nofollow');
+    }
+
+    public function canonicalUrl(SeoPage $page, ?SeoSetting $setting = null): string
+    {
+        return ($setting ?? $this->forPage($page))->canonical_url ?: $this->routeUrl($page->routeName());
+    }
+
+    public function routeUrl(string $name): string
+    {
+        return rtrim(config('app.url'), '/').route($name, absolute: false);
     }
 
     public function forget(SeoPage $page): void

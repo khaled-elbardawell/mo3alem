@@ -162,7 +162,7 @@ test("Arabic course works on mobile and fullscreen preserves writing",async()=>{
     assert.equal(await page.locator("[data-play-capture]").getAttribute("dir"),"rtl");
     await page.screenshot({path:path.join(artifacts,"course-arabic-mobile.png")});
     await finishPassage(page,"ن");
-    assert.match(await page.locator("[data-summary-text]").textContent(),/100%/);
+    assert.equal(await page.locator("[data-summary-accuracy]").textContent(),"100%");
   } finally {await ctx.close();}
 });
 test("typing box displays mistakes and correction without losing scored errors",async()=>{
@@ -188,7 +188,7 @@ test("typing box displays mistakes and correction without losing scored errors",
     assert.equal(await page.locator("[data-play-errors]").textContent(),"2");
     await page.screenshot({path:path.join(artifacts,"course-visible-writing.png")});
     await finishPassage(page,"world");
-    assert.match(await page.locator("[data-summary-text]").textContent(),/84\.6/);
+    assert.match(await page.locator("[data-summary-accuracy]").textContent(),/84\.6/);
   } finally {await ctx.close();}
 });
 
@@ -205,4 +205,61 @@ test("small teacher form keeps all fields accessible",async()=>{
     await page.screenshot({path:path.join(artifacts,"course-create-mobile.png")});
   } finally {await ctx.close();}
 });
+test("course guide index and completion work across screen sizes without losing typing",async()=>{
+  const ctx=await context(), page=await ctx.newPage();
+  try {
+    await page.goto(baseUrl+"/typing/play/"+fixtures.rooms.name.room);
+    await page.locator('[data-play-ready="true"]').waitFor();
+    for (const [width,height] of [[320,568],[768,1024],[1366,900]]) {
+      await page.setViewportSize({width,height});
+      assert.equal(await page.locator('[data-play-join] img').evaluate(image=>image.complete && image.naturalWidth>0),true);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      await page.screenshot({path:path.join(artifacts,`course-guide-${width}.png`)});
+    }
+    await page.locator('[name="participant_id"]').selectOption(String(fixtures.rooms.name.students[2].id));
+    await page.locator('[data-play-join-form] button').click();
+    const capture=page.locator('[data-play-capture]');
+    await page.locator('[data-play-capture]:enabled').waitFor();
+    await capture.pressSequentially('he');
+    const calls=[];page.on('request',r=>{if(['xhr','fetch'].includes(r.resourceType()))calls.push(r.url());});
+    await page.locator('[data-play-practice] [data-play-help]').click();
+    assert.equal(await page.locator('[data-play-help-dialog]').evaluate(dialog=>dialog.open),true);
+    assert.equal(await page.locator('[data-help-timer]').isVisible(),true);
+    for (const [width,height] of [[320,568],[1366,900]]) {
+      await page.setViewportSize({width,height});
+      const dialog=page.locator('[data-play-help-dialog]');
+      assert.equal(await dialog.evaluate(element=>element.scrollWidth<=element.clientWidth),true);
+      await page.screenshot({path:path.join(artifacts,`course-help-${width}.png`)});
+    }
+    await page.keyboard.press('Escape');
+    assert.equal(await capture.evaluate(element=>element===document.activeElement),true);
+    assert.equal(await capture.inputValue(),'he');
+    await page.locator('[data-play-show-index]').first().click();
+    assert.equal(await page.locator('[data-course-step="0"]').getAttribute('aria-current'),'step');
+    assert.equal(await page.locator('[data-course-step="1"] [data-step-status]').textContent(),'لم تبدأ بعد');
+    assert.deepEqual(calls,[]);
+    await finishPassage(page,'llo world');
+    assert.equal(await page.locator('[data-index-progress]').getAttribute('value'),'1');
+    assert.equal(await page.locator('[data-course-step="0"]').getAttribute('data-status'),'completed');
+    assert.equal(await page.locator('[data-course-step="1"]').getAttribute('data-status'),'next');
+    assert.equal(await page.locator('[data-summary-title]').evaluate(element=>element===document.activeElement),true);
+    await page.locator('[data-play-next]').click();
+    await page.locator('[data-play-capture]:enabled').waitFor();
+    await finishPassage(page,'go on');
+    assert.equal(await page.locator('[data-play-summary]').evaluate(element=>element.classList.contains('is-finished')),true);
+    assert.equal(await page.locator('[data-summary-accuracy]').textContent(),'100%');
+    assert.match(await page.locator('[data-summary-fourth]').textContent(),/^#\d+$/);
+    assert.equal(await page.locator('[data-play-next]').isVisible(),false);
+    await page.reload();
+    await page.locator('[data-play-ready="true"]').waitFor();
+    assert.equal(await page.locator('[data-course-step][data-status="completed"]').count(),2);
+    for (const [width,height] of [[320,568],[768,1024],[1366,900]]) {
+      await page.setViewportSize({width,height});
+      await page.locator('[data-summary-title]').scrollIntoViewIfNeeded();
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      await page.screenshot({path:path.join(artifacts,`course-achievement-${width}.png`)});
+    }
+  } finally {await ctx.close();}
+});
+
 test("course pages finish without JavaScript exceptions",()=>assert.deepEqual(errors,[]));

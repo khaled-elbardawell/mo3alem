@@ -59,7 +59,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-nx_XwJNh.css",
+    "file": "assets/app-CepczzI7.css",
     "name": "app",
     "names": [
       "app.css"
@@ -80,7 +80,7 @@
     "src": "resources/fonts/rb/RB-Regular.ttf"
   },
   "resources/js/app.js": {
-    "file": "assets/app-DEsWc50X.js",
+    "file": "assets/app-Sv7HXmvd.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -145,7 +145,7 @@
     ]
   },
   "resources/js/screen-recorder/index.js": {
-    "file": "assets/screen-recorder-CGewYrBJ.js",
+    "file": "assets/screen-recorder-CMRF8Z2a.js",
     "name": "screen-recorder",
     "src": "resources/js/screen-recorder/index.js",
     "isDynamicEntry": true,
@@ -195,7 +195,7 @@
     ]
   },
   "resources/js/typing-trainer/challenge.js": {
-    "file": "assets/challenge-D_yyDT3b.js",
+    "file": "assets/challenge-CsU-C6Ua.js",
     "name": "challenge",
     "src": "resources/js/typing-trainer/challenge.js",
     "isDynamicEntry": true,

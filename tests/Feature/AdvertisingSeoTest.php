@@ -239,6 +239,8 @@ test('page seo settings are rendered and noindex pages are removed from the site
         'allow_indexing' => false,
     ]);
 
+    $this->app->instance('env', 'production');
+
     $this->get(route('home'))
         ->assertSuccessful()
         ->assertSee('<title>عنوان مخصص</title>', false)

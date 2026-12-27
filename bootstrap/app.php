@@ -5,11 +5,13 @@ use App\Http\Middleware\EnsureTrustedApiClient;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsTeacher;
+use App\Http\Middleware\SetRobotsHeader;
 use App\Http\Responses\ApiExceptionResponse;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -19,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(SetRobotsHeader::class);
         $middleware->trimStrings(except: ['characters']);
         $middleware->alias([
             'active' => EnsureUserIsActive::class,
@@ -29,6 +32,12 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->respond(function (Response $response): Response {
+            $response->headers->set('X-Robots-Tag', 'noindex,nofollow');
+
+            return $response;
+        });
+
         $exceptions->render(
             fn (Throwable $exception, Request $request) => (new ApiExceptionResponse)($exception, $request),
         );

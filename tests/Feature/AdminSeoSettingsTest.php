@@ -44,6 +44,8 @@ test('each public page renders its own seo and social metadata', function () {
         ->and($wheelSetting->allow_following)->toBeFalse()
         ->and(AdminAuditLog::query()->where('action', 'seo.updated')->where('subject_id', $wheelSetting->id)->exists())->toBeTrue();
 
+    $this->app->instance('env', 'production');
+
     $this->get(route('tools.wheel'))
         ->assertSuccessful()
         ->assertSee('<title>عنوان مخصص للعجلة</title>', false)
@@ -67,6 +69,8 @@ test('noindex and sitemap controls apply to one page without affecting other pag
             'include_in_sitemap' => '1',
         ]))
         ->assertSessionHasNoErrors();
+
+    $this->app->instance('env', 'production');
 
     $this->get(route('tools.qr'))
         ->assertSuccessful()

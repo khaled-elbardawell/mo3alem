@@ -8,13 +8,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" href="{{ asset('assets/icon.png') }}" sizes="32x32">
     <title>@isset($seo){{ $seo->title }}@else @yield('title', 'لوحة المعلم') | معلم @endisset</title>
+    @inject('seoManager', 'App\Services\SeoManager')
+    <meta name="robots" content="{{ $seoManager->robots(request(), $seo ?? null) }}">
     @isset($seo)
         @php
-            $canonicalUrl = $seo->canonical_url ?: url()->current();
+            $canonicalUrl = $seoManager->canonicalUrl(\App\SeoPage::from($seo->page_key), $seo);
             $socialTitle = $seo->og_title ?: $seo->title;
             $socialDescription = $seo->og_description ?: $seo->description;
-            $robots = ($seo->allow_indexing ? 'index' : 'noindex') . ',' . ($seo->allow_following ? 'follow' : 'nofollow');
-            $socialImageUrl = $seo->og_image_path ? Storage::disk('public')->url($seo->og_image_path) : null;
+            $socialImageUrl = $seo->og_image_path ? url(Storage::disk('public')->url($seo->og_image_path)) : asset('assets/muallem-logo-transparent.png');
         @endphp
         @if ($seo->description)
             <meta name="description" content="{{ $seo->description }}">
@@ -22,9 +23,9 @@
         @if ($seo->keywords)
             <meta name="keywords" content="{{ $seo->keywords }}">
         @endif
-        <meta name="robots" content="{{ $robots }}">
         <link rel="canonical" href="{{ $canonicalUrl }}">
         <meta property="og:type" content="website">
+        <meta property="og:locale" content="ar_AR">
         <meta property="og:site_name" content="{{ $seo->site_name }}">
         <meta property="og:title" content="{{ $socialTitle }}">
         @if ($socialDescription)

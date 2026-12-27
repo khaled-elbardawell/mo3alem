@@ -8,6 +8,39 @@ if (root) {
   const key=()=>`mo3alem.typing-course.${root.dataset.room}.${state.attempt?.id}`;
   const now=()=>Date.now()+offset;
   const error=message=>{el("play-error").textContent=message;el("play-error").hidden=!message;};
+  const courseSteps=Array.from(root.querySelectorAll("[data-course-step]"));
+  el("play-index").open=window.matchMedia("(min-width: 1024px)").matches;
+  root.querySelectorAll("[data-play-show-index]").forEach(button=>button.addEventListener("click",()=>{
+    el("play-index").open=true;
+    el("play-index").scrollIntoView({block:"start",behavior:"smooth"});
+    el("play-index-heading").focus({preventScroll:true});
+  }));
+  root.querySelectorAll("[data-play-help]").forEach(button=>button.addEventListener("click",()=>{
+    el("help-context").textContent=state.attempt?.passage.title || "دليل البداية";
+    el("help-timer").hidden=!state.attempt;
+    el("play-help-dialog").showModal();
+  }));
+  el("play-help-close").addEventListener("click",()=>el("play-help-dialog").close());
+  el("play-help-dialog").addEventListener("close",()=>{
+    if (state.attempt && !el("play-capture").disabled) el("play-capture").focus({preventScroll:true});
+  });
+  function renderCourseIndex() {
+    const participant=state.participant;
+    const completed=new Set(participant?.completed_indices || []);
+    const nextIndex=courseSteps.findIndex(step=>!completed.has(Number(step.dataset.courseStep)));
+    el("index-count").textContent=`${participant?.completed || 0} / ${state.total}`;
+    el("index-progress").value=participant?.completed || 0;
+    el("index-description").textContent=participant?.finished?"كل خطوة هنا إنجاز. أكملت المسار كاملًا!":state.status==="closed"?"انتهى التحدّي؛ هذا تقدّمك المحفوظ.":"الفقرات بالترتيب؛ أكمل الحالية لتنتقل إلى التالية.";
+    courseSteps.forEach(step=>{
+      const index=Number(step.dataset.courseStep);
+      const status=completed.has(index)?"completed":state.attempt?.passage_index===index?"current":participant && index===nextIndex && canStartCourse(state,now())?"next":"upcoming";
+      step.dataset.status=status;
+      if (status==="current") step.setAttribute("aria-current","step");
+      else step.removeAttribute("aria-current");
+      step.querySelector("[data-step-number]").textContent=status==="completed"?"✓":index+1;
+      step.querySelector("[data-step-status]").textContent={completed:"مكتملة",current:"أنت هنا",next:"الخطوة التالية",upcoming:state.status==="closed"?"غير مكتملة":"لم تبدأ بعد"}[status];
+    });
+  }
   function sound(wrong) {
     if (muted) return;
     try {
@@ -67,6 +100,7 @@ if (root) {
     el("play-join").hidden=Boolean(participant);
     el("play-practice").hidden=!attempt;
     el("play-summary").hidden=!participant || Boolean(attempt);
+    renderCourseIndex();
     el("play-dates").textContent=(state.opens_at?"يبدأ "+formatLocalDate(state.opens_at):"متاح فورًا")+" · "+(state.closes_at?"ينتهي "+formatLocalDate(state.closes_at):"مفتوح دون موعد انتهاء")+" ("+Intl.DateTimeFormat().resolvedOptions().timeZone+")";
     if (!participant) return;
     if (attempt) {
@@ -80,9 +114,20 @@ if (root) {
       if (!el("play-capture").disabled) el("play-capture").focus({preventScroll:true});
     } else {
       el("summary-title").textContent=participant.finished?"أحسنت، أكملت المسار!":state.status==="closed"?"انتهى التحدّي":participant.completed?"تم حفظ نتيجتك":"أهلًا "+participant.name;
-      el("summary-text").textContent=`أكملت ${participant.completed} من ${state.total} فقرة.`+(participant.accuracy!==null?` الدقة: ${participant.accuracy}%. السرعة: ${participant.wpm} كلمة/دقيقة.`:"")+(participant.rank?` ترتيبك: #${participant.rank}.`:"");
+      el("summary-text").textContent=`${participant.name}، أكملت ${participant.completed} من ${state.total} فقرة.`;
+      el("play-summary").classList.toggle("is-finished",participant.finished);
+      el("summary-badge").textContent=participant.finished?"اكتمل المسار · 100%":state.status==="closed"?"نتائجك المحفوظة":"خطوة جديدة في مسارك";
+      el("summary-encouragement").textContent=participant.finished?"كل حرف كتبته خطوة للأمام. افتخر بتقدّمك!":state.status==="closed"?"يمكنك مواصلة تطوير مهارتك في التدريب الفردي.":participant.completed?"أحسنت! خذ نفسًا واستعد للفقرة التالية.":"ابدأ بهدوء، واجعل الدقة هدفك الأول.";
+      el("summary-stats").hidden=!participant.completed;
+      el("summary-accuracy").textContent=participant.accuracy===null?"—":`${participant.accuracy}%`;
+      el("summary-speed").textContent=participant.wpm;
+      el("summary-time").textContent=secondsLabel(participant.elapsed_ms/1000);
+      el("summary-fourth-label").textContent=participant.rank?"ترتيبك الحالي":"الفقرات المكتملة";
+      el("summary-fourth").textContent=participant.rank?`#${participant.rank}`:`${participant.completed} / ${state.total}`;
+      el("summary-note").textContent=participant.completed?"ملخّص جميع الفقرات المكتملة. وقت الاستراحة بين الفقرات غير محسوب."+(participant.rank?" قد يتغيّر ترتيبك مع إكمال زملائك.":""):"يمكنك مراجعة المساعدة والفهرس قبل بدء الفقرة.";
       el("play-next").hidden=participant.finished || state.status==="closed";
       el("play-next").disabled=!canStartCourse(state,now());
+      el("play-next").textContent=participant.completed?"متابعة المسار":"ابدأ الفقرة الأولى";
     }
   }
   async function request(url,data,finishedKey=null) {
@@ -95,6 +140,7 @@ if (root) {
       if (finishedKey) {try {localStorage.removeItem(finishedKey);}catch{}}
       state=next;offset=Date.parse(next.server_now)-Date.now();
       busy=false;render();
+      if (!state.attempt) el("summary-title").focus();
     } catch (err) {
       busy=false;error(navigator.onLine?err.message:"لا يوجد اتصال. احتفظنا بكتابتك على هذا الجهاز؛ اتصل ثم اضغط حفظ النتيجة مجددًا.");
       if (state.attempt && position===Array.from(state.attempt.passage.text).length) el("play-save").hidden=false;

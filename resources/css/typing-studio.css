@@ -60,7 +60,34 @@
 .typing-qr svg { width: 100%; height: 100%; }
 .typing-print-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 .typing-print-card { break-inside: avoid; border: 1px dashed #b8adc8; border-radius: 16px; padding: 24px; }
+.typing-course-layout { display: grid; grid-template-columns: minmax(0,1fr) 290px; gap: 20px; align-items: start; }
+.typing-course-layout [data-play-practice] > .typing-score-grid { margin-top: 0; }
+.typing-hand-guide { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 20px; align-items: center; }
+.typing-course-index { padding: 20px; }
+.typing-course-index summary { line-height: 2; }
+.typing-course-index summary .typing-badge { margin-inline-start: 8px; direction: ltr; }
+.typing-course-progress { display: block; width: 100%; height: 8px; margin-top: 10px; border: 0; border-radius: 99px; overflow: hidden; accent-color: #7c3aed; background: #ede9fe; }
+.typing-course-progress::-webkit-progress-bar { background: #ede9fe; border-radius: 99px; }
+.typing-course-progress::-webkit-progress-value { background: #7c3aed; border-radius: 99px; }
+.typing-course-progress::-moz-progress-bar { background: #7c3aed; border-radius: 99px; }
+.typing-course-list { display: grid; gap: 8px; }
+.typing-course-step { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border: 1px solid transparent; border-radius: 14px; color: #64748b; overflow-wrap: anywhere; }
+.typing-step-number { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border-radius: 10px; background: #f1f5f9; font-size: 12px; font-weight: 900; }
+.typing-course-step[data-status="completed"] { color: #047857; }
+.typing-course-step[data-status="completed"] .typing-step-number { background: #d1fae5; }
+.typing-course-step[data-status="current"] { color: #6d28d9; border-color: #ddd6fe; background: #f5f3ff; }
+.typing-course-step[data-status="current"] .typing-step-number { color: #fff; background: #7c3aed; }
+.typing-course-step[data-status="next"] { color: #17213d; }
+.typing-completion { background: linear-gradient(155deg,#faf8ff,white 65%); border-color: #ddd6fe; }
+.typing-completion-hero { padding: 12px 0; text-align: center; }
+.typing-completion-emblem { display: grid; place-items: center; width: 78px; height: 78px; margin: 0 auto 20px; border-radius: 24px; background: #ede9fe; color: #7c3aed; font-size: 36px; transform: rotate(-6deg); }
+.typing-completion.is-finished .typing-completion-emblem { color: #a16207; background: #fef3c7; box-shadow: 0 0 0 10px #fffbeb, 0 0 0 11px #fde68a; }
+.typing-completion.is-finished .typing-completion-hero { background: radial-gradient(ellipse at top,#ede9fe80,transparent 72%); }
+.typing-completion .typing-title { font-size: clamp(24px,3vw,32px); margin-top: 14px; }
+.typing-help-dialog { margin: auto; width: min(900px,calc(100% - 24px)); max-height: calc(100dvh - 32px); overflow-y: auto; padding: clamp(18px,3vw,30px); border: 1px solid #ddd6fe; border-radius: 22px; background: white; color: #17213d; box-shadow: 0 25px 80px #17213d33; }
+.typing-help-dialog::backdrop { background: #17213d80; backdrop-filter: blur(4px); }
 @media (max-width: 1023px) {
+  .typing-course-layout { grid-template-columns: minmax(0,1fr); }
   .typing-topbar { padding: 10px 16px; gap: 8px; min-height: 68px; }
   .typing-training-workspace { padding: 12px; position: relative; }
   .typing-training-grid { grid-template-columns: minmax(0,1fr); }
@@ -70,6 +97,8 @@
   .typing-training-grid.lessons-open .typing-training-main { display: none; }
 }
 @media (max-width: 639px) {
+  .typing-hand-guide { grid-template-columns: minmax(0,1fr); }
+  .typing-completion .typing-score-grid small { font-size: 11px; }
   .typing-topbar { padding: 8px 10px; }
   .typing-top-actions { gap: 5px; }
   .typing-top-actions .typing-button { padding: 8px 10px; font-size: 12px; }

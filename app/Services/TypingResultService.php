@@ -79,6 +79,7 @@ class TypingResultService
 
             return ['id' => $participant->id, 'student_id' => $participant->student_id, 'name' => $participant->name_snapshot,
                 'completed' => $completed->count(), 'total' => $total, 'progress' => $total ? round(100 * $completed->count() / $total) : 0,
+                'completed_indices' => $completed->pluck('passage_index')->sort()->values()->all(),
                 'elapsed_ms' => $elapsed, 'accuracy' => $keys ? round(100 * $position / $keys, 2) : null,
                 'wpm' => $elapsed ? (int) round(($position / 5) / ($elapsed / 60000)) : 0,
                 'finished' => $completed->count() === $total, 'rank' => null];

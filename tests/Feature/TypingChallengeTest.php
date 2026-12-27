@@ -102,16 +102,38 @@ test('course completion scores exact characters once and moves to the next passa
     $url = route('typing.play.complete', [$challenge->public_code, $attempt]);
     $this->postJson($url, ['characters' => 'ت'])->assertUnprocessable();
     $this->travel(10)->seconds();
-    $this->postJson($url, ['characters' => 'xت ن', 'elapsed_ms' => 1])->assertSuccessful()->assertJsonPath('data.participant.completed', 1);
+    $this->postJson($url, ['characters' => 'xت ن', 'elapsed_ms' => 1])->assertSuccessful()->assertJsonPath('data.participant.completed', 1)->assertJsonPath('data.participant.completed_indices', [0]);
     expect($attempt->fresh()->elapsed_ms)->toBe(10000)->and($attempt->fresh()->keystrokes)->toBe(4);
     $this->postJson($url, ['characters' => 'ت ن'])->assertSuccessful();
     expect($attempt->fresh()->keystrokes)->toBe(4);
     $this->postJson(route('typing.play.start', $challenge->public_code))->assertSuccessful()->assertJsonPath('data.attempt.passage_index', 1);
     $next = $participant->attempts()->latest('id')->first();
     $this->travel(5)->seconds();
-    $this->postJson(route('typing.play.complete', [$challenge->public_code, $next]), ['characters' => 'ن ت'])->assertSuccessful()->assertJsonPath('data.participant.finished', true)->assertJsonPath('data.participant.rank', 1);
+    $this->postJson(route('typing.play.complete', [$challenge->public_code, $next]), ['characters' => 'ن ت'])->assertSuccessful()->assertJsonPath('data.participant.finished', true)->assertJsonPath('data.participant.rank', 1)->assertJsonPath('data.participant.completed_indices', [0, 1]);
     $this->postJson(route('typing.play.start', $challenge->public_code))->assertSuccessful()->assertJsonPath('data.attempt', null);
     expect($participant->attempts()->count())->toBe(2);
+});
+
+test('student course shows the snapshot index and hand guide with only their saved progress', function () {
+    $challenge = TypingChallenge::factory()->create(['passages' => [
+        ['title' => 'صف الارتكاز', 'text' => 'ت ن'],
+        ['title' => 'الصف العلوي', 'text' => 'ق ع'],
+    ]]);
+    $participant = TypingParticipant::factory()->create(['typing_challenge_id' => $challenge->id]);
+    $other = TypingParticipant::factory()->create(['typing_challenge_id' => $challenge->id]);
+    TypingAttempt::factory()->create(['typing_participant_id' => $other->id, 'passage_index' => 0, 'status' => 'completed']);
+    $url = route('typing.play.show', $challenge->public_code);
+    $this->get($url)->assertSuccessful()->assertSee('قبل أن تبدأ')->assertSee('home-row-hands.png')
+        ->assertSeeInOrder(['جاهز؟ اختر اسمك وابدأ التعلم', 'اسم الطالب', 'ابدأ التعلم', 'قبل أن تبدأ', 'home-row-hands.png'])
+        ->assertSeeInOrder(['صف الارتكاز', 'الصف العلوي'])->assertSee('data-play-help-dialog', false)
+        ->assertViewHas('state', fn (array $state): bool => $state['participant'] === null);
+    courseDevice($participant);
+    TypingAttempt::factory()->create(['typing_participant_id' => $participant->id, 'passage_index' => 1, 'status' => 'completed']);
+    $this->get($url)->assertSuccessful()->assertViewHas('state', fn (array $state): bool => $state['participant']['completed_indices'] === [1]
+        && $state['participant']['finished'] === false);
+    $challenge->update(['status' => 'closed']);
+    $this->get($url)->assertSuccessful()->assertViewHas('state', fn (array $state): bool => $state['status'] === 'closed'
+        && $state['participant']['completed_indices'] === [1] && $state['attempt'] === null);
 });
 
 test('unfinished passage resumes after reload and another students attempt cannot be submitted', function () {

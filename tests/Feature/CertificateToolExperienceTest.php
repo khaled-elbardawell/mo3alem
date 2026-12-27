@@ -204,6 +204,8 @@ test('the public hub footer and sitemap link to the certificate tool', function 
         ->assertSuccessful()
         ->assertSee(route('tools.certificates'), false);
 
+    $this->app->instance('env', 'production');
+
     $this->get(route('sitemap'))
         ->assertSuccessful()
         ->assertSee(e(route('tools.certificates')), false);

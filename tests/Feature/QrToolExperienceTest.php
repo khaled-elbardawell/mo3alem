@@ -205,6 +205,8 @@ test('the public hub footer and sitemap link to the qr tool', function () {
         ->assertSuccessful()
         ->assertSee(route('tools.qr'), false);
 
+    $this->app->instance('env', 'production');
+
     $this->get(route('sitemap'))
         ->assertSuccessful()
         ->assertSee(e(route('tools.qr')), false);

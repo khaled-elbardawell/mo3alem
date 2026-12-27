@@ -266,7 +266,7 @@ test('valid redirects record total and daily unique visits without storing raw i
         ->get(route('short-links.redirect', $shortLink->slug))
         ->assertRedirect('https://example.com/target')
         ->assertHeader('Cache-Control', 'no-store, private')
-        ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        ->assertHeader('X-Robots-Tag', 'noindex,nofollow');
 
     $this->withCookie(VisitorIdentity::COOKIE_NAME, $visitorId)
         ->get(route('short-links.redirect', $shortLink->slug))
