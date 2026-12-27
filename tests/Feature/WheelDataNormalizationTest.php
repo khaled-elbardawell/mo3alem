@@ -3,13 +3,11 @@
 use App\Models\Competition;
 use App\Models\CompetitionParticipant;
 use App\Models\CompetitionResult;
-use App\Models\SavedWheel;
-use App\Models\SavedWheelName;
 use App\Models\User;
 use Illuminate\Support\Facades\Schema;
 
 test('wheel names and competition results use normalized tables', function () {
-    expect(Schema::hasTable('saved_wheel_names'))->toBeTrue()
+    expect(Schema::hasTable('saved_wheel_names'))->toBeFalse()
         ->and(Schema::hasTable('saved_wheel_results'))->toBeFalse()
         ->and(Schema::hasTable('competition_participants'))->toBeTrue()
         ->and(Schema::hasTable('competition_results'))->toBeTrue()
@@ -17,24 +15,6 @@ test('wheel names and competition results use normalized tables', function () {
         ->and(Schema::hasColumn('saved_wheels', 'results'))->toBeFalse()
         ->and(Schema::hasColumn('competitions', 'names'))->toBeFalse()
         ->and(Schema::hasColumn('competitions', 'results'))->toBeFalse();
-});
-
-test('saved lists preserve duplicate names and their order in separate rows', function () {
-    $savedWheel = SavedWheel::factory()->create([
-        'names' => ['أحمد', 'سارة', 'أحمد'],
-        'names_count' => 3,
-    ]);
-
-    expect($savedWheel->fresh()->names)->toBe(['أحمد', 'سارة', 'أحمد'])
-        ->and(SavedWheelName::query()
-            ->whereBelongsTo($savedWheel)
-            ->orderBy('position')
-            ->pluck('position', 'name')
-            ->all())
-        ->toBe([
-            'أحمد' => 2,
-            'سارة' => 1,
-        ]);
 });
 
 test('a removed duplicate winner remains linked to its result snapshot', function () {

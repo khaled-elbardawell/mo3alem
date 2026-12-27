@@ -1,50 +1,37 @@
 <?php
 
+use App\Models\Classroom;
 use App\Models\Competition;
 use App\Models\DailyMetric;
-use App\Models\SavedWheel;
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
 
-function competitionPayload(SavedWheel $savedWheel, array $overrides = []): array
+function competitionPayload(array $overrides = []): array
 {
     return array_replace([
         'title' => 'مسابقة الفصل',
-        'saved_wheel_id' => $savedWheel->id,
+        'names' => ['أحمد', 'سارة'],
     ], $overrides);
 }
 
-test('a competition starts with a snapshot of the selected saved list', function () {
+test('a competition starts with a snapshot of its classroom without changing students', function () {
     $user = User::factory()->create();
-    $savedWheel = SavedWheel::factory()->for($user)->create([
-        'names' => ['أحمد', 'سارة'],
-        'names_count' => 2,
-    ]);
+    $classroom = Classroom::factory()->for($user, 'teacher')->create();
+    $student = Student::factory()->for($user, 'teacher')->create(['name' => 'أحمد']);
+    $classroom->students()->attach($student, ['teacher_id' => $user->id]);
 
-    $created = $this->actingAs($user)
-        ->postJson(route('competitions.store'), competitionPayload($savedWheel))
-        ->assertCreated()
-        ->assertJsonPath('data.title', 'مسابقة الفصل')
-        ->assertJsonPath('data.names', ['أحمد', 'سارة'])
-        ->assertJsonPath('data.results', [])
-        ->json('data');
-
-    $savedWheel->update([
-        'names' => ['اسم آخر'],
-        'names_count' => 1,
-    ]);
-
-    expect(Competition::query()->findOrFail($created['id'])->names)
-        ->toBe(['أحمد', 'سارة'])
-        ->and(DailyMetric::query()->where('date', today()->toDateString())->value('competitions'))
-        ->toBe(1);
+    $created = $this->actingAs($user)->postJson(route('competitions.store'), [
+        'title' => 'مسابقة الفصل', 'classroom_id' => $classroom->id,
+    ])->assertCreated()->assertJsonPath('data.names', ['أحمد'])->json('data');
+    $student->update(['name' => 'سارة']);
+    expect(Competition::findOrFail($created['id'])->names)->toBe(['أحمد'])
+        ->and(DailyMetric::whereDate('date', today())->value('competitions'))->toBe(1);
 });
 
 test('competition results are stored as a complete round history', function () {
     $user = User::factory()->create();
-    $savedWheel = SavedWheel::factory()->for($user)->create();
     $competition = Competition::factory()->for($user)->create([
-        'saved_wheel_id' => $savedWheel->id,
         'version' => 3,
     ]);
     $results = [
@@ -105,67 +92,34 @@ test('a stale competition update returns the latest server state', function () {
         ->assertJsonPath('data.version', 4);
 });
 
-test('a user cannot access another users competition or source list', function () {
+test('a user cannot access another users competition or classroom', function () {
     $owner = User::factory()->create();
     $intruder = User::factory()->create();
-    $savedWheel = SavedWheel::factory()->for($owner)->create();
     $competition = Competition::factory()->for($owner)->create();
+    $classroom = Classroom::factory()->for($owner, 'teacher')->create();
 
     $this->actingAs($intruder)
         ->getJson(route('competitions.show', $competition))
         ->assertForbidden();
 
     $this->actingAs($intruder)
-        ->postJson(route('competitions.store'), competitionPayload($savedWheel))
+        ->postJson(route('competitions.store'), ['title' => 'مسابقة', 'classroom_id' => $classroom->id])
         ->assertUnprocessable()
-        ->assertJsonValidationErrors('saved_wheel_id');
+        ->assertJsonValidationErrors('classroom_id');
 });
 
-test('a newly created source list stays synchronized until the first result', function () {
+test('editing competition participants never changes the classroom roster', function () {
     $user = User::factory()->create();
-    $competition = $this->actingAs($user)
-        ->postJson(route('competitions.store'), [
-            'title' => 'مسابقة بقائمة جديدة',
-            'new_list_title' => 'قائمة المسابقة الجديدة',
-        ])
-        ->assertCreated()
-        ->json('data');
-    $savedWheel = SavedWheel::query()->findOrFail($competition['saved_wheel_id']);
-
-    $this->actingAs($user)
-        ->patchJson(route('competitions.update', $competition['id']), [
-            'version' => 1,
-            'names' => ['أحمد', 'سارة'],
-        ])
-        ->assertSuccessful();
-
-    $savedWheel->refresh();
-
-    expect($savedWheel->names)->toBe(['أحمد', 'سارة'])
-        ->and($savedWheel->version)->toBe(2);
-
-    $this->actingAs($user)
-        ->patchJson(route('competitions.update', $competition['id']), [
-            'version' => 2,
-            'names' => ['أحمد', 'سارة'],
-            'results' => [[
-                'round' => 1,
-                'name' => 'أحمد',
-                'date' => now()->toISOString(),
-                'position' => 1,
-            ]],
-        ])
-        ->assertSuccessful()
-        ->assertJsonPath('data.sync_source_list', false);
-
-    $this->actingAs($user)
-        ->patchJson(route('competitions.update', $competition['id']), [
-            'version' => 3,
-            'names' => ['أحمد', 'سارة', 'ليان'],
-        ])
-        ->assertSuccessful();
-
-    expect($savedWheel->fresh()->names)->toBe(['أحمد', 'سارة']);
+    $classroom = Classroom::factory()->for($user, 'teacher')->create();
+    $student = Student::factory()->for($user, 'teacher')->create(['name' => 'أحمد']);
+    $classroom->students()->attach($student, ['teacher_id' => $user->id]);
+    $competition = $this->actingAs($user)->postJson(route('competitions.store'), [
+        'title' => 'المسابقة', 'classroom_id' => $classroom->id,
+    ])->assertCreated()->json('data');
+    $this->patchJson(route('competitions.update', $competition['id']), [
+        'version' => 1, 'names' => ['ليان'],
+    ])->assertSuccessful()->assertJsonPath('data.names', ['ليان']);
+    expect($classroom->students()->pluck('name')->all())->toBe(['أحمد']);
 });
 
 test('competitions use searchable cursor pagination with forty items per page', function () {
@@ -199,13 +153,12 @@ test('competitions use searchable cursor pagination with forty items per page', 
 
 test('competition payload and account limits are enforced', function () {
     $user = User::factory()->create();
-    $savedWheel = SavedWheel::factory()->for($user)->create();
     $competition = Competition::factory()->for($user)->create();
 
     $this->actingAs($user)
         ->patchJson(route('competitions.update', $competition), [
             'version' => 1,
-            'names' => array_fill(0, 2001, 'اسم'),
+            'names' => array_map(fn (int $number): string => 'اسم '.$number, range(1, 2001)),
         ])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('names');
@@ -213,16 +166,16 @@ test('competition payload and account limits are enforced', function () {
     $this->actingAs($user)
         ->postJson(route('competitions.store'), [
             'title' => 'مصدران غير مسموحين',
-            'saved_wheel_id' => $savedWheel->id,
-            'new_list_title' => 'قائمة جديدة',
+            'classroom_id' => Classroom::factory()->for($user, 'teacher')->create()->id,
+            'names' => ['أحمد'],
         ])
         ->assertUnprocessable()
-        ->assertJsonValidationErrors('saved_wheel_id');
+        ->assertJsonValidationErrors('names');
 
     Competition::factory()->count(99)->for($user)->create();
 
     $this->actingAs($user)
-        ->postJson(route('competitions.store'), competitionPayload($savedWheel, [
+        ->postJson(route('competitions.store'), competitionPayload([
             'title' => 'المسابقة الإضافية',
         ]))
         ->assertUnprocessable()
@@ -231,20 +184,19 @@ test('competition payload and account limits are enforced', function () {
 
 test('competition creation is limited to five per minute', function () {
     $user = User::factory()->create();
-    $savedWheel = SavedWheel::factory()->for($user)->create();
     RateLimiter::clear(md5("competition-creationminute:{$user->id}"));
     RateLimiter::clear(md5("competition-creationday:{$user->id}"));
 
     foreach (range(1, 5) as $number) {
         $this->actingAs($user)
-            ->postJson(route('competitions.store'), competitionPayload($savedWheel, [
+            ->postJson(route('competitions.store'), competitionPayload([
                 'title' => "مسابقة {$number}",
             ]))
             ->assertCreated();
     }
 
     $this->actingAs($user)
-        ->postJson(route('competitions.store'), competitionPayload($savedWheel, [
+        ->postJson(route('competitions.store'), competitionPayload([
             'title' => 'المسابقة السادسة',
         ]))
         ->assertTooManyRequests();

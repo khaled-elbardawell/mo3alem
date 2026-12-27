@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Classroom;
 use App\Models\Competition;
-use App\Models\SavedWheel;
 use App\Models\User;
 use App\Services\Teacher\ClassroomRosterService;
 use Illuminate\Support\Facades\DB;
@@ -13,13 +12,12 @@ use Illuminate\Validation\ValidationException;
 class CompetitionService
 {
     public function __construct(
-        private SavedWheelService $savedWheels,
         private MetricService $metrics,
         private ClassroomRosterService $roster,
     ) {}
 
     /**
-     * @param  array{title:string,saved_wheel_id?:int|null,new_list_title?:string|null,classroom_id?:int|null,names?:list<string>}  $data
+     * @param  array{title:string,classroom_id?:int|null,names?:list<string>}  $data
      */
     public function create(User $user, array $data): Competition
     {
@@ -32,59 +30,31 @@ class CompetitionService
                 ]);
             }
 
-            if (filled($data['classroom_id'] ?? null) || array_key_exists('names', $data)) {
-                $names = filled($data['classroom_id'] ?? null)
-                    ? $this->roster->namesFor(
-                        $lockedUser,
-                        Classroom::query()->whereKey($data['classroom_id'])->firstOrFail(),
-                    )
-                    : $data['names'];
-                $names = WheelNameNormalizer::normalize($names);
+            $names = filled($data['classroom_id'] ?? null)
+                ? $this->roster->namesFor(
+                    $lockedUser,
+                    Classroom::query()->whereKey($data['classroom_id'])->firstOrFail(),
+                )
+                : $data['names'];
+            $names = WheelNameNormalizer::normalize($names);
 
-                if ($names === [] || count($names) > 2000) {
-                    throw ValidationException::withMessages([
-                        'names' => 'اختر من 1 إلى 2000 مشارك قبل إنشاء المسابقة.',
-                    ]);
-                }
-
-                $competition = $lockedUser->competitions()->create([
-                    'title' => $data['title'],
-                    'names_count' => count($names),
-                    'results_count' => 0,
-                    'last_opened_at' => now(),
+            if ($names === [] || count($names) > 2000) {
+                throw ValidationException::withMessages([
+                    'names' => 'اختر من 1 إلى 2000 مشارك قبل إنشاء المسابقة.',
                 ]);
-                $competition->replaceParticipants($names);
-                $this->metrics->increment('competitions');
-
-                return $competition->load(['activeParticipants', 'resultEntries']);
             }
 
-            $createsNewList = filled($data['new_list_title'] ?? null);
-            $savedWheel = $createsNewList
-                ? $this->savedWheels->create($lockedUser, [
-                    'title' => $data['new_list_title'],
-                    'names' => [],
-                ])
-                : SavedWheel::query()
-                    ->whereBelongsTo($lockedUser)
-                    ->whereKey($data['saved_wheel_id'])
-                    ->lockForUpdate()
-                    ->firstOrFail();
-
-            $names = WheelNameNormalizer::normalize($savedWheel->names);
             $competition = $lockedUser->competitions()->create([
-                'saved_wheel_id' => $savedWheel->id,
                 'title' => $data['title'],
                 'names_count' => count($names),
                 'results_count' => 0,
-                'sync_source_list' => $createsNewList,
                 'last_opened_at' => now(),
             ]);
             $competition->replaceParticipants($names);
-
             $this->metrics->increment('competitions');
 
             return $competition->load(['activeParticipants', 'resultEntries']);
+
         });
     }
 
@@ -109,14 +79,9 @@ class CompetitionService
 
             $currentResults = array_key_exists('results', $data) ? $data['results'] : $lockedCompetition->results;
             $isNowActive = $lockedCompetition->status === 'active' || $currentResults !== [];
-            $shouldSyncSourceList = $lockedCompetition->sync_source_list
-                && ! $isNowActive
-                && array_key_exists('names', $data);
-
             $attributes = [
                 'version' => $lockedCompetition->version + 1,
                 'status' => $isNowActive ? 'active' : 'draft',
-                'sync_source_list' => $lockedCompetition->sync_source_list && ! $isNowActive,
                 'last_opened_at' => now(),
             ];
 
@@ -143,19 +108,6 @@ class CompetitionService
             }
 
             $lockedCompetition->pruneInactiveParticipants();
-
-            if ($shouldSyncSourceList && $lockedCompetition->saved_wheel_id) {
-                $sourceList = SavedWheel::query()
-                    ->whereKey($lockedCompetition->saved_wheel_id)
-                    ->where('user_id', $lockedCompetition->user_id)
-                    ->lockForUpdate()
-                    ->firstOrFail();
-
-                $this->savedWheels->update($sourceList, [
-                    'names' => $data['names'],
-                    'version' => $sourceList->version,
-                ]);
-            }
 
             return $lockedCompetition->load(['activeParticipants', 'resultEntries']);
         });

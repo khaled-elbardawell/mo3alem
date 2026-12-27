@@ -8,26 +8,17 @@ use App\Models\Certificate;
 use App\Models\CertificateTemplate;
 use App\Models\Classroom;
 use App\SeoPage;
-use App\Services\MetricService;
 use App\Services\SeoManager;
-use App\Services\VisitorIdentity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
-
-use function Illuminate\Support\defer;
 
 class CertificateToolController extends Controller
 {
     public function __invoke(
         Request $request,
-        MetricService $metrics,
         SeoManager $seoManager,
-        VisitorIdentity $visitors,
     ): View {
-        $visitorIdentifier = $visitors->for($request);
-        defer(fn () => $metrics->recordSiteVisit($visitorIdentifier));
-
         $loadedCertificate = null;
 
         if ($request->filled('certificate') && $request->user()) {

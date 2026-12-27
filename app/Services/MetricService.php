@@ -20,7 +20,6 @@ class MetricService
 
     private const PLATFORM_ACTIVITY_COLUMNS = [
         'spins',
-        'names_saved',
         'qr_generated',
         'qr_saved',
         'certificate_generated',
@@ -58,16 +57,6 @@ class MetricService
                 ->where('date', $date)
                 ->increment($column, $amount, ['updated_at' => $timestamp]);
         });
-    }
-
-    public function recordSiteVisit(string $visitorIdentifier): bool
-    {
-        return $this->recordUnique(
-            "site-visit:{$this->identifierHash($visitorIdentifier)}",
-            function (string $date): void {
-                $this->incrementForDate('site_visits', 1, $date);
-            },
-        );
     }
 
     public function recordAdImpression(int $campaignId, string $visitorIdentifier): bool

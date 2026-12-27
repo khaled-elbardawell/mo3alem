@@ -9,15 +9,21 @@ use App\Models\Student;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class ClassroomStudentController extends Controller
 {
     public function store(AttachStudentRequest $request, Classroom $classroom): RedirectResponse
     {
-        $classroom->students()->syncWithoutDetaching([
-            (int) $request->validated('student_id') => ['teacher_id' => $request->user()->id],
-        ]);
+        DB::transaction(function () use ($request, $classroom): void {
+            $classroom->assertStudentCapacity(0, 'student_id');
+            $studentId = (int) $request->validated('student_id');
+            if (! $classroom->students()->whereKey($studentId)->exists()) {
+                $classroom->assertStudentCapacity(1, 'student_id');
+                $classroom->students()->syncWithoutDetaching([$studentId => ['teacher_id' => $request->user()->id]]);
+            }
+        });
 
         return back()->with('status', 'أُضيف الطالب إلى الصف.');
     }

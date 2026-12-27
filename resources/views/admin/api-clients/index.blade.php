@@ -28,12 +28,12 @@
     @endif
 
     <section class="mt-6 rounded-3xl border border-violet-100 bg-violet-50/60 p-5">
-        <div class="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center">
-            <div>
+        <div class="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+            <div class="min-w-0 wrap-anywhere">
                 <h2 class="font-black text-violet-950">مسار إنشاء الحسابات</h2>
                 <p class="mt-1 text-sm font-bold leading-6 text-violet-700">أرسل الطلب من خادم الموقع فقط مع Authorization: Bearer. عند إنشاء الحساب تُعاد temporary_password مرة واحدة، ولا تُرسل أي رسالة بريد.</p>
             </div>
-            <code class="rounded-xl bg-slate-950 px-4 py-3 text-left text-sm font-bold text-emerald-300" dir="ltr">POST {{ url('/api/v1/users') }}</code>
+            <code class="min-w-0 rounded-xl bg-slate-950 px-4 py-3 text-left text-sm font-bold wrap-anywhere text-emerald-300" dir="ltr">POST {{ url('/api/v1/users') }}</code>
         </div>
     </section>
 

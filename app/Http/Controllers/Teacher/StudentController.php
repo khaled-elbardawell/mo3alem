@@ -17,6 +17,7 @@ class StudentController extends Controller
     public function store(StudentRequest $request, Classroom $classroom): RedirectResponse|JsonResponse
     {
         $student = DB::transaction(function () use ($request, $classroom): Student {
+            $classroom->assertStudentCapacity(1, 'name');
             $student = $request->user()->students()->create($request->validated());
             $classroom->students()->attach($student->id, ['teacher_id' => $request->user()->id]);
 
@@ -61,7 +62,14 @@ class StudentController extends Controller
     public function restore(Student $student): RedirectResponse
     {
         Gate::authorize('restore', $student);
-        $student->restore();
+        DB::transaction(function () use ($student): void {
+            if ($student->trashed()) {
+                foreach ($student->classrooms()->withTrashed()->orderBy('classrooms.id')->get() as $classroom) {
+                    $classroom->assertStudentCapacity(1, 'student');
+                }
+                $student->restore();
+            }
+        });
 
         return redirect()->route('teacher.classrooms.index')->with('status', 'استُعيد الطالب.');
     }

@@ -27,7 +27,7 @@ class UserController extends Controller
         $role = $tab === 'admins' ? UserRole::Admin : UserRole::Teacher;
 
         $users = User::withTrashed()
-            ->withCount('savedWheels')
+            ->withCount('classrooms')
             ->where('role', $role->value)
             ->when($request->filled('search'), function (Builder $query) use ($request): void {
                 $search = $request->string('search')->trim()->toString();

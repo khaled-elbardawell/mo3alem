@@ -92,10 +92,9 @@ const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)
 const configElement = document.getElementById("wheelAppConfig");
 const wheelConfig = JSON.parse(configElement?.dataset.config || "{}");
 const wheelEditor = document.getElementById("wheelEditor");
-const savedWheelEditorHeader = document.getElementById("savedWheelEditorHeader");
+const competitionEditorHeader = document.getElementById("competitionEditorHeader");
 const teacherWorkspace = document.querySelector("[data-teacher-workspace]");
 const teacherWorkspaceDialog = document.getElementById("teacherWorkspaceDialog");
-const saveWorkspaceTabs = document.querySelectorAll("[data-save-workspace]");
 const competitionsBrowser = document.getElementById("competitionsBrowser");
 const worksContainer = document.querySelector("[data-workspace-works]");
 if (competitionsBrowser && worksContainer) {
@@ -111,36 +110,16 @@ const competitionsLoader = document.getElementById("competitionsLoader");
 const createCompetitionDialog = document.getElementById("createCompetitionDialog");
 const createCompetitionForm = document.getElementById("createCompetitionForm");
 const competitionTitle = document.getElementById("competitionTitle");
-const competitionExistingListPanel = document.getElementById("competitionExistingListPanel");
-const competitionNewListPanel = document.getElementById("competitionNewListPanel");
-const competitionListSearch = document.getElementById("competitionListSearch");
-const competitionListChoices = document.getElementById("competitionListChoices");
-const competitionListsStatus = document.getElementById("competitionListsStatus");
-const competitionNewListTitle = document.getElementById("competitionNewListTitle");
-const loadMoreCompetitionListsBtn = document.getElementById("loadMoreCompetitionListsBtn");
 const createCompetitionStatus = document.getElementById("createCompetitionStatus");
 const confirmCreateCompetitionBtn = document.getElementById("confirmCreateCompetitionBtn");
-const savedWheelsBrowser = document.getElementById("savedWheelsBrowser");
-const createSavedWheelBtn = document.getElementById("createSavedWheelBtn");
-const createSavedWheelDialog = document.getElementById("createSavedWheelDialog");
-const createSavedWheelForm = document.getElementById("createSavedWheelForm");
-const confirmCreateSavedWheelBtn = document.getElementById("confirmCreateSavedWheelBtn");
-const createSavedWheelStatus = document.getElementById("createSavedWheelStatus");
-const savedWheelsSearch = document.getElementById("savedWheelsSearch");
-const savedWheelsCards = document.getElementById("savedWheelsCards");
-const savedWheelsStatus = document.getElementById("savedWheelsStatus");
-const savedWheelsEmpty = document.getElementById("savedWheelsEmpty");
-const savedWheelsLoader = document.getElementById("savedWheelsLoader");
-const backToSavedWheelsBtn = document.getElementById("backToSavedWheelsBtn");
+const backToCompetitionsBtn = document.getElementById("backToCompetitionsBtn");
 const backToWorkspaceLabel = document.getElementById("backToWorkspaceLabel");
-const savedWheelActiveState = document.getElementById("savedWheelActiveState");
-const activeSavedWheelTitle = document.getElementById("activeSavedWheelTitle");
+const competitionActiveState = document.getElementById("competitionActiveState");
+const activeCompetitionTitle = document.getElementById("activeCompetitionTitle");
 const activeWorkspaceHint = document.getElementById("activeWorkspaceHint");
-const savedWheelTitle = document.getElementById("savedWheelTitle");
 const saveStatus = document.getElementById("saveStatus");
 const saveConflict = document.getElementById("saveConflict");
 const reloadConflictBtn = document.getElementById("reloadConflictBtn");
-const copyConflictBtn = document.getElementById("copyConflictBtn");
 const localDraftKey = "nard-wheel-draft-v1";
 
 const colors = [
@@ -159,7 +138,6 @@ let pendingWinnerDecision = null;
 let draggedNameIndex = null;
 let idleSpinFrame = null;
 let lastIdleSpinTime = null;
-let currentSavedWheel = null;
 let currentCompetition = null;
 let serverConflictWheel = null;
 let autosaveTimer = null;
@@ -168,35 +146,21 @@ let retryDelay = 2000;
 let saveInFlightPromise = null;
 let saveQueued = false;
 let lastSavedSnapshot = null;
-let savedWheelsCursor = null;
-let savedWheelsHasMore = true;
-let savedWheelsLoading = false;
-let savedWheelsSearchTimer = null;
-let savedWheelsAbortController = null;
-let savedWheelsGeneration = 0;
 let competitionsCursor = null;
 let competitionsHasMore = true;
 let competitionsLoading = false;
 let competitionsSearchTimer = null;
 let competitionsAbortController = null;
 let competitionsGeneration = 0;
-let competitionListsCursor = null;
-let competitionListsHasMore = true;
-let competitionListsLoading = false;
-let competitionListsSearchTimer = null;
-let competitionListsAbortController = null;
-let selectedCompetitionListId = null;
 let selectedClassroomId = null;
 let selectedClassroomName = null;
 let isHydrating = true;
 let importingNames = false;
-let savedWheelsCount = Number(wheelConfig.usage?.savedWheels) || 0;
 let namesPasteStatusTimer = null;
 
 const rowHeight = 46;
 const overscan = 8;
-const maximumSavedWheels = Number(wheelConfig.limits?.savedWheels) || 5;
-const maximumNames = Number(wheelConfig.limits?.namesPerSavedWheel) || 2000;
+const maximumNames = Number(wheelConfig.limits?.namesPerCompetition) || 2000;
 const maximumImportFileSize = 20 * 1024 * 1024;
 const idleSpinSpeedDegPerSecond = 8;
 const wheelSpinEasing = "cubic-bezier(0.11, 0.75, 0.13, 1)";
@@ -243,10 +207,9 @@ function persistLocalDraft(pending = false) {
     names,
     excludedNames: names.filter((_, index) => !selectedIds.has(index)),
     results: serializeResults(),
-    title: currentCompetition?.title || currentSavedWheel?.title || savedWheelTitle?.value?.trim() || "",
-    savedWheelId: currentSavedWheel?.id || null,
+    title: currentCompetition?.title || "",
     competitionId: currentCompetition?.id || null,
-    version: currentCompetition?.version || currentSavedWheel?.version || null,
+    version: currentCompetition?.version || null,
     pending,
     updatedAt: new Date().toISOString()
   };
@@ -277,21 +240,12 @@ function hydrateState(state) {
 
 function hydrateInitialState() {
   const serverCompetition = wheelConfig.competition;
-  const serverWheel = wheelConfig.savedWheel;
   const localDraft = readLocalDraft();
 
   if (serverCompetition) {
     currentCompetition = serverCompetition;
     hydrateState({ names: serverCompetition.names, results: serverCompetition.results, excludedNames: localDraft?.competitionId === serverCompetition.id ? localDraft.excludedNames : [] });
-    lastSavedSnapshot = getSavedListSnapshot();
-    setSaveWorkspace("active");
-    return;
-  }
-
-  if (serverWheel) {
-    currentSavedWheel = serverWheel;
-    hydrateState({ names: serverWheel.names, results: [], excludedNames: localDraft?.savedWheelId === serverWheel.id ? localDraft.excludedNames : [] });
-    lastSavedSnapshot = getSavedListSnapshot();
+    lastSavedSnapshot = getCompetitionSnapshot();
     setSaveWorkspace("active");
     return;
   }
@@ -312,10 +266,7 @@ function hydrateInitialState() {
 }
 
 function setSaveStatus(message, tone = "neutral") {
-  const statusElements = [
-    saveStatus,
-    createSavedWheelDialog?.open ? createSavedWheelStatus : null
-  ].filter(Boolean);
+  const statusElements = [saveStatus].filter(Boolean);
 
   statusElements.forEach((statusElement) => {
     statusElement.textContent = message;
@@ -329,59 +280,37 @@ function setSaveStatus(message, tone = "neutral") {
 }
 
 function setSaveWorkspace(view = null) {
-  const activeWorkspace = currentCompetition || currentSavedWheel;
+  const activeWorkspace = currentCompetition;
   const showActiveState = view === "active" && Boolean(activeWorkspace);
   const selectedLabel = document.querySelector("[data-selected-classroom]");
   if (selectedLabel) {
-    if (showActiveState) selectedLabel.textContent = `${currentCompetition ? "مسابقة" : "قائمة"}: ${activeWorkspace.title}`;
+    if (showActiveState) selectedLabel.textContent = `مسابقة: ${activeWorkspace.title}`;
     else if (!selectedClassroomId) selectedLabel.textContent = names.length
       ? "قائمة مؤقتة جاهزة للاستخدام"
       : "أضف أسماء أو استدعِ صفًا للبدء";
   }
-  const selectedWorkspace = view === "lists" || (showActiveState && currentSavedWheel)
-    ? "lists"
-    : "competitions";
-
   if (wheelConfig.authenticated) {
     wheelEditor?.classList.remove("hidden");
-    savedWheelEditorHeader?.classList.toggle("hidden", !showActiveState);
+    competitionEditorHeader?.classList.toggle("hidden", !showActiveState);
     competitionsBrowser?.classList.remove("hidden");
-    savedWheelsBrowser?.classList.toggle("hidden", view !== "lists");
-    saveWorkspaceTabs.forEach((button) => {
-      const isSelected = button.dataset.saveWorkspace === selectedWorkspace;
-      button.classList.toggle("active", isSelected);
-      button.setAttribute("aria-pressed", String(isSelected));
-    });
   }
 
-  if (showActiveState && activeSavedWheelTitle) {
-    const isSavedList = Boolean(currentSavedWheel);
-
-    activeSavedWheelTitle.textContent = activeWorkspace.title;
-    ["row-span-2", "self-center", "text-center"].forEach((className) => {
-      activeSavedWheelTitle.classList.toggle(className, isSavedList);
-    });
-    backToWorkspaceLabel.textContent = currentCompetition
-      ? "العودة إلى مسابقاتي"
-      : "العودة إلى قوائمي";
-    activeWorkspaceHint.hidden = isSavedList;
-    activeWorkspaceHint.textContent = isSavedList
-      ? ""
-      : "يتم حفظ الأسماء ونتائج اللفات تلقائيًا";
-    if (copyConflictBtn) copyConflictBtn.hidden = Boolean(currentCompetition);
-    if (currentSavedWheel) switchTab("data");
+  if (showActiveState && activeCompetitionTitle) {
+    activeCompetitionTitle.textContent = activeWorkspace.title;
+    backToWorkspaceLabel.textContent = "العودة إلى مسابقاتي";
+    activeWorkspaceHint.textContent = "يتم حفظ الأسماء ونتائج اللفات تلقائيًا";
   }
 
   updateControlStates();
 }
 
-function getSavedListSnapshot() {
-  if (!currentCompetition && !currentSavedWheel) return null;
+function getCompetitionSnapshot() {
+  if (!currentCompetition) return null;
 
   return JSON.stringify({
-    title: (currentCompetition || currentSavedWheel).title,
+    title: (currentCompetition).title,
     names,
-    ...(currentCompetition ? { results: serializeResults() } : {})
+    results: serializeResults()
   });
 }
 
@@ -393,7 +322,7 @@ function markChanged(saveList = true) {
   }
   selectedClassroomId = null;
   selectedClassroomName = null;
-  const activeWorkspace = currentCompetition || currentSavedWheel;
+  const activeWorkspace = currentCompetition;
   persistLocalDraft(saveList && Boolean(activeWorkspace));
 
   if (!saveList || !wheelConfig.verified || !activeWorkspace || serverConflictWheel) return;
@@ -404,12 +333,8 @@ function markChanged(saveList = true) {
 }
 
 function setSaving(disabled) {
-  if (confirmCreateSavedWheelBtn) confirmCreateSavedWheelBtn.disabled = disabled;
   if (confirmCreateCompetitionBtn) confirmCreateCompetitionBtn.disabled = disabled;
-  if (backToSavedWheelsBtn) backToSavedWheelsBtn.disabled = disabled;
-  saveWorkspaceTabs.forEach((button) => {
-    button.disabled = disabled;
-  });
+  if (backToCompetitionsBtn) backToCompetitionsBtn.disabled = disabled;
 }
 
 async function requestJson(url, options) {
@@ -548,13 +473,13 @@ async function loadCompetition(competitionId, trigger = null) {
     if (!response.ok || !body.data) throw new Error(body.message || "تعذر فتح المسابقة.");
 
     currentCompetition = body.data;
-    currentSavedWheel = null;
+
     selectedClassroomId = null;
     selectedClassroomName = null;
     serverConflictWheel = null;
     saveConflict?.classList.add("hidden");
     hydrateState({ names: currentCompetition.names, results: currentCompetition.results });
-    lastSavedSnapshot = getSavedListSnapshot();
+    lastSavedSnapshot = getCompetitionSnapshot();
     setSaveWorkspace("active");
     setSaveStatus(`تم فتح «${currentCompetition.title}». كل تعديل ونتيجة لفة سيُحفظ تلقائيًا.`, "success");
     history.replaceState(null, "", `${location.pathname}?competition=${currentCompetition.id}`);
@@ -586,88 +511,6 @@ async function deleteCompetition(competition, card, trigger) {
   } catch (error) {
     trigger.disabled = false;
     setCompetitionsStatus(error.message || "تعذر حذف المسابقة.", "error");
-  }
-}
-
-function setCompetitionListMode(mode) {
-  const usesExistingList = mode === "existing";
-  competitionExistingListPanel?.classList.toggle("hidden", !usesExistingList);
-  competitionExistingListPanel?.classList.toggle("grid", usesExistingList);
-  competitionNewListPanel?.classList.toggle("hidden", usesExistingList);
-  competitionNewListPanel?.classList.toggle("grid", !usesExistingList);
-}
-
-function createCompetitionListChoice(savedWheel) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "grid min-h-12 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-right transition hover:border-violet-300 aria-checked:border-violet-500 aria-checked:bg-violet-50";
-  button.dataset.savedWheelId = String(savedWheel.id);
-  button.setAttribute("role", "radio");
-  button.setAttribute("aria-checked", String(selectedCompetitionListId === savedWheel.id));
-  button.innerHTML = `
-    <span class="row-span-2 grid h-8 w-8 place-items-center rounded-lg bg-violet-100 text-violet-700">
-      <i class="fa-solid fa-list" aria-hidden="true"></i>
-    </span>
-    <strong class="truncate text-sm font-black text-slate-900">${escapeHtml(savedWheel.title)}</strong>
-    <span class="text-xs font-bold text-slate-500">${formatNumber(savedWheel.names_count)} اسم</span>
-  `;
-  button.addEventListener("click", () => {
-    selectedCompetitionListId = savedWheel.id;
-    competitionListChoices?.querySelectorAll('[role="radio"]').forEach((choice) => {
-      choice.setAttribute("aria-checked", String(choice === button));
-    });
-    if (competitionListsStatus) competitionListsStatus.textContent = `تم اختيار «${savedWheel.title}».`;
-  });
-  return button;
-}
-
-async function loadCompetitionListChoices({ reset = false } = {}) {
-  if (!wheelConfig.routes.index || (!reset && (competitionListsLoading || !competitionListsHasMore))) return;
-
-  if (reset) {
-    competitionListsAbortController?.abort();
-    competitionListsCursor = null;
-    competitionListsHasMore = true;
-    selectedCompetitionListId = null;
-    competitionListChoices?.replaceChildren();
-  }
-
-  const controller = new AbortController();
-  competitionListsAbortController = controller;
-  competitionListsLoading = true;
-  if (competitionListsStatus) competitionListsStatus.textContent = "جارٍ تحميل القوائم…";
-  loadMoreCompetitionListsBtn?.classList.add("hidden");
-
-  const url = new URL(wheelConfig.routes.index, window.location.origin);
-  const search = competitionListSearch?.value.trim() || "";
-  if (search) url.searchParams.set("search", search);
-  if (competitionListsCursor) url.searchParams.set("cursor", competitionListsCursor);
-
-  try {
-    const { response, body } = await requestJson(url.toString(), {
-      method: "GET",
-      signal: controller.signal
-    });
-    if (!response.ok) throw new Error(body.message || "تعذر تحميل القوائم.");
-
-    const savedWheels = Array.isArray(body.data) ? body.data : [];
-    const fragment = document.createDocumentFragment();
-    savedWheels.forEach((savedWheel) => fragment.append(createCompetitionListChoice(savedWheel)));
-    competitionListChoices?.append(fragment);
-    competitionListsCursor = body.next_cursor || null;
-    competitionListsHasMore = Boolean(body.has_more && competitionListsCursor);
-    loadMoreCompetitionListsBtn?.classList.toggle("hidden", !competitionListsHasMore);
-    if (competitionListsStatus) {
-      competitionListsStatus.textContent = competitionListChoices?.children.length
-        ? "اختر قائمة المشاركين."
-        : "لا توجد قوائم مطابقة. يمكنك إنشاء قائمة جديدة.";
-    }
-  } catch (error) {
-    if (error.name !== "AbortError" && competitionListsStatus) {
-      competitionListsStatus.textContent = error.message || "تعذر تحميل القوائم.";
-    }
-  } finally {
-    competitionListsLoading = false;
   }
 }
 
@@ -720,10 +563,10 @@ async function createCompetition() {
     currentCompetition = body.data;
     selectedClassroomId = null;
     selectedClassroomName = null;
-    currentSavedWheel = null;
+
     serverConflictWheel = null;
     hydrateState({ names: currentCompetition.names, results: currentCompetition.results });
-    lastSavedSnapshot = getSavedListSnapshot();
+    lastSavedSnapshot = getCompetitionSnapshot();
     setSaveWorkspace("active");
     setSaveStatus(`تم إنشاء «${currentCompetition.title}». أضف المشاركين ثم ابدأ اللفات.`, "success");
     history.replaceState(null, "", `${location.pathname}?competition=${currentCompetition.id}`);
@@ -738,235 +581,20 @@ async function createCompetition() {
   }
 }
 
-function setSavedWheelsStatus(message, tone = "neutral") {
-  if (!savedWheelsStatus) return;
-
-  savedWheelsStatus.textContent = message;
-  savedWheelsStatus.className = "m-0 min-h-5 text-xs font-bold";
-  savedWheelsStatus.classList.add(
-    tone === "error" ? "text-red-700" :
-      tone === "success" ? "text-emerald-700" : "text-slate-500"
-  );
-}
-
-function savedWheelLimitMessage() {
-  return `وصلت إلى الحد الأقصى وهو ${formatNumber(maximumSavedWheels)} قوائم محفوظة. احذف قائمة قبل إنشاء قائمة جديدة.`;
-}
-
-function savedWheelLimitReached() {
-  return savedWheelsCount >= maximumSavedWheels;
-}
-
-function setSavedWheelsLoading(loading) {
-  savedWheelsLoading = loading;
-  savedWheelsLoader?.classList.toggle("hidden", !loading);
-  savedWheelsLoader?.classList.toggle("flex", loading);
-}
-
-function createSavedWheelCard(savedWheel) {
-  const card = document.createElement("article");
-  const information = document.createElement("div");
-  const title = document.createElement("strong");
-  const details = document.createElement("span");
-  const actions = document.createElement("div");
-  const loadButton = document.createElement("button");
-  const deleteButton = document.createElement("button");
-
-  card.className = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-violet-200 hover:shadow-md";
-  card.dataset.savedWheelId = String(savedWheel.id);
-  information.className = "grid min-w-0 gap-1";
-  title.className = "truncate text-sm font-black text-slate-900";
-  details.className = "text-xs font-bold text-slate-500";
-  actions.className = "flex shrink-0 gap-2";
-  loadButton.className = "inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-violet-700 px-3 text-xs font-black text-white hover:bg-violet-800 disabled:cursor-wait disabled:opacity-60";
-  deleteButton.className = "grid h-9 w-9 place-items-center rounded-lg border border-red-200 bg-white text-red-600 hover:bg-red-50 disabled:cursor-wait disabled:opacity-60";
-
-  title.textContent = savedWheel.title;
-  details.textContent = `${formatNumber(savedWheel.names_count)} اسم`;
-  loadButton.type = "button";
-  loadButton.innerHTML = '<i class="fa-solid fa-folder-open" aria-hidden="true"></i><span>تحميل</span>';
-  loadButton.addEventListener("click", () => loadSavedWheel(savedWheel.id, loadButton));
-  deleteButton.type = "button";
-  deleteButton.title = "حذف القائمة";
-  deleteButton.setAttribute("aria-label", `حذف قائمة ${savedWheel.title}`);
-  deleteButton.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i>';
-  deleteButton.addEventListener("click", () => deleteSavedWheel(savedWheel, card, deleteButton));
-
-  information.append(title, details);
-  actions.append(loadButton, deleteButton);
-  card.append(information, actions);
-
-  return card;
-}
-
-function beginNewSavedWheel() {
-  if (!wheelConfig.verified || !createSavedWheelDialog) return;
-
-  if (savedWheelLimitReached()) {
-    setSavedWheelsStatus(savedWheelLimitMessage(), "error");
-    return;
-  }
-
-  if (createSavedWheelStatus) createSavedWheelStatus.textContent = "";
-  if (savedWheelTitle) savedWheelTitle.value = "";
-
-  if (!createSavedWheelDialog.open) createSavedWheelDialog.showModal();
-  window.setTimeout(() => savedWheelTitle?.focus(), 50);
-}
-
-async function loadSavedWheels({ reset = false } = {}) {
-  if (!wheelConfig.routes.index || (!reset && (savedWheelsLoading || !savedWheelsHasMore))) return;
-
-  if (reset) {
-    savedWheelsAbortController?.abort();
-    savedWheelsLoading = false;
-    savedWheelsGeneration += 1;
-    savedWheelsCursor = null;
-    savedWheelsHasMore = true;
-    savedWheelsCards?.replaceChildren();
-  }
-
-  const generation = savedWheelsGeneration;
-  const controller = new AbortController();
-  savedWheelsAbortController = controller;
-  setSavedWheelsLoading(true);
-  setSavedWheelsStatus("جارٍ تحميل قوائمك…");
-
-  const url = new URL(wheelConfig.routes.index, window.location.origin);
-  const search = savedWheelsSearch?.value.trim() || "";
-  if (search) url.searchParams.set("search", search);
-  if (savedWheelsCursor) url.searchParams.set("cursor", savedWheelsCursor);
-
-  try {
-    const { response, body } = await requestJson(url.toString(), {
-      method: "GET",
-      signal: controller.signal
-    });
-
-    if (!response.ok) throw new Error(body.message || "تعذر تحميل القوائم.");
-    if (generation !== savedWheelsGeneration) return;
-
-    const savedWheels = Array.isArray(body.data) ? body.data : [];
-    const fragment = document.createDocumentFragment();
-    savedWheels.forEach((savedWheel) => fragment.append(createSavedWheelCard(savedWheel)));
-    savedWheelsCards?.append(fragment);
-    savedWheelsCursor = body.next_cursor || null;
-    savedWheelsHasMore = Boolean(body.has_more && savedWheelsCursor);
-
-    const hasCards = Boolean(savedWheelsCards?.children.length);
-    savedWheelsEmpty?.classList.toggle("hidden", hasCards);
-    savedWheelsEmpty?.classList.toggle("grid", !hasCards);
-    setSavedWheelsStatus(
-      hasCards
-        ? `${formatNumber(savedWheelsCards.children.length)} قائمة معروضة`
-        : (search ? "لا توجد قوائم مطابقة للبحث." : "لا توجد قوائم محفوظة بعد."),
-      hasCards ? "success" : "neutral"
-    );
-  } catch (error) {
-    if (error.name !== "AbortError") {
-      setSavedWheelsStatus(error.message || "تعذر تحميل القوائم. حاول مجددًا.", "error");
-    }
-  } finally {
-    if (generation === savedWheelsGeneration) setSavedWheelsLoading(false);
-  }
-}
-
-async function loadSavedWheel(savedWheelId, trigger = null) {
-  if (!wheelConfig.routes.showBase) return;
-
-  if (trigger) trigger.disabled = true;
-  setSavedWheelsStatus("جارٍ فتح القائمة…");
-
-  try {
-    const { response, body } = await requestJson(
-      `${wheelConfig.routes.showBase}/${savedWheelId}`,
-      { method: "GET" }
-    );
-
-    if (!response.ok || !body.data) {
-      throw new Error(body.message || "تعذر فتح القائمة.");
-    }
-
-    currentSavedWheel = body.data;
-    currentCompetition = null;
-    serverConflictWheel = null;
-    saveConflict?.classList.add("hidden");
-    hydrateState({ names: currentSavedWheel.names, results: [] });
-    lastSavedSnapshot = getSavedListSnapshot();
-    setSaveWorkspace("active");
-    setSaveStatus(`تم تحميل «${currentSavedWheel.title}». يمكنك إضافة أسماء أو تعديلها.`, "success");
-    history.replaceState(null, "", `${location.pathname}?wheel=${currentSavedWheel.id}`);
-  } catch (error) {
-    setSavedWheelsStatus(error.message || "تعذر فتح القائمة. حاول مجددًا.", "error");
-  } finally {
-    if (trigger) trigger.disabled = false;
-  }
-}
-
-async function createSavedWheel(title, initialNames = []) {
-  if (!wheelConfig.verified || !wheelConfig.routes.store) return false;
-  if (savedWheelLimitReached()) {
-    setSaveStatus(savedWheelLimitMessage(), "error");
-    return false;
-  }
-  if (!title) {
-    setSaveStatus("اكتب اسمًا للقائمة أولًا.", "error");
-    savedWheelTitle?.focus();
-    return false;
-  }
-
-  setSaving(true);
-  setSaveStatus("جارٍ إنشاء القائمة…");
-
-  try {
-    const { response, body } = await requestJson(wheelConfig.routes.store, {
-      method: "POST",
-      body: JSON.stringify({ title, names: normalizeNames(initialNames) })
-    });
-
-    if (!response.ok) {
-      const message = response.status === 429
-        ? body.message || "وصلت إلى الحد اليومي لإنشاء القوائم. حاول لاحقًا."
-        : Object.values(body.errors || {}).flat()[0] || body.message || "تعذر إنشاء القائمة.";
-      throw new Error(message);
-    }
-
-    currentSavedWheel = body.data;
-    savedWheelsCount += 1;
-    currentCompetition = null;
-    serverConflictWheel = null;
-    hydrateState({ names: currentSavedWheel.names, results: [] });
-    lastSavedSnapshot = getSavedListSnapshot();
-    saveConflict?.classList.add("hidden");
-    retryDelay = 2000;
-    persistLocalDraft(false);
-    setSaveWorkspace("active");
-    setSaveStatus(`تم إنشاء «${currentSavedWheel.title}». أضف الأسماء للبدء.`, "success");
-    history.replaceState(null, "", `${location.pathname}?wheel=${currentSavedWheel.id}`);
-
-    return true;
-  } catch (error) {
-    setSaveStatus(error.message || "تعذر إنشاء القائمة.", "error");
-    return false;
-  } finally {
-    setSaving(false);
-  }
-}
-
 async function saveCurrentWheel() {
   clearTimeout(autosaveTimer);
   autosaveTimer = null;
 
-  const activeWorkspace = currentCompetition || currentSavedWheel;
+  const activeWorkspace = currentCompetition;
   if (!wheelConfig.verified || !activeWorkspace || serverConflictWheel) return false;
 
   if (saveInFlightPromise) {
     saveQueued = true;
     await saveInFlightPromise;
-    return getSavedListSnapshot() === lastSavedSnapshot || saveCurrentWheel();
+    return getCompetitionSnapshot() === lastSavedSnapshot || saveCurrentWheel();
   }
 
-  const snapshot = getSavedListSnapshot();
+  const snapshot = getCompetitionSnapshot();
   if (snapshot === lastSavedSnapshot) {
     persistLocalDraft(false);
     return true;
@@ -974,14 +602,11 @@ async function saveCurrentWheel() {
 
   clearTimeout(retryTimer);
   const workspaceId = activeWorkspace.id;
-  const isCompetition = Boolean(currentCompetition);
-  const updateBase = isCompetition
-    ? wheelConfig.routes.competitions?.updateBase
-    : wheelConfig.routes.updateBase;
+  const updateBase = wheelConfig.routes.competitions?.updateBase;
   const payload = {
     title: activeWorkspace.title,
     names: normalizeNames(names),
-    ...(isCompetition ? { results: serializeResults() } : {}),
+    results: serializeResults(),
     version: activeWorkspace.version
   };
 
@@ -1002,7 +627,7 @@ async function saveCurrentWheel() {
         serverConflictWheel = body.data;
         saveConflict?.classList.remove("hidden");
         setSaveStatus(
-          `توجد نسخة أحدث من ${isCompetition ? "هذه المسابقة" : "هذه القائمة"} على الخادم.`,
+          "توجد نسخة أحدث من هذه المسابقة على الخادم.",
           "warning"
         );
         persistLocalDraft(true);
@@ -1014,17 +639,16 @@ async function saveCurrentWheel() {
         throw new Error(message);
       }
 
-      const currentWorkspace = isCompetition ? currentCompetition : currentSavedWheel;
+      const currentWorkspace = currentCompetition;
       if (currentWorkspace?.id !== workspaceId) return false;
 
-      if (isCompetition) currentCompetition = body.data;
-      else currentSavedWheel = body.data;
+      currentCompetition = body.data;
       lastSavedSnapshot = snapshot;
-      activeSavedWheelTitle.textContent = (currentCompetition || currentSavedWheel).title;
+      activeCompetitionTitle.textContent = (currentCompetition).title;
       serverConflictWheel = null;
       saveConflict?.classList.add("hidden");
       retryDelay = 2000;
-      persistLocalDraft(getSavedListSnapshot() !== lastSavedSnapshot);
+      persistLocalDraft(getCompetitionSnapshot() !== lastSavedSnapshot);
       setSaveStatus("تم حفظ جميع التغييرات.", "success");
 
       return true;
@@ -1047,11 +671,11 @@ async function saveCurrentWheel() {
   if (saveInFlightPromise === cyclePromise) saveInFlightPromise = null;
 
   const needsLatestState = saved
-    && (isCompetition ? currentCompetition?.id : currentSavedWheel?.id) === workspaceId
-    && (saveQueued || getSavedListSnapshot() !== lastSavedSnapshot);
+    && currentCompetition?.id === workspaceId
+    && (saveQueued || getCompetitionSnapshot() !== lastSavedSnapshot);
   saveQueued = false;
 
-  return needsLatestState && getSavedListSnapshot() !== lastSavedSnapshot
+  return needsLatestState && getCompetitionSnapshot() !== lastSavedSnapshot
     ? saveCurrentWheel()
     : saved;
 }
@@ -1065,59 +689,7 @@ async function flushAutosave() {
     await saveInFlightPromise;
   }
 
-  return getSavedListSnapshot() === lastSavedSnapshot || saveCurrentWheel();
-}
-
-async function deleteSavedWheel(savedWheel, card, trigger) {
-  if (!confirm(`هل تريد حذف قائمة «${savedWheel.title}»؟ لا يمكن التراجع عن هذا الإجراء.`)) return;
-
-  trigger.disabled = true;
-
-  try {
-    const { response, body } = await requestJson(
-      `${wheelConfig.routes.updateBase}/${savedWheel.id}`,
-      { method: "DELETE" }
-    );
-
-    if (!response.ok) throw new Error(body.message || "تعذر حذف القائمة.");
-
-    card.remove();
-    savedWheelsCount = Math.max(0, savedWheelsCount - 1);
-    const hasCards = Boolean(savedWheelsCards?.children.length);
-    savedWheelsEmpty?.classList.toggle("hidden", hasCards);
-    savedWheelsEmpty?.classList.toggle("grid", !hasCards);
-    setSavedWheelsStatus("تم حذف القائمة.", "success");
-
-    if (!hasCards && savedWheelsHasMore) loadSavedWheels();
-  } catch (error) {
-    trigger.disabled = false;
-    setSavedWheelsStatus(error.message || "تعذر حذف القائمة.", "error");
-  }
-}
-
-async function openSaveWorkspace(workspace = currentCompetition ? "competitions" : "lists") {
-  if (currentCompetition || currentSavedWheel) {
-    setSaving(true);
-    const saved = await flushAutosave();
-    setSaving(false);
-
-    if (!saved && getSavedListSnapshot() !== lastSavedSnapshot) {
-      setSaveStatus("تعذر حفظ آخر تعديل. ابقَ في القائمة وحاول مجددًا.", "error");
-      return;
-    }
-
-    currentSavedWheel = null;
-    currentCompetition = null;
-    serverConflictWheel = null;
-    lastSavedSnapshot = null;
-    winners = [];
-    hydrateState({ names: [], results: [] });
-    history.replaceState(null, "", location.pathname);
-  }
-
-  setSaveWorkspace(workspace);
-  if (workspace === "competitions") loadCompetitions({ reset: true });
-  else loadSavedWheels({ reset: true });
+  return getCompetitionSnapshot() === lastSavedSnapshot || saveCurrentWheel();
 }
 
 function recordActivity(event) {
@@ -1141,7 +713,7 @@ function updateCounts() {
   dataTabLabel.textContent = `الأسماء (${formatNumber(names.length)})`;
   participantCount.textContent = formatNumber(selectedIds.size);
   document.getElementById("mobileParticipantCount").textContent = formatNumber(names.length);
-  if (!currentCompetition && !currentSavedWheel && !selectedClassroomId) {
+  if (!currentCompetition && !selectedClassroomId) {
     const selectedLabel = document.querySelector("[data-selected-classroom]");
     if (selectedLabel) selectedLabel.textContent = names.length
       ? `${formatNumber(names.length)} أسماء · ${formatNumber(selectedIds.size)} مشارك في السحب`
@@ -2161,9 +1733,9 @@ async function startNewWheel() {
     return;
   }
 
-  if (currentCompetition || currentSavedWheel) {
+  if (currentCompetition) {
     const saved = await flushAutosave();
-    if (!saved && getSavedListSnapshot() !== lastSavedSnapshot) {
+    if (!saved && getCompetitionSnapshot() !== lastSavedSnapshot) {
       alert("تعذر حفظ آخر تعديل. حاول مرة أخرى.");
       return;
     }
@@ -2172,7 +1744,7 @@ async function startNewWheel() {
   stopCelebration();
   selectedIds.clear();
   winners = [];
-  currentSavedWheel = null;
+
   currentCompetition = null;
   serverConflictWheel = null;
   lastSavedSnapshot = null;
@@ -2182,7 +1754,6 @@ async function startNewWheel() {
   if (selectedLabel) selectedLabel.textContent = "أضف أسماء أو استدعِ صفًا للبدء";
   history.replaceState(null, "", location.pathname);
   document.getElementById("wheelMoreMenu")?.removeAttribute("open");
-  if (savedWheelTitle) savedWheelTitle.value = "";
   saveConflict?.classList.add("hidden");
   setSaveWorkspace(null);
   rotation = 0;
@@ -2803,15 +2374,15 @@ teacherWorkspace?.addEventListener("workspace:classroom-selected", async (event)
     return;
   }
   if ((names.length || winners.length) && !confirm("استدعاء هذا الصف سيستبدل الأسماء والنتائج المعروضة. هل تريد المتابعة؟")) return;
-  if (currentCompetition || currentSavedWheel) {
+  if (currentCompetition) {
     const saved = await flushAutosave();
-    if (!saved && getSavedListSnapshot() !== lastSavedSnapshot) {
+    if (!saved && getCompetitionSnapshot() !== lastSavedSnapshot) {
       alert("تعذر حفظ آخر تعديل في المسابقة. حاول مرة أخرى.");
       return;
     }
   }
   currentCompetition = null;
-  currentSavedWheel = null;
+
   serverConflictWheel = null;
   lastSavedSnapshot = null;
   history.replaceState(null, "", location.pathname);
@@ -2824,9 +2395,6 @@ teacherWorkspace?.addEventListener("workspace:classroom-selected", async (event)
   setSaveWorkspace(null);
   if (teacherWorkspaceDialog?.open) teacherWorkspaceDialog.close();
 });
-saveWorkspaceTabs.forEach((button) => {
-  button.addEventListener("click", () => openSaveWorkspace(button.dataset.saveWorkspace));
-});
 createCompetitionForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
   await createCompetition();
@@ -2834,18 +2402,7 @@ createCompetitionForm?.addEventListener("submit", async (event) => {
 createCompetitionDialog?.querySelectorAll("[data-close-competition-dialog]").forEach((button) => {
   button.addEventListener("click", () => createCompetitionDialog.close());
 });
-createCompetitionForm?.querySelectorAll('[name="competitionListMode"]').forEach((radio) => {
-  radio.addEventListener("change", () => setCompetitionListMode(radio.value));
-});
-competitionListSearch?.addEventListener("input", () => {
-  clearTimeout(competitionListsSearchTimer);
-  competitionListsSearchTimer = window.setTimeout(
-    () => loadCompetitionListChoices({ reset: true }),
-    300
-  );
-});
-loadMoreCompetitionListsBtn?.addEventListener("click", () => loadCompetitionListChoices());
-[competitionTitle, competitionNewListTitle].filter(Boolean).forEach((input) => {
+[competitionTitle].filter(Boolean).forEach((input) => {
   input.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
     event.preventDefault();
@@ -2862,59 +2419,34 @@ competitionsCards?.addEventListener("scroll", () => {
   if (isNearEnd) loadCompetitions();
 });
 
-createSavedWheelBtn?.addEventListener("click", beginNewSavedWheel);
-createSavedWheelForm?.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const saved = await createSavedWheel(savedWheelTitle?.value.trim() || "", []);
-  if (saved) createSavedWheelDialog?.close();
-});
-savedWheelTitle?.addEventListener("keydown", (event) => {
-  if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
-
-  event.preventDefault();
-  if (!confirmCreateSavedWheelBtn?.disabled) confirmCreateSavedWheelBtn?.click();
-});
-createSavedWheelDialog?.querySelectorAll("[data-close-dialog]").forEach((button) => {
-  button.addEventListener("click", () => createSavedWheelDialog.close());
-});
-backToSavedWheelsBtn?.addEventListener("click", () => openSaveWorkspace());
-savedWheelsSearch?.addEventListener("input", () => {
-  clearTimeout(savedWheelsSearchTimer);
-  savedWheelsSearchTimer = window.setTimeout(() => loadSavedWheels({ reset: true }), 300);
-});
-savedWheelsCards?.addEventListener("scroll", () => {
-  const isNearEnd = savedWheelsCards.scrollTop + savedWheelsCards.clientHeight
-    >= savedWheelsCards.scrollHeight - 120;
-  if (isNearEnd) loadSavedWheels();
+backToCompetitionsBtn?.addEventListener("click", async () => {
+  if (!await flushAutosave()) return;
+  const opener = document.getElementById("openSavedWorksBtn");
+  if (opener) opener.click();
+  else {
+    document.getElementById("savedCompetitionsDetails")?.setAttribute("open", "");
+    loadCompetitions({ reset: true });
+  }
 });
 
 reloadConflictBtn?.addEventListener("click", () => {
   if (!serverConflictWheel) return;
-  if (currentCompetition) currentCompetition = serverConflictWheel;
-  else currentSavedWheel = serverConflictWheel;
+  currentCompetition = serverConflictWheel;
   serverConflictWheel = null;
   saveConflict.classList.add("hidden");
-  const activeWorkspace = currentCompetition || currentSavedWheel;
+  const activeWorkspace = currentCompetition;
   hydrateState({
     names: activeWorkspace.names,
-    results: currentCompetition ? activeWorkspace.results : []
+    results: activeWorkspace.results
   });
-  lastSavedSnapshot = getSavedListSnapshot();
+  lastSavedSnapshot = getCompetitionSnapshot();
   setSaveWorkspace("active");
   setSaveStatus("تم تحميل أحدث نسخة من الخادم.", "success");
 });
 
-copyConflictBtn?.addEventListener("click", async () => {
-  if (!currentSavedWheel) return;
-
-  const copyTitle = `${currentSavedWheel.title} - نسخة`;
-  saveConflict.classList.add("hidden");
-  await createSavedWheel(copyTitle, names);
-});
-
 window.addEventListener("online", () => {
   const draft = readLocalDraft();
-  if (draft?.pending && (currentCompetition || currentSavedWheel)) saveCurrentWheel();
+  if (draft?.pending && (currentCompetition)) saveCurrentWheel();
 });
 
 setupFaqKeyboard();

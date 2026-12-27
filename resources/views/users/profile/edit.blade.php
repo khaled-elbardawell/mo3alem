@@ -28,8 +28,9 @@
                 </label>
                 <label class="grid gap-2 font-bold">
                     البريد الإلكتروني
-                    <input class="rounded-xl border border-slate-200 px-4 py-3" type="email" name="email" value="{{ old('email', auth()->user()->email) }}" required>
+                    <input class="rounded-xl border border-slate-200 px-4 py-3" type="email" value="{{ auth()->user()->email }}" readonly aria-describedby="profile-email-note" dir="ltr">
                 </label>
+                <p id="profile-email-note">البريد الإلكتروني ثابت ولا يمكن تعديله.</p>
                 @if(auth()->user()->hasVerifiedEmail())
                     <p class="text-sm font-bold text-emerald-700">البريد مفعّل</p>
                 @else

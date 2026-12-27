@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\Classroom;
-use App\Models\SavedWheel;
+use App\Models\Competition;
 use App\Models\Student;
 use App\Models\User;
 use App\Notifications\TeacherInvitation;
@@ -15,14 +15,14 @@ use Illuminate\Support\Facades\Password;
 test('legacy user accounts become teachers without changing their identity or saved content', function () {
     $user = User::factory()->studentAccount()->create();
     $admin = User::factory()->create(['role' => UserRole::Admin]);
-    $wheel = SavedWheel::factory()->for($user)->create();
+    $competition = Competition::factory()->for($user)->create();
     $password = $user->password;
 
     (require database_path('migrations/2026_12_24_221218_migrate_existing_users_to_teachers.php'))->up();
 
     expect($user->fresh()->role)->toBe(UserRole::Teacher)
         ->and($user->fresh()->password)->toBe($password)
-        ->and($wheel->fresh()->user_id)->toBe($user->id)
+        ->and($competition->fresh()->user_id)->toBe($user->id)
         ->and($admin->fresh()->role)->toBe(UserRole::Admin);
 });
 
@@ -262,7 +262,7 @@ test('teacher resources and links reject other teachers and student accounts', f
 
     $studentAccount = User::factory()->studentAccount()->create();
     $this->actingAs($studentAccount)->get(route('teacher.classrooms.index'))->assertForbidden();
-    $this->actingAs($studentAccount)->post(route('saved-wheels.store'), ['title' => 'قائمة', 'names' => []])->assertForbidden();
+    $this->actingAs($studentAccount)->post(route('competitions.store'), ['title' => 'مسابقة', 'names' => ['أحمد']])->assertForbidden();
     $this->actingAs($studentAccount)->getJson(route('qr-codes.index'))->assertForbidden();
     $this->actingAs($studentAccount)->getJson(route('certificates.index'))->assertForbidden();
     $this->actingAs($studentAccount)->getJson(route('smart-boards.index'))->assertForbidden();

@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "./screen-recorder-studio.css";
+@import "./typing-studio.css";
+@import "./teacher-panel.css";
 
 @font-face {
     font-family: "RB";
@@ -3177,10 +3179,10 @@ body:has(.wheel-app) > main, .wheel-app { height: 100%; }
 
 .wheel-app .empty-state--names > span { display: none; }
 .wheel-app .empty-state--names > strong { font-size: 13px; }
-.wheel-app #savedWheelEditorHeader { flex-shrink: 0; gap: 6px; margin-bottom: 8px; }
+.wheel-app #competitionEditorHeader { flex-shrink: 0; gap: 6px; margin-bottom: 8px; }
 .wheel-app #saveStatus:empty { display: none; }
-.wheel-app #backToSavedWheelsBtn { min-height: 32px; font-size: 12px; }
-.wheel-app #savedWheelActiveState { padding: 6px 8px; }
+.wheel-app #backToCompetitionsBtn { min-height: 32px; font-size: 12px; }
+.wheel-app #competitionActiveState { padding: 6px 8px; }
 .wheel-app .name-row__name { font-size: 14px; }
 .wheel-app .name-row__order { min-width: 18px; font-size: 11px; color: #94a3b8; }
 .wheel-app .name-row input { width: 18px; height: 18px; }
@@ -3252,7 +3254,7 @@ body:has(.wheel-app) > main, .wheel-app { height: 100%; }
     .wheel-app #namesPasteHint { display: none; }
     .wheel-app .virtual-list { min-height: 46px; }
     .wheel-app #namesPasteStatus { max-height: 30px; overflow: auto; font-size: 11px; }
-    .wheel-app #savedWheelActiveState, .wheel-app #backToSavedWheelsBtn { display: none; }
+    .wheel-app #competitionActiveState, .wheel-app #backToCompetitionsBtn { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

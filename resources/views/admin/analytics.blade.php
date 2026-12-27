@@ -2,17 +2,14 @@
 
 @use('Illuminate\Support\Number')
 
-@section('title', 'الإحصائيات')
+@section('title', 'نشاط الأدوات')
 
 @section('content')
     @php
         $metricDefinitions = [
-            'site_visits' => ['label' => 'زوار الموقع', 'short' => 'زوار', 'icon' => 'fa-chart-line'],
             'registrations' => ['label' => 'التسجيلات', 'short' => 'تسجيل', 'icon' => 'fa-user-plus'],
             'active_users' => ['label' => 'المستخدمون النشطون', 'short' => 'نشط', 'icon' => 'fa-user-check'],
             'competitions' => ['label' => 'المسابقات الجديدة', 'short' => 'مسابقات', 'icon' => 'fa-trophy'],
-            'saved_wheels' => ['label' => 'القوائم الجديدة', 'short' => 'قوائم', 'icon' => 'fa-list-check'],
-            'names_saved' => ['label' => 'الأسماء المضافة', 'short' => 'أسماء', 'icon' => 'fa-signature'],
             'spins' => ['label' => 'مرات تحريك العجلة', 'short' => 'تحريك', 'icon' => 'fa-arrows-rotate'],
             'imports' => ['label' => 'عمليات الاستيراد', 'short' => 'استيراد', 'icon' => 'fa-file-import'],
             'qr_generated' => ['label' => 'رموز QR المُنشأة', 'short' => 'QR مُنشأ', 'icon' => 'fa-qrcode'],
@@ -26,9 +23,8 @@
 
     <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
-            <p class="text-sm font-black text-violet-600">الأداء</p>
-            <h1 class="mt-1 text-3xl font-black tracking-tight sm:text-4xl">الإحصائيات</h1>
-            <p class="mt-2 max-w-3xl leading-7 text-slate-500">بيانات يومية مباشرة تشمل استخدام الأدوات والحسابات والإعلانات.</p>
+            <h1 class="text-2xl font-extrabold sm:text-3xl">نشاط الأدوات</h1>
+            <p class="mt-2 max-w-3xl text-sm leading-7 text-slate-500">راجع أحداث الأدوات والحسابات والإعلانات خلال الفترة التي تختارها. تحليل زيارات الموقع عبر Google Analytics.</p>
         </div>
         <div class="rounded-2xl border border-violet-100 bg-violet-50 px-4 py-3 text-sm font-black text-violet-800">
             <i class="fa-regular fa-calendar-days ms-2" aria-hidden="true"></i>
@@ -115,8 +111,11 @@
 
         <div class="grid gap-3 p-3 md:hidden">
             @foreach ($rows as $row)
-                <article class="rounded-2xl border border-slate-200 p-4">
-                    <time class="font-black text-violet-700" datetime="{{ $row['date']->toDateString() }}">{{ $row['date']->locale('ar')->translatedFormat('l، j F Y') }}</time>
+                <details class="group rounded-xl border border-slate-200 p-4" data-activity-day @if($loop->first) open @endif>
+                    <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+                        <time class="text-sm font-bold text-violet-700" datetime="{{ $row['date']->toDateString() }}">{{ $row['date']->locale('ar')->translatedFormat('l، j F Y') }}</time>
+                        <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true"></i>
+                    </summary>
                     <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
                         @foreach ($metricDefinitions as $key => $metric)
                             <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
@@ -125,7 +124,7 @@
                             </div>
                         @endforeach
                     </dl>
-                </article>
+                </details>
             @endforeach
         </div>
     </section>

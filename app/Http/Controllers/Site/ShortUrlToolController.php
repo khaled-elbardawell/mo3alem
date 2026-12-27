@@ -4,13 +4,9 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\SeoPage;
-use App\Services\MetricService;
 use App\Services\SeoManager;
-use App\Services\VisitorIdentity;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-
-use function Illuminate\Support\defer;
 
 class ShortUrlToolController extends Controller
 {
@@ -19,13 +15,8 @@ class ShortUrlToolController extends Controller
      */
     public function __invoke(
         Request $request,
-        MetricService $metrics,
         SeoManager $seoManager,
-        VisitorIdentity $visitors,
     ): View {
-        $visitorIdentifier = $visitors->for($request);
-        defer(fn () => $metrics->recordSiteVisit($visitorIdentifier));
-
         $shortLink = null;
 
         if ($request->filled('short_link') && $request->user()) {

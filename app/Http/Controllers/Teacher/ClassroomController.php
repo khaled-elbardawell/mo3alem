@@ -50,13 +50,18 @@ class ClassroomController extends Controller
         return redirect()->route('teacher.classrooms.show', $classroom)->with('status', 'أُنشئ الصف.');
     }
 
-    public function show(Classroom $classroom): View
+    public function show(Request $request, Classroom $classroom): View
     {
         Gate::authorize('view', $classroom);
 
-        $students = $classroom->students()->orderBy('name')->paginate(30);
+        $request->validate(['search' => ['nullable', 'string', 'max:120']]);
+        $search = $request->string('search')->trim()->toString();
+        $classroom->loadCount('students');
+        $students = $classroom->students()
+            ->when($search !== '', fn ($query) => $query->where('name', 'like', '%'.$search.'%'))
+            ->orderBy('name')->orderBy('students.id')->paginate(30)->withQueryString();
 
-        return view('teacher.classrooms.show', compact('classroom', 'students'));
+        return view('teacher.classrooms.show', compact('classroom', 'search', 'students'));
     }
 
     public function update(ClassroomRequest $request, Classroom $classroom): RedirectResponse|JsonResponse

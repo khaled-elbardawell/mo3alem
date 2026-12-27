@@ -22,13 +22,11 @@ class CompetitionController extends Controller
         $competitions = $request->user()->competitions()
             ->select([
                 'id',
-                'saved_wheel_id',
                 'title',
                 'names_count',
                 'results_count',
                 'version',
                 'status',
-                'sync_source_list',
                 'last_opened_at',
                 'updated_at',
             ])

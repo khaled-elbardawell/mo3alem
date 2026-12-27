@@ -21,9 +21,18 @@ test('focused tools share one accessible home brand with their own tool name', f
     ['tools.qr', 'إنشاء رمز QR'],
     ['tools.short-url', 'اختصار الروابط'],
     ['tools.screen-recorder', 'استوديو التسجيل'],
+    ['tools.typing-trainer', 'مدرب الطباعة'],
 ]);
 
 test('public tools use either their focused toolbar or the compact page header', function (string $route, string $title, string $current, string $icon) {
+    if ($route === 'tools.typing-trainer') {
+        $this->get(route($route))->assertSuccessful()
+            ->assertSee('aria-label="شريط أداة الطباعة"', false)
+            ->assertSee('data-tool-brand', false)->assertSee($title)
+            ->assertDontSee('data-tool-page-header', false);
+
+        return;
+    }
     if ($route === 'tools.short-url') {
         $this->get(route($route))
             ->assertSuccessful()

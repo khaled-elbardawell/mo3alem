@@ -17,7 +17,6 @@ use App\Http\Controllers\QrLogoController;
 use App\Http\Controllers\QrPreviewController;
 use App\Http\Controllers\QrRedirectController;
 use App\Http\Controllers\RobotsController;
-use App\Http\Controllers\SavedWheelController;
 use App\Http\Controllers\ShortLinkController;
 use App\Http\Controllers\ShortLinkQrController;
 use App\Http\Controllers\ShortLinkQrDesignController;
@@ -39,10 +38,9 @@ use App\Http\Controllers\SmartBoardJoinController;
 use App\Http\Controllers\SmartBoardPollResponseController;
 use App\Http\Controllers\SmartBoardSessionController;
 use App\Http\Controllers\Teacher;
+use App\Http\Controllers\TypingParticipationController;
 use App\Http\Controllers\User\CompetitionController as UserCompetitionController;
 use App\Http\Controllers\User\CompetitionNameController;
-use App\Http\Controllers\User\SavedWheelController as UserSavedWheelController;
-use App\Http\Controllers\User\SavedWheelNameController;
 use App\Http\Controllers\User\ShortLinkController as UserShortLinkController;
 use App\Http\Controllers\WheelAuthRedirectController;
 use Illuminate\Support\Facades\Route;
@@ -73,6 +71,13 @@ Route::get('/tools/smart-board/auth/{action}', SmartBoardAuthRedirectController:
     ->whereIn('action', ['login', 'register'])
     ->name('tools.smart-board.auth');
 Route::get('/tools/typing-trainer', TypingTrainerController::class)->name('tools.typing-trainer');
+Route::get('/typing/join', [TypingParticipationController::class, 'entry'])->name('typing.join');
+Route::prefix('typing/play/{typingChallenge:public_code}')->name('typing.play.')->group(function (): void {
+    Route::get('/', [TypingParticipationController::class, 'show'])->middleware('throttle:typing-entry')->name('show');
+    Route::post('/join', [TypingParticipationController::class, 'join'])->middleware('throttle:typing-entry')->name('join');
+    Route::post('/start', [TypingParticipationController::class, 'start'])->middleware('throttle:typing-actions')->name('start');
+    Route::post('/attempts/{typingAttempt}/complete', [TypingParticipationController::class, 'complete'])->middleware('throttle:typing-actions')->name('complete');
+});
 Route::get('/tools/screen-recorder', ScreenRecorderToolController::class)->name('tools.screen-recorder');
 Route::get('/board/join/{smartBoardSession:public_code}', SmartBoardJoinController::class)
     ->middleware('throttle:smart-board-join')
@@ -139,25 +144,11 @@ Route::middleware(['auth', 'active', 'password.changed'])->group(function (): vo
         ->whereNumber('nameIndex')
         ->middleware('throttle:120,1')
         ->name('user.competitions.names.destroy');
-    Route::get('/dashboard/lists/{savedWheel}', [UserSavedWheelController::class, 'show'])
-        ->name('user.saved-wheels.show');
+
     Route::get('/dashboard/links/{shortLink}', [UserShortLinkController::class, 'show'])
         ->name('user.short-links.show');
-    Route::post('/dashboard/lists/{savedWheel}/names', [SavedWheelNameController::class, 'store'])
-        ->middleware('throttle:120,1')
-        ->name('user.saved-wheels.names.store');
-    Route::delete('/dashboard/lists/{savedWheel}/names/{nameIndex}', [SavedWheelNameController::class, 'destroy'])
-        ->whereNumber('nameIndex')
-        ->middleware('throttle:120,1')
-        ->name('user.saved-wheels.names.destroy');
-    Route::view('/profile', 'users.profile.edit')->name('profile.edit');
 
-    Route::post('/saved-wheels', [SavedWheelController::class, 'store'])
-        ->middleware('throttle:saved-wheel-creation')
-        ->name('saved-wheels.store');
-    Route::resource('saved-wheels', SavedWheelController::class)
-        ->parameters(['saved-wheels' => 'savedWheel'])
-        ->only(['index', 'show', 'update', 'destroy']);
+    Route::view('/profile', 'users.profile.edit')->name('profile.edit');
 
     Route::post('/qr-codes', [QrCodeController::class, 'store'])
         ->middleware('throttle:qr-code-creation')
@@ -216,6 +207,17 @@ Route::prefix('teacher')
     ->name('teacher.')
     ->middleware(['auth', 'active', 'password.changed', 'teacher'])
     ->group(function (): void {
+        Route::prefix('typing')->name('typing.')->group(function (): void {
+            Route::get('/', [Teacher\TypingChallengeController::class, 'index'])->name('index');
+            Route::get('/create', [Teacher\TypingChallengeController::class, 'create'])->name('create');
+            Route::post('/', [Teacher\TypingChallengeController::class, 'store'])->middleware('throttle:typing-creation')->name('store');
+            Route::get('/students/{student}', [Teacher\TypingChallengeController::class, 'student'])->withTrashed()->name('student');
+            Route::get('/{typingChallenge}', [Teacher\TypingChallengeController::class, 'show'])->name('show');
+            Route::get('/{typingChallenge}/export', [Teacher\TypingChallengeController::class, 'export'])->name('export');
+            Route::get('/{typingChallenge}/cards', [Teacher\TypingChallengeController::class, 'cards'])->name('cards');
+            Route::post('/{typingChallenge}/close', [Teacher\TypingChallengeController::class, 'close'])->name('close');
+            Route::post('/{typingChallenge}/participants/{typingParticipant}/code', [Teacher\TypingChallengeController::class, 'rotate'])->name('rotate');
+        });
         Route::patch('classrooms/{classroom}/restore', [Teacher\ClassroomController::class, 'restore'])->withTrashed()->name('classrooms.restore');
         Route::resource('classrooms', Teacher\ClassroomController::class)->except(['create', 'edit']);
         Route::get('classrooms/{classroom}/roster', Teacher\Classrooms\RosterController::class)
@@ -246,14 +248,6 @@ Route::prefix('admin')
         Route::get('/teachers/create', [Admin\TeacherController::class, 'create'])->name('teachers.create');
         Route::post('/teachers', [Admin\TeacherController::class, 'store'])->name('teachers.store');
         Route::post('/users/{user}/invite', Admin\TeacherInvitationController::class)->name('users.invite');
-
-        Route::patch('/saved-wheels/{savedWheel}/restore', [Admin\SavedWheelController::class, 'restore'])
-            ->withTrashed()
-            ->name('saved-wheels.restore');
-        Route::resource('saved-wheels', Admin\SavedWheelController::class)
-            ->parameters(['saved-wheels' => 'savedWheel'])
-            ->only(['index', 'edit', 'update', 'destroy'])
-            ->withTrashed();
 
         Route::patch('/ad-campaigns/{adCampaign}/restore', [Admin\AdCampaignController::class, 'restore'])
             ->withTrashed()

@@ -31,6 +31,18 @@ test('the directory shows seven tools and four useful filters', function () {
     }
 });
 
+test('home questions cover every tool accounts classrooms and storage limitations', function () {
+    $html = $this->get(route('home'))->assertSuccessful()->getContent();
+    $faq = (string) str($html)->after('id="faq"')->before('</section>');
+
+    foreach (['عجلة الأسماء', 'QR', 'الشهادات', 'اختصار الروابط', 'السبورة الذكية', 'مدرب الطباعة', 'تسجيل الشاشة', 'صفوفي وطلابي', 'CSV', 'XLSX', 'تحدّيات الطباعة', 'Google', 'المتصفح والجهاز نفسيهما', 'لا يزامنها', 'دعم المتصفح', 'محك', 'إنجازي'] as $topic) {
+        expect($faq)->toContain($topic);
+    }
+
+    expect(substr_count($faq, '<details'))->toBe(14)
+        ->and(substr_count($faq, '<summary'))->toBe(14);
+});
+
 test('the homepage omits global activity metrics', function () {
     DailyMetric::factory()->create(['spins' => 1250]);
     $response = $this->get(route('home'))->assertSuccessful();
@@ -127,7 +139,7 @@ test('the shared back to top control is initialized outside the wheel experience
         ->toContain('behavior: prefersReducedMotion ? "auto" : "smooth"');
 });
 
-test('legacy wheel query links redirect to the tool page', function () {
-    $this->get(route('home', ['wheel' => 123, 'copy' => 1]))
-        ->assertRedirectToRoute('tools.wheel', ['wheel' => 123, 'copy' => 1]);
+test('competition query links redirect to the tool page', function () {
+    $this->get(route('home', ['competition' => 123]))
+        ->assertRedirectToRoute('tools.wheel', ['competition' => 123]);
 });

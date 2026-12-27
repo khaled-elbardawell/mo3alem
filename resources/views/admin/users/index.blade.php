@@ -48,7 +48,7 @@
     <section class="mt-6 overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
         <div class="hidden overflow-x-auto md:block">
             <table class="w-full min-w-3xl text-right text-sm">
-                <thead class="bg-slate-50 text-slate-500"><tr><th class="p-4">{{ $tab === 'teachers' ? 'المعلم' : 'المدير' }}</th><th class="p-4">الحالة</th><th class="p-4">القوائم</th><th class="p-4">الإجراءات</th></tr></thead>
+                <thead class="bg-slate-50 text-slate-500"><tr><th class="p-4">{{ $tab === 'teachers' ? 'المعلم' : 'المدير' }}</th><th class="p-4">الحالة</th><th class="p-4">الصفوف</th><th class="p-4">الإجراءات</th></tr></thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($users as $user)
                         <tr class="{{ $user->trashed() ? 'bg-red-50/50' : 'hover:bg-violet-50/40' }}">
@@ -66,7 +66,7 @@
                                     'bg-amber-100 text-amber-700' => ! $user->trashed() && $user->status->value === 'suspended',
                                 ])>{{ $user->trashed() ? 'محذوف' : ($user->status->value === 'active' ? 'نشط' : 'معلّق') }}</span>
                             </td>
-                            <td class="p-4 font-black">{{ number_format($user->saved_wheels_count) }}</td>
+                            <td class="p-4 font-black">{{ number_format($user->classrooms_count) }}</td>
                             <td class="p-4">
                                 <div class="flex items-center gap-2">
                                     @if($user->trashed())
@@ -104,7 +104,7 @@
                     </div>
                     <div class="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3 text-sm">
                         <p><span class="block text-xs text-slate-500">نوع الحساب</span><strong>{{ $tab === 'teachers' ? 'معلم' : 'مدير' }}</strong></p>
-                        <p><span class="block text-xs text-slate-500">القوائم</span><strong>{{ number_format($user->saved_wheels_count) }}</strong></p>
+                        <p><span class="block text-xs text-slate-500">الصفوف</span><strong>{{ number_format($user->classrooms_count) }}</strong></p>
                     </div>
                     <div class="mt-3 grid grid-cols-2 gap-2">
                         @if($user->trashed())

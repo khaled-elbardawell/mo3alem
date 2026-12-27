@@ -1,243 +1,208 @@
 @extends(auth()->user()->isAdmin() ? 'layouts.admin' : 'layouts.teacher')
 
-@section('title', auth()->user()->isAdmin() ? 'مواردي' : 'لوحة المعلم')
+@php
+    $isOverview = $section === 'overview';
+    $resourceSection = $section;
+    $sectionTitle = ['overview' => 'لوحة المعلم', 'competitions' => 'مسابقاتي', 'links' => 'روابطي', 'qr' => 'رموز QR', 'certificates' => 'شهاداتي', 'boards' => 'سبوراتي'][$resourceSection];
+    $createUrl = route(match ($resourceSection) {
+        'links' => 'tools.short-url', 'qr' => 'tools.qr', 'certificates' => 'tools.certificates', 'boards' => 'tools.smart-board', default => 'tools.wheel',
+    });
+    $createLabel = match ($resourceSection) {
+        'links' => 'اختصار رابط', 'qr' => 'إنشاء رمز QR', 'certificates' => 'إنشاء شهادة', 'boards' => 'إنشاء سبورة', default => 'مسابقة جديدة',
+    };
+@endphp
+@section('title', $isOverview ? 'لوحة المعلم' : $sectionTitle)
 
 @section('content')
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <div class="text-sm font-black text-violet-600">{{ auth()->user()->isAdmin() ? 'مواردي' : 'مرحبًا، ' . auth()->user()->name }}</div>
-            <h1 class="mt-1 text-3xl font-black">{{ auth()->user()->isAdmin() ? 'مواردي' : 'لوحة المعلم' }}</h1>
-            <p class="mt-2 text-slate-500">أدر مسابقاتك وقوائمك وروابطك وتصاميم QR وشهاداتك من مكان واحد.</p>
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="min-w-0">
+            <h1 class="break-words text-2xl font-extrabold sm:text-3xl">{{ $isOverview ? 'مرحبًا، ' . auth()->user()->name : $sectionTitle }}</h1>
+            <p class="mt-2 text-sm leading-6 text-slate-500">{{ $isOverview ? 'صفوفك وأنشطتك التعليمية، في مكان واحد.' : 'ابحث عن عملك، وافتحه للمتابعة أو التعديل.' }}</p>
         </div>
-        <a class="rounded-xl bg-violet-700 px-5 py-3 font-black text-white hover:bg-violet-800"
-            href="{{ match ($section) {
-                'qr' => route('tools.qr'),
-                'links' => route('tools.short-url'),
-                'certificates' => route('tools.certificates'),
-                'boards' => route('tools.smart-board'),
-                default => route('tools.wheel'),
-            } }}">
-            {{ match ($section) {
-                'qr' => 'إنشاء QR جديد',
-                'links' => 'اختصار رابط جديد',
-                'certificates' => 'إنشاء شهادة جديدة',
-                'boards' => 'إنشاء سبورة جديدة',
-                default => 'مسابقة جديدة',
-            } }}
-        </a>
+        <a class="teacher-button teacher-button-primary" href="{{ $isOverview ? route('teacher.classrooms.index') : $createUrl }}"><i class="fa-solid fa-plus" aria-hidden="true"></i>{{ $isOverview ? 'إدارة صفوفي' : $createLabel }}</a>
     </div>
 
     @unless(auth()->user()->hasVerifiedEmail())
-        <div class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
-            يمكنك عرض بياناتك، لكن الإنشاء والتعديل والحذف متاح بعد تفعيل البريد.
-            <a class="font-black underline" href="{{ route('verification.notice') }}">تفعيل البريد</a>
-        </div>
+        <div class="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">الإنشاء والتعديل متاحان بعد تفعيل البريد. <a class="font-bold underline" href="{{ route('verification.notice') }}">تفعيل البريد</a></div>
     @endunless
 
-    @if($section === 'competitions' && auth()->user()->isTeacher())
-        <div class="mt-7 grid gap-3 sm:grid-cols-3">
+    @if($isOverview)
+        <div class="mt-6 grid grid-cols-3 divide-x divide-x-reverse divide-slate-100 rounded-xl border border-slate-200 bg-white">
             @foreach([
-                ['label' => 'صفوفي', 'value' => $summary['classrooms'], 'route' => 'teacher.classrooms.index', 'icon' => 'fa-chalkboard-user'],
-                ['label' => 'طلابي', 'value' => $summary['students'], 'route' => 'teacher.classrooms.index', 'icon' => 'fa-user-graduate'],
-                ['label' => 'مسابقاتي', 'value' => $summary['competitions'], 'route' => 'dashboard', 'icon' => 'fa-trophy'],
+                ['label' => 'صفوف', 'value' => $summary['classrooms'], 'url' => route('teacher.classrooms.index')],
+                ['label' => 'طلاب', 'value' => $summary['students'], 'url' => route('teacher.classrooms.index')],
+                ['label' => 'أعمال محفوظة', 'value' => $summary['works'], 'url' => '#my-resources-title'],
             ] as $stat)
-                <a class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-violet-300 hover:shadow-md" href="{{ route($stat['route']) }}">
-                    <div><p class="text-sm font-bold text-slate-500">{{ $stat['label'] }}</p><p class="mt-2 text-3xl font-black">{{ number_format($stat['value']) }}</p></div>
-                    <span class="grid size-12 place-items-center rounded-2xl bg-violet-100 text-lg text-violet-700"><i class="fa-solid {{ $stat['icon'] }}" aria-hidden="true"></i></span>
-                </a>
+                <a class="px-4 py-5 hover:bg-violet-50/50 sm:px-6" href="{{ $stat['url'] }}"><strong class="block text-2xl font-extrabold">{{ number_format($stat['value']) }}</strong><span class="mt-1 block text-sm text-slate-500">{{ $stat['label'] }}</span></a>
             @endforeach
         </div>
-        <div class="mt-5 flex flex-wrap gap-3">
-            <a class="rounded-xl border border-violet-200 bg-white px-4 py-3 text-sm font-black text-violet-700 hover:bg-violet-50" href="{{ route('teacher.classrooms.index') }}">إدارة الصفوف</a>
-            <a class="rounded-xl border border-violet-200 bg-white px-4 py-3 text-sm font-black text-violet-700 hover:bg-violet-50" href="{{ route('teacher.classrooms.index') }}">إضافة طلاب إلى صف</a>
-            <a class="rounded-xl border border-violet-200 bg-white px-4 py-3 text-sm font-black text-violet-700 hover:bg-violet-50" href="{{ route('tools.wheel') }}">إنشاء مسابقة</a>
-        </div>
+
+        <section class="mt-7" aria-labelledby="recent-classrooms-title">
+            <div class="mb-3 flex items-center justify-between gap-3"><h2 id="recent-classrooms-title" class="text-lg font-extrabold">صفوفي</h2><a class="text-sm font-bold text-violet-700 hover:underline" href="{{ route('teacher.classrooms.index') }}">كل الصفوف <span aria-hidden="true">←</span></a></div>
+            <div class="grid gap-3 sm:grid-cols-3">
+                @forelse($recentClassrooms as $classroom)
+                    <a class="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 hover:border-violet-300" href="{{ route('teacher.classrooms.show', $classroom) }}">
+                        <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-violet-50 text-violet-600"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i></span>
+                        <span class="min-w-0"><strong class="block truncate text-sm font-bold">{{ $classroom->name }}</strong><span class="mt-1 block text-xs text-slate-500">{{ number_format($classroom->students_count) }} طالب</span></span>
+                    </a>
+                @empty
+                    <div class="col-span-full flex flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed border-slate-300 bg-white p-6"><div><h3 class="font-bold">ابدأ بإضافة صفك الأول</h3><p class="mt-1 text-sm text-slate-500">أضف الطلاب مرة واحدة، واستخدم الصف في أدواتك.</p></div><a class="teacher-button" href="{{ route('teacher.classrooms.index') }}">إضافة صف</a></div>
+                @endforelse
+            </div>
+        </section>
+
+        @php
+            $resourceTypes = [
+                'competitions' => ['label' => 'مسابقات العجلة', 'icon' => 'fa-dharmachakra'],
+                'typing' => ['label' => 'تحدّيات الطباعة', 'icon' => 'fa-keyboard'],
+                'certificates' => ['label' => 'الشهادات', 'icon' => 'fa-award'],
+                'boards' => ['label' => 'السبورات', 'icon' => 'fa-chalkboard'],
+                'links' => ['label' => 'الروابط المختصرة', 'icon' => 'fa-link'],
+                'qr' => ['label' => 'رموز QR', 'icon' => 'fa-qrcode'],
+            ];
+        @endphp
+        <section class="mt-7" aria-labelledby="my-resources-title">
+            <h2 id="my-resources-title" class="mb-3 text-lg font-extrabold">أعمالي</h2>
+            <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                @foreach($resourceTypes as $type => $resource)
+                    <a class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 hover:border-violet-300" href="{{ $type === 'typing' ? route('teacher.typing.index') : route('dashboard', ['section' => $type]) }}">
+                        <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-violet-50 text-violet-600"><i class="fa-solid {{ $resource['icon'] }}" aria-hidden="true"></i></span>
+                        <span class="text-sm font-bold">{{ $resource['label'] }}</span>
+                        <strong class="ms-auto text-lg font-extrabold">{{ number_format($resourceCounts[$type]) }}</strong>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+
+        <section class="mt-7" aria-labelledby="quick-tools-title">
+            <h2 id="quick-tools-title" class="mb-3 text-lg font-extrabold">ابدأ نشاطًا</h2>
+            <div class="flex flex-wrap gap-2">
+                @foreach([
+                    ['route' => 'tools.wheel', 'label' => 'عجلة الأسماء', 'icon' => 'fa-dharmachakra'],
+                    ['route' => 'teacher.typing.create', 'label' => 'تحدّي طباعة', 'icon' => 'fa-keyboard'],
+                    ['route' => 'tools.certificates', 'label' => 'إنشاء شهادة', 'icon' => 'fa-award'],
+                    ['route' => 'tools.smart-board', 'label' => 'سبورة جديدة', 'icon' => 'fa-chalkboard'],
+                    ['route' => 'tools.short-url', 'label' => 'اختصار رابط', 'icon' => 'fa-link'],
+                    ['route' => 'tools.qr', 'label' => 'إنشاء رمز QR', 'icon' => 'fa-qrcode'],
+                ] as $tool)
+                    <a class="teacher-button" href="{{ route($tool['route']) }}"><i class="fa-solid {{ $tool['icon'] }} text-violet-600" aria-hidden="true"></i>{{ $tool['label'] }}</a>
+                @endforeach
+            </div>
+        </section>
+
+        <section class="mt-7" aria-labelledby="recent-works-title">
+            <div class="mb-3"><h2 id="recent-works-title" class="text-lg font-extrabold">آخر أعمالك</h2><p class="mt-1 text-sm text-slate-500">أحدث أعمالك من جميع الأدوات، حسب آخر تعديل.</p></div>
+            <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                @if($recentWorks->isEmpty())
+                    <div class="px-5 py-10 text-center"><h3 class="font-bold">لا توجد أعمال محفوظة بعد</h3><p class="mt-2 text-sm text-slate-500">اختر أي أداة من «ابدأ نشاطًا»، وسيظهر عملك هنا بعد حفظه.</p></div>
+                @else
+                    <table class="teacher-table">
+                        <caption class="sr-only">آخر الأعمال من جميع الأدوات</caption>
+                        <thead><tr><th scope="col">العمل</th><th scope="col" class="hidden md:table-cell">آخر تعديل</th><th scope="col"><span class="sr-only">الإجراءات</span></th></tr></thead>
+                        <tbody>
+                            @foreach($recentWorks as $work)
+                                @php
+                                    $item = $work['item'];
+                                    $type = $work['section'];
+                                    $url = match ($type) {
+                                        'competitions' => route('user.competitions.show', $item),
+                                        'typing' => route('teacher.typing.show', $item),
+                                        'links' => route('user.short-links.show', $item),
+                                        'qr' => route('tools.qr', ['qr' => $item]),
+                                        'boards' => route('tools.smart-board', ['board' => $item]),
+                                        'certificates' => route('tools.certificates', ['certificate' => $item]),
+                                    };
+                                @endphp
+                                <tr>
+                                    <td><a class="font-bold text-slate-900 hover:text-violet-700 hover:underline" href="{{ $url }}">{{ $item->title }}</a><p class="mt-1 text-xs text-slate-500">{{ $resourceTypes[$type]['label'] }}</p></td>
+                                    <td class="hidden text-xs text-slate-500 md:table-cell"><time datetime="{{ $item->updated_at->toAtomString() }}">{{ $item->updated_at->locale('ar')->diffForHumans() }}</time></td>
+                                    <td><div class="flex justify-end"><a class="teacher-row-action" href="{{ $url }}" aria-label="فتح {{ $item->title }}">فتح</a></div></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                @endif
+            </div>
+        </section>
     @endif
 
-    <div class="mt-8 flex items-center justify-between gap-3">
-        <h2 class="text-xl font-black">{{ [
-            'competitions' => 'مسابقاتي', 'lists' => 'قوائم الأسماء', 'links' => 'روابطي',
-            'qr' => 'رموز QR', 'certificates' => 'شهاداتي', 'boards' => 'السبورات',
-        ][$section] }}</h2>
-    </div>
-
-    <form class="mt-4 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-[1fr_220px_auto]" method="GET">
-        <input type="hidden" name="section" value="{{ $section }}">
-        <input class="rounded-xl border border-slate-200 px-4 py-3" type="search" name="search" value="{{ $search }}"
-            placeholder="{{ match ($section) {
-                'competitions' => 'ابحث باسم المسابقة',
-                'lists' => 'ابحث باسم القائمة',
-                'links' => 'ابحث باسم الرابط أو المقطع',
-                'qr' => 'ابحث باسم تصميم QR',
-                'boards' => 'ابحث باسم السبورة',
-                default => 'ابحث باسم الشهادة',
-            } }}">
-        <select class="rounded-xl border border-slate-200 px-4 py-3" name="sort">
-            <option value="">آخر تعديل</option>
-            <option value="title" @selected($sort === 'title')>الاسم</option>
-            @if(in_array($section, ['competitions', 'lists'], true))
-                <option value="names" @selected($sort === 'names')>عدد الأسماء</option>
-            @endif
-            @if($section === 'competitions')
-                <option value="results" @selected($sort === 'results')>عدد اللفات</option>
-            @endif
-            @if($section === 'links')
-                <option value="visits" @selected($sort === 'visits')>عدد الزيارات</option>
-            @endif
-            <option value="oldest" @selected($sort === 'oldest')>الأقدم تعديلًا</option>
-        </select>
-        <button class="rounded-xl bg-slate-900 px-5 py-3 font-bold text-white" type="submit">تطبيق</button>
-    </form>
-
-    @if($items->isEmpty())
-        <div class="mt-7 rounded-3xl border border-dashed border-violet-200 bg-white p-10 text-center">
-            <span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-violet-100 text-xl text-violet-700">
-                <i class="fa-solid {{ match ($section) {
-                    'qr' => 'fa-qrcode',
-                    'links' => 'fa-link',
-                    'certificates' => 'fa-award',
-                    'lists' => 'fa-list',
-                    'boards' => 'fa-chalkboard',
-                    default => 'fa-trophy',
-                } }}" aria-hidden="true"></i>
-            </span>
-            <p class="mt-4 text-xl font-black">
-                {{ match ($section) {
-                    'competitions' => 'لا توجد مسابقات بعد',
-                    'lists' => 'لا توجد قوائم أسماء بعد',
-                    'qr' => 'لم تحفظ أي رمز QR بعد',
-                    'links' => 'لم تنشئ أي رابط مختصر بعد',
-                    'boards' => 'لم تحفظ أي سبورة بعد',
-                    default => 'لم تحفظ أي شهادة بعد',
-                } }}
-            </p>
-            <p class="mt-2 text-slate-500">
-                {{ match ($section) {
-                    'qr' => 'أنشئ رمزك الأول ثم اضغط حفظ لإبقائه داخل حسابك.',
-                    'links' => 'اختصر رابطك الأول واختر له مقطعًا واضحًا وسهل المشاركة.',
-                    'certificates' => 'صمّم شهادتك الأولى ثم احفظها لتعديلها أو طباعتها لاحقاً.',
-                    'boards' => 'أنشئ سبورتك الأولى وأضف أدوات حصتك ثم احفظها في حسابك.',
-                    default => 'ابدأ من أدوات معلّم وأنشئ أول عنصر لك.',
-                } }}
-            </p>
+    @unless($isOverview)
+    <section class="mt-7" aria-labelledby="resources-title">
+        <div class="mb-3 flex items-center justify-between gap-3">
+            <h2 id="resources-title" class="text-lg font-extrabold">{{ $sectionTitle }} <span class="ms-1 text-sm font-medium text-slate-400">({{ number_format($items->total()) }})</span></h2>
         </div>
-    @else
-        <div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            @foreach($items as $item)
-                @php
-                    $primaryUrl = match ($section) {
-                        'competitions' => route('user.competitions.show', $item),
-                        'lists' => route('user.saved-wheels.show', $item),
-                        'links' => route('user.short-links.show', $item),
-                        'qr' => route('tools.qr', ['qr' => $item]),
-                        'boards' => route('tools.smart-board', ['board' => $item]),
-                        default => route('tools.certificates', ['certificate' => $item]),
-                    };
-                @endphp
-                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-violet-200 hover:shadow-md"
-                    @if($section === 'links' && auth()->user()->hasVerifiedEmail())
-                        data-short-link-tools
-                        data-short-url="{{ route('short-links.redirect', $item->slug) }}"
-                        data-qr-url="{{ route('short-links.qr', $item) }}"
-                        data-filename="muallem-{{ $item->slug }}"
-                    @endif>
-                    <div class="flex items-start justify-between gap-3">
-                        <h2 class="min-w-0 truncate text-lg font-black">
-                            <a class="hover:text-violet-700" href="{{ $primaryUrl }}">{{ $item->title }}</a>
-                        </h2>
-                        @if($section === 'competitions')
-                            <span @class([
-                                'shrink-0 rounded-full px-2.5 py-1 text-xs font-black',
-                                'bg-emerald-50 text-emerald-700' => $item->status === 'active',
-                                'bg-amber-50 text-amber-700' => $item->status !== 'active',
-                            ])>{{ $item->status === 'active' ? 'بدأت' : 'مسودة' }}</span>
-                        @elseif($section === 'qr')
-                            <div class="flex shrink-0 flex-wrap justify-end gap-1.5">
-                                <span @class([
-                                    'rounded-full px-2.5 py-1 text-xs font-black',
-                                    'bg-emerald-50 text-emerald-700' => $item->mode === \App\QrCodeMode::Dynamic,
-                                    'bg-slate-100 text-slate-600' => $item->mode === \App\QrCodeMode::Static,
-                                ])>{{ $item->mode === \App\QrCodeMode::Dynamic ? 'ديناميكي' : 'ثابت' }}</span>
-                                <span class="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-black text-violet-700">
-                                    {{ ['url' => 'رابط', 'text' => 'نص', 'wifi' => 'Wi-Fi'][$item->content_type] ?? 'QR' }}
-                                </span>
-                            </div>
-                        @elseif($section === 'links')
-                            <span @class([
-                                'shrink-0 rounded-full px-2.5 py-1 text-xs font-black',
-                                'bg-emerald-50 text-emerald-700' => $item->isAvailableForRedirect(),
-                                'bg-amber-50 text-amber-700' => ! $item->isAvailableForRedirect(),
-                            ])>{{ $item->isAvailableForRedirect() ? 'نشط' : ($item->isExpired() ? 'منتهي' : 'متوقف') }}</span>
-                        @elseif($section === 'certificates')
-                            <span class="shrink-0 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-black text-amber-700">
-                                {{ $item->template_key === 'custom' ? 'قالب مرفوع' : 'قالب '.str_replace('b', '', $item->template_key) }}
-                            </span>
-                        @elseif($section === 'boards')
-                            <span class="shrink-0 rounded-full bg-violet-50 px-2.5 py-1 text-xs font-black text-violet-700">سبورة ذكية</span>
-                        @endif
-                    </div>
-                    <div class="mt-3 flex flex-wrap justify-between gap-3 text-sm text-slate-500">
-                        @if(in_array($section, ['competitions', 'lists'], true))
-                            <span>{{ number_format($item->names_count) }} اسم</span>
-                        @elseif($section === 'qr')
-                            <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-palette text-violet-500" aria-hidden="true"></i> {{ ['classic' => 'كلاسيكي', 'dots' => 'نقاط', 'rounded' => 'مستديرة'][$item->design['style']] ?? 'مخصص' }}</span>
-                            @if($item->mode === \App\QrCodeMode::Dynamic)
-                                <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-chart-simple text-emerald-500" aria-hidden="true"></i> {{ number_format($item->scan_count) }} مسح</span>
-                            @endif
-                        @elseif($section === 'links')
-                            <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-chart-simple text-emerald-500" aria-hidden="true"></i> {{ number_format($item->visit_count) }} زيارة</span>
-                            <span class="font-bold text-violet-700" dir="ltr">/short/{{ $item->slug }}</span>
-                        @elseif($section === 'certificates')
-                            <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-font text-amber-500" aria-hidden="true"></i> {{ count($item->design['elements'] ?? []) }} عناصر نصية</span>
-                        @else
-                            <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-shapes text-violet-500" aria-hidden="true"></i> {{ count($item->state['widgets'] ?? []) }} أدوات</span>
-                        @endif
-                        @if($section === 'competitions')
-                            <span>{{ number_format($item->results_count) }} لفة</span>
-                        @endif
-                        <time datetime="{{ $item->updated_at->toAtomString() }}">{{ $item->updated_at->diffForHumans() }}</time>
-                    </div>
-                    <div class="mt-5 grid gap-2">
-                        <a class="rounded-xl bg-violet-700 px-4 py-2.5 text-center font-bold text-white hover:bg-violet-800" href="{{ $primaryUrl }}">
-                            {{ match ($section) {
-                                'boards' => 'فتح السبورة',
-                                'qr', 'certificates' => 'فتح وتعديل التصميم',
-                                'links' => 'الإحصائيات والتعديل',
-                                default => 'عرض التفاصيل',
-                            } }}
-                        </a>
-                        @if(in_array($section, ['competitions', 'lists'], true))
-                            <a class="rounded-xl border border-violet-200 px-4 py-2.5 text-center font-bold text-violet-700 hover:bg-violet-50"
-                                href="{{ $section === 'competitions' ? route('tools.wheel', ['competition' => $item]) : route('tools.wheel', ['wheel' => $item]) }}">
-                                {{ $section === 'competitions' ? 'متابعة المسابقة' : 'استخدام القائمة' }}
-                            </a>
-                        @endif
-                        @if($section === 'links' && auth()->user()->hasVerifiedEmail())
-                            <div class="grid grid-cols-3 gap-2">
-                                <button class="rounded-xl border border-violet-200 px-2 py-2.5 text-sm font-bold text-violet-700 hover:bg-violet-50" type="button" data-copy-short-link>نسخ</button>
-                                <button class="rounded-xl border border-violet-200 px-2 py-2.5 text-sm font-bold text-violet-700 hover:bg-violet-50 disabled:opacity-50" type="button" data-download-qr="png">QR PNG</button>
-                                <button class="rounded-xl border border-violet-200 px-2 py-2.5 text-sm font-bold text-violet-700 hover:bg-violet-50 disabled:opacity-50" type="button" data-download-qr="svg">QR SVG</button>
-                            </div>
-                            <p class="min-h-5 text-xs font-bold text-emerald-700" data-short-link-status aria-live="polite"></p>
-                        @endif
-                        @if(auth()->user()->hasVerifiedEmail())
-                            <form method="POST" action="{{ match ($section) {
-                                'competitions' => route('competitions.destroy', $item),
-                                'lists' => route('saved-wheels.destroy', $item),
-                                'qr' => route('qr-codes.destroy', $item),
-                                'links' => route('short-links.destroy', $item),
-                                'boards' => route('smart-boards.destroy', $item),
-                                default => route('certificates.destroy', $item),
-                            } }}" data-confirm="هل تريد حذف هذا العنصر؟">
-                                @csrf
-                                @method('DELETE')
-                                <button class="w-full rounded-xl px-4 py-2.5 font-bold text-red-700 hover:bg-red-50" type="submit">حذف</button>
-                            </form>
-                        @endif
-                    </div>
-                </article>
-            @endforeach
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            @unless($isOverview)
+                <form class="grid items-end gap-3 border-b border-slate-200 p-4 sm:grid-cols-[minmax(0,1fr)_180px_auto_auto]" method="GET" action="{{ route('dashboard') }}">
+                    <input type="hidden" name="section" value="{{ $section }}">
+                    <label class="grid min-w-0 gap-1.5 text-xs font-bold text-slate-600">البحث<input class="teacher-input" type="search" name="search" value="{{ $search }}" placeholder="{{ $section === 'links' ? 'الاسم أو المقطع المختصر' : 'ابحث بالاسم…' }}"></label>
+                    <label class="grid gap-1.5 text-xs font-bold text-slate-600">الترتيب<select class="teacher-input" name="sort"><option value="">آخر تعديل</option><option value="title" @selected($sort === 'title')>الاسم</option>@if($section === 'competitions')<option value="names" @selected($sort === 'names')>عدد المشاركين</option><option value="results" @selected($sort === 'results')>عدد اللفات</option>@endif @if($section === 'links')<option value="visits" @selected($sort === 'visits')>عدد الزيارات</option>@endif<option value="oldest" @selected($sort === 'oldest')>الأقدم</option></select></label>
+                    <button class="teacher-button teacher-button-primary" type="submit">بحث</button>
+                    @if($search !== '' || $sort !== '')<a class="teacher-button" href="{{ route('dashboard', ['section' => $section]) }}">مسح</a>@endif
+                </form>
+            @endunless
+
+            @if($items->isEmpty())
+                <div class="px-5 py-12 text-center">
+                    <i class="fa-regular fa-folder-open mb-3 text-3xl text-slate-300" aria-hidden="true"></i>
+                    <h3 class="text-lg font-bold">{{ $search !== '' ? 'لا توجد نتائج مطابقة' : 'لا توجد أعمال هنا بعد' }}</h3>
+                    <p class="mt-2 text-sm text-slate-500">{{ $search !== '' ? 'جرّب اسمًا آخر أو امسح البحث لعرض جميع أعمالك.' : 'ابدأ عملًا جديدًا، وستجده هنا بعد حفظه.' }}</p>
+                    <a class="teacher-button mt-5" href="{{ $search !== '' ? route('dashboard', ['section' => $resourceSection]) : $createUrl }}">{{ $search !== '' ? 'مسح البحث' : $createLabel }}</a>
+                </div>
+            @else
+                <div class="overflow-x-auto">
+                    <table class="teacher-table">
+                        <caption class="sr-only">{{ $sectionTitle }}</caption>
+                        <thead><tr><th scope="col">الاسم</th><th scope="col" class="hidden md:table-cell">التفاصيل</th><th scope="col" class="hidden xl:table-cell">آخر تعديل</th><th scope="col"><span class="sr-only">الإجراءات</span></th></tr></thead>
+                        <tbody>
+                            @foreach($items as $item)
+                                @php
+                                    $primaryUrl = match ($resourceSection) {
+                                        'competitions' => route('tools.wheel', ['competition' => $item]),
+                                        'links' => route('user.short-links.show', $item),
+                                        'qr' => route('tools.qr', ['qr' => $item]),
+                                        'boards' => route('tools.smart-board', ['board' => $item]),
+                                        default => route('tools.certificates', ['certificate' => $item]),
+                                    };
+                                    $detail = match ($resourceSection) {
+                                        'competitions' => number_format($item->names_count).' مشارك · '.number_format($item->results_count).' لفة',
+                                        'links' => number_format($item->visit_count).' زيارة · '.($item->isAvailableForRedirect() ? 'نشط' : ($item->isExpired() ? 'منتهي' : 'متوقف')),
+                                        'qr' => ($item->mode === \App\QrCodeMode::Dynamic ? 'ديناميكي · '.number_format($item->scan_count).' مسح' : 'ثابت'),
+                                        'certificates' => $item->template_key === 'custom' ? 'قالب مرفوع' : 'قالب '.str_replace('b', '', $item->template_key),
+                                        default => count($item->state['widgets'] ?? []).' أدوات',
+                                    };
+                                @endphp
+                                <tr @if($resourceSection === 'links' && auth()->user()->hasVerifiedEmail()) data-short-link-tools data-short-url="{{ route('short-links.redirect', $item->slug) }}" data-qr-url="{{ route('short-links.qr', $item) }}" data-filename="muallem-{{ $item->slug }}" @endif>
+                                    <td><a class="font-bold text-slate-900 hover:text-violet-700 hover:underline" href="{{ $primaryUrl }}">{{ $item->title }}</a><p class="mt-1 text-xs text-slate-500 md:hidden">{{ $detail }}</p>@if($resourceSection === 'links')<p class="mt-1 break-all text-xs text-slate-400" dir="ltr">/short/{{ $item->slug }}</p>@endif</td>
+                                    <td class="hidden text-slate-500 md:table-cell">{{ $detail }}</td>
+                                    <td class="hidden whitespace-nowrap text-xs text-slate-500 xl:table-cell"><time datetime="{{ $item->updated_at->toAtomString() }}" title="{{ $item->updated_at->format('Y-m-d H:i') }}">{{ $item->updated_at->locale('ar')->diffForHumans() }}</time></td>
+                                    <td>
+                                        <div class="flex items-start justify-end gap-2">
+                                            <a class="teacher-row-action" href="{{ $primaryUrl }}" aria-label="فتح {{ $item->title }}">فتح</a>
+                                            @if($resourceSection === 'links' && auth()->user()->hasVerifiedEmail())<button class="teacher-row-action" type="button" data-copy-short-link aria-label="نسخ رابط {{ $item->title }}">نسخ</button>@endif
+                                            <details class="teacher-row-menu">
+                                                <summary aria-label="خيارات {{ $item->title }}" class="grid size-10 cursor-pointer list-none place-items-center rounded-lg text-slate-500 hover:bg-slate-100 [&::-webkit-details-marker]:hidden"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></summary>
+                                                <div class="teacher-row-menu-content">
+                                                    @if($resourceSection === 'competitions')<a href="{{ route('user.competitions.show', $item) }}">المشاركون والنتائج</a>@endif
+                                                    @if($resourceSection === 'links' && auth()->user()->hasVerifiedEmail())<button type="button" data-download-qr="png">تنزيل QR PNG</button><button type="button" data-download-qr="svg">تنزيل QR SVG</button>@endif
+                                                    @if(auth()->user()->hasVerifiedEmail())
+                                                        <form method="POST" action="{{ route(match ($resourceSection) { 'competitions' => 'competitions.destroy', 'links' => 'short-links.destroy', 'qr' => 'qr-codes.destroy', 'boards' => 'smart-boards.destroy', default => 'certificates.destroy' }, $item) }}" data-confirm="هل تريد حذف «{{ $item->title }}»؟">@csrf @method('DELETE')<button class="text-red-700" type="submit">حذف</button></form>
+                                                    @else
+                                                        <a href="{{ route('verification.notice') }}">تفعيل البريد للتعديل</a>
+                                                    @endif
+                                                </div>
+                                            </details>
+                                        </div>
+                                        @if($resourceSection === 'links')<p class="text-xs text-emerald-700" data-short-link-status aria-live="polite"></p>@endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                @unless($isOverview)<div class="border-t border-slate-100 p-4">{{ $items->links() }}</div>@endunless
+            @endif
         </div>
-        <div class="mt-7">{{ $items->links() }}</div>
-    @endif
+    </section>
+    @endunless
 @endsection

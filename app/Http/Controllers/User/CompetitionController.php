@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Competition;
 use App\Models\CompetitionParticipant;
 use App\Models\CompetitionResult;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -16,14 +15,6 @@ class CompetitionController extends Controller
     public function show(Request $request, Competition $competition): View
     {
         Gate::authorize('view', $competition);
-
-        $competition->load([
-            'savedWheel' => function (BelongsTo $savedWheel) use ($competition): void {
-                $savedWheel
-                    ->where('user_id', $competition->user_id)
-                    ->select(['id', 'user_id', 'title', 'names_count']);
-            },
-        ]);
 
         $nameSearch = $request->string('names_search')->squish()->toString();
         $nameSort = match ($request->string('names_sort')->toString()) {

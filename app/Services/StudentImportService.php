@@ -37,6 +37,7 @@ class StudentImportService
         }
 
         DB::transaction(function () use ($classroom, $names): void {
+            $classroom->assertStudentCapacity(count($names), 'file');
             $teacher = $classroom->teacher()->firstOrFail();
 
             foreach ($names as $name) {
@@ -64,8 +65,8 @@ class StudentImportService
             while (($columns = fgetcsv($file, escape: '')) !== false) {
                 $row++;
 
-                if ($row > 2001) {
-                    throw ValidationException::withMessages(['file' => 'الحد الأقصى 2000 طالب في الملف.']);
+                if ($row > 61) {
+                    throw ValidationException::withMessages(['file' => 'الحد الأقصى 60 طالب في الملف.']);
                 }
 
                 $name = $this->normalizeName((string) ($columns[0] ?? ''), $row, $row === 1);
@@ -73,8 +74,8 @@ class StudentImportService
                 if ($name !== null) {
                     $names[] = $name;
 
-                    if (count($names) > 2000) {
-                        throw ValidationException::withMessages(['file' => 'الحد الأقصى 2000 طالب في الملف.']);
+                    if (count($names) > 60) {
+                        throw ValidationException::withMessages(['file' => 'الحد الأقصى 60 طالب في الملف.']);
                     }
                 }
             }
@@ -93,8 +94,8 @@ class StudentImportService
         $reader->setReadDataOnly(true);
         $sheets = $reader->listWorksheetInfo($path);
 
-        if ($sheets === [] || $sheets[0]['totalRows'] > 2001) {
-            throw ValidationException::withMessages(['file' => 'الحد الأقصى 2000 طالب في الورقة الأولى.']);
+        if ($sheets === [] || $sheets[0]['totalRows'] > 61) {
+            throw ValidationException::withMessages(['file' => 'الحد الأقصى 60 طالب في الورقة الأولى.']);
         }
 
         $reader->setLoadSheetsOnly($sheets[0]['worksheetName']);
@@ -102,7 +103,7 @@ class StudentImportService
         {
             public function readCell(string $columnAddress, int $row, string $worksheetName = ''): bool
             {
-                return $columnAddress === 'A' && $row <= 2001;
+                return $columnAddress === 'A' && $row <= 61;
             }
         });
 
@@ -123,8 +124,8 @@ class StudentImportService
                 if ($name !== null) {
                     $names[] = $name;
 
-                    if (count($names) > 2000) {
-                        throw ValidationException::withMessages(['file' => 'الحد الأقصى 2000 طالب في الملف.']);
+                    if (count($names) > 60) {
+                        throw ValidationException::withMessages(['file' => 'الحد الأقصى 60 طالب في الملف.']);
                     }
                 }
             }

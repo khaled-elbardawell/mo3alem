@@ -247,6 +247,7 @@ if (app) {
     state.lessonStarted = true;
     if (!state.soundMuted) ensureAudioContext();
     renderLessonStage();
+    app.querySelector(".typing-training-main")?.scrollTo({ top: 0 });
     focusCapture();
   }
 
@@ -522,7 +523,7 @@ if (app) {
   }
 
   function isTypingTarget(target) {
-    return target === elements.capture || !target.closest("button, a, textarea, select, [contenteditable='true']");
+    return target === elements.capture || !target.closest("button, a, input, textarea, select, [contenteditable='true']");
   }
 
   document.addEventListener("keydown", (event) => {
@@ -551,20 +552,12 @@ if (app) {
     closeResult();
     selectNextExercise();
   });
-  elements.focus.addEventListener("click", async () => {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await app.requestFullscreen?.();
-  });
   elements.keyboardToggle.addEventListener("click", () => {
     const willOpen = elements.keyboardPanel.hidden;
     elements.keyboardPanel.hidden = !willOpen;
     elements.keyboardToggle.setAttribute("aria-expanded", String(willOpen));
     elements.keyboardToggle.querySelector("span").textContent = willOpen ? "إخفاء لوحة المفاتيح" : "إظهار لوحة المفاتيح";
     elements.keyboardChevron.classList.toggle("rotate-180", willOpen);
-  });
-  document.addEventListener("fullscreenchange", () => {
-    elements.focus.querySelector("span").textContent = document.fullscreenElement ? "إنهاء التركيز" : "وضع التركيز";
-    elements.focus.querySelector("i").className = document.fullscreenElement ? "fa-solid fa-compress" : "fa-solid fa-expand";
   });
 
   const hasLessons = Boolean(lessons.ar?.length || lessons.en?.length);

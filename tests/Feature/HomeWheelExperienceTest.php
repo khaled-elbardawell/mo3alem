@@ -4,8 +4,8 @@ use App\AdCampaignStatus;
 use App\AdPlacement;
 use App\Models\AdCampaign;
 use App\Models\Competition;
-use App\Models\SavedWheel;
 use App\Models\User;
+use Illuminate\Support\Facades\File;
 
 test('guests start in the focused wheel and can request a saved classroom', function () {
     $this->get(route('tools.wheel'))
@@ -58,7 +58,7 @@ test('authenticated teachers work directly in the wheel and manage classes in th
         ->assertDontSee('id="createSavedWheelDialog"', false);
 
     if (getenv('WHEEL_BROWSER_FIXTURES')) {
-        Illuminate\Support\Facades\File::ensureDirectoryExists(storage_path('framework/testing/wheel'));
+        File::ensureDirectoryExists(storage_path('framework/testing/wheel'));
         file_put_contents(storage_path('framework/testing/wheel/teacher.html'), $response->getContent());
     }
 });
@@ -96,22 +96,9 @@ test('opening a competition exposes its participant snapshot and round history',
         ->toBe(1);
 
     if (getenv('WHEEL_BROWSER_FIXTURES')) {
-        Illuminate\Support\Facades\File::ensureDirectoryExists(storage_path('framework/testing/wheel'));
+        File::ensureDirectoryExists(storage_path('framework/testing/wheel'));
         file_put_contents(storage_path('framework/testing/wheel/competition.html'), $response->getContent());
     }
-});
-
-test('a legacy saved list link still exposes its names during migration', function () {
-    $user = User::factory()->create();
-    $wheel = SavedWheel::factory()->for($user)->create([
-        'names' => ['First', 'Second'],
-        'names_count' => 2,
-    ]);
-    $response = $this->actingAs($user)->get(route('tools.wheel', ['wheel' => $wheel->id]));
-    $response->assertSuccessful()->assertSee('id="wheelEditor"', false)
-        ->assertDontSee('id="savedWheelsBrowser"', false);
-    expect($response->viewData('wheelConfig')['savedWheel'])
-        ->toMatchArray(['id' => $wheel->id, 'names' => ['First', 'Second']]);
 });
 
 test('the wheel page includes an accessible progress loader for file imports', function () {
@@ -327,18 +314,16 @@ test('the client enforces the agreed list and autosave safeguards', function () 
     $script = file_get_contents(resource_path('js/wheel/index.js'));
 
     expect($script)
-        ->toContain('const maximumSavedWheels = Number(wheelConfig.limits?.savedWheels) || 5;')
-        ->toContain('const maximumNames = Number(wheelConfig.limits?.namesPerSavedWheel) || 2000;')
-        ->toContain('if (savedWheelLimitReached())')
+        ->not->toContain('currentSavedWheel')
+        ->toContain('const maximumNames = Number(wheelConfig.limits?.namesPerCompetition) || 2000;')
         ->toContain('window.setTimeout(() => saveCurrentWheel(), 2000)')
         ->toContain('let saveInFlightPromise = null;')
-        ->toContain('getSavedListSnapshot() !== lastSavedSnapshot')
-        ->toContain('savedWheelsSearchTimer = window.setTimeout(() => loadSavedWheels({ reset: true }), 300)')
+        ->toContain('getCompetitionSnapshot() !== lastSavedSnapshot')
         ->toContain('competitionsSearchTimer = window.setTimeout(() => loadCompetitions({ reset: true }), 300)')
         ->toContain('function normalizeNames(inputNames, limit = maximumNames)')
         ->toContain('return uniqueNames(inputNames, limit);')
         ->toContain('names: normalizeNames(names)')
-        ->toContain('...(isCompetition ? { results: serializeResults() } : {})');
+        ->toContain('results: serializeResults()');
 });
 
 test('the management drawer exposes class and competition events without navigation', function () {
@@ -358,9 +343,7 @@ test('pressing enter confirms name list and competition inputs', function () {
     expect($script)
         ->toContain('nameInput.addEventListener("keydown", (event) => {')
         ->toContain('if (!confirmAddName.disabled) confirmAddName.click();')
-        ->toContain('savedWheelTitle?.addEventListener("keydown", (event) => {')
-        ->toContain('if (!confirmCreateSavedWheelBtn?.disabled) confirmCreateSavedWheelBtn?.click();')
-        ->toContain('[competitionTitle, competitionNewListTitle].filter(Boolean).forEach((input) => {')
+        ->toContain('[competitionTitle].filter(Boolean).forEach((input) => {')
         ->toContain('if (!confirmCreateCompetitionBtn?.disabled) confirmCreateCompetitionBtn?.click();')
         ->toContain('event.isComposing || event.keyCode === 229');
 });

@@ -26,11 +26,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'status' => UserStatus::Active->value,
     ];
 
-    public function savedWheels(): HasMany
-    {
-        return $this->hasMany(SavedWheel::class);
-    }
-
     public function competitions(): HasMany
     {
         return $this->hasMany(Competition::class);

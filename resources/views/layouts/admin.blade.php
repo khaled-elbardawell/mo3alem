@@ -2,25 +2,17 @@
 
 @php
     $panelTitle = 'لوحة الإدارة';
-    $panelIcon = 'fa-shield-halved';
-    $panelIntro = 'إدارة منصة معلم';
-    $panelDescription = 'المستخدمون والمحتوى والأداء من مكان واحد.';
-    $panelSpaceLabel = 'مساحة التحكم';
     $panelNavigation = [
         ['route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'icon' => 'fa-chart-pie', 'label' => 'نظرة عامة'],
+        ['heading' => 'إدارة المنصة'],
         ['route' => 'admin.users.index', 'active' => ['admin.users.*', 'admin.teachers.*'], 'icon' => 'fa-users', 'label' => 'إدارة الحسابات'],
-        [
-            'route' => 'admin.saved-wheels.index',
-            'active' => 'admin.saved-wheels.*',
-            'icon' => 'fa-list-check',
-            'label' => 'القوائم',
-        ],
         [
             'route' => 'admin.ad-campaigns.index',
             'active' => 'admin.ad-campaigns.*',
             'icon' => 'fa-rectangle-ad',
             'label' => 'الحملات الإعلانية',
         ],
+        ['heading' => 'المحتوى التعليمي'],
         [
             'route' => 'admin.qr-templates.index',
             'active' => 'admin.qr-templates.*',
@@ -39,6 +31,7 @@
             'icon' => 'fa-keyboard',
             'label' => 'دروس الطباعة',
         ],
+        ['heading' => 'الإعدادات والمتابعة'],
         [
             'route' => 'admin.api-clients.index',
             'active' => 'admin.api-clients.*',
@@ -49,7 +42,7 @@
             'route' => 'admin.analytics',
             'active' => 'admin.analytics',
             'icon' => 'fa-chart-line',
-            'label' => 'الإحصائيات',
+            'label' => 'نشاط الأدوات',
         ],
         [
             'route' => 'admin.settings.edit',

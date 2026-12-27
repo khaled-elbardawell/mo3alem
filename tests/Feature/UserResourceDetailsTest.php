@@ -1,18 +1,11 @@
 <?php
 
 use App\Models\Competition;
-use App\Models\SavedWheel;
 use App\Models\User;
 
 test('a user can view complete competition details grouped by round', function () {
     $user = User::factory()->create();
-    $savedWheel = SavedWheel::factory()->for($user)->create([
-        'title' => 'قائمة المشاركين',
-        'names' => ['أحمد', 'سارة', 'محمد'],
-        'names_count' => 3,
-    ]);
     $competition = Competition::factory()->for($user)->create([
-        'saved_wheel_id' => $savedWheel->id,
         'title' => 'مسابقة العلوم',
         'names' => ['محمد'],
         'names_count' => 1,
@@ -39,7 +32,7 @@ test('a user can view complete competition details grouped by round', function (
         ->assertSuccessful()
         ->assertViewIs('users.competitions.show')
         ->assertSee('محمد')
-        ->assertSee('قائمة المشاركين')
+        ->assertDontSee('قائمة الأسماء المصدر')
         ->assertSee(route('tools.wheel', ['competition' => $competition]), false);
 
     expect(collect($response->viewData('results')->items())->pluck('name')->all())
@@ -76,24 +69,6 @@ test('competition names and results use separate pagination parameters', functio
         ->and($response->viewData('results'))
         ->count()->toBe(5)
         ->and($response->viewData('results')->currentPage())->toBe(2);
-});
-
-test('a user can view a saved list with all names and without competition results', function () {
-    $user = User::factory()->create();
-    $savedWheel = SavedWheel::factory()->for($user)->create([
-        'title' => 'قائمة الفصل',
-        'names' => ['ليان', 'عمر', 'نور'],
-        'names_count' => 3,
-    ]);
-
-    $this->actingAs($user)
-        ->get(route('user.saved-wheels.show', $savedWheel))
-        ->assertSuccessful()
-        ->assertViewIs('users.saved-wheels.show')
-        ->assertSeeInOrder(['ليان', 'عمر', 'نور'])
-        ->assertDontSee('نتيجة قديمة لا تخص مسابقة')
-        ->assertSee('الفائزون ونتائج اللفات محفوظون داخل كل مسابقة بشكل مستقل')
-        ->assertSee(route('tools.wheel', ['wheel' => $savedWheel]), false);
 });
 
 test('detail filters search the complete names and results collections', function () {
@@ -161,44 +136,9 @@ test('a user can add and remove a name from competition details', function () {
         ->and($competition->fresh()->version)->toBe(6);
 });
 
-test('a user can add and remove a name from saved list details', function () {
-    $user = User::factory()->create();
-    $savedWheel = SavedWheel::factory()->for($user)->create([
-        'names' => ['ليان'],
-        'names_count' => 1,
-        'version' => 2,
-    ]);
-
-    $this->actingAs($user)
-        ->post(route('user.saved-wheels.names.store', $savedWheel), [
-            'name' => 'نور',
-            'version' => 2,
-        ])
-        ->assertRedirect();
-
-    expect($savedWheel->fresh()->names)->toBe(['ليان', 'نور']);
-
-    $this->actingAs($user)
-        ->delete(route('user.saved-wheels.names.destroy', [
-            'savedWheel' => $savedWheel,
-            'nameIndex' => 0,
-        ]), ['version' => 3])
-        ->assertRedirect();
-
-    expect($savedWheel->fresh()->names)
-        ->toBe(['نور'])
-        ->and($savedWheel->fresh()->names_count)->toBe(1)
-        ->and($savedWheel->fresh()->version)->toBe(4);
-});
-
-test('name management rejects a duplicate without changing either saved resource', function () {
+test('name management rejects a duplicate without changing the competition', function () {
     $user = User::factory()->create();
     $competition = Competition::factory()->for($user)->create([
-        'names' => ['Sara Ali'],
-        'names_count' => 1,
-        'version' => 2,
-    ]);
-    $savedWheel = SavedWheel::factory()->for($user)->create([
         'names' => ['Sara Ali'],
         'names_count' => 1,
         'version' => 2,
@@ -209,15 +149,8 @@ test('name management rejects a duplicate without changing either saved resource
         'version' => 2,
     ])->assertRedirect()->assertSessionHasErrors('name');
 
-    $this->actingAs($user)->post(route('user.saved-wheels.names.store', $savedWheel), [
-        'name' => ' sara   ali ',
-        'version' => 2,
-    ])->assertRedirect()->assertSessionHasErrors('name');
-
     expect($competition->fresh()->names_count)->toBe(1)
-        ->and($competition->fresh()->version)->toBe(2)
-        ->and($savedWheel->fresh()->names_count)->toBe(1)
-        ->and($savedWheel->fresh()->version)->toBe(2);
+        ->and($competition->fresh()->version)->toBe(2);
 });
 
 test('name management detects stale versions and enforces ownership', function () {
@@ -254,23 +187,15 @@ test('name management detects stale versions and enforces ownership', function (
         ->assertForbidden();
 });
 
-test('a user cannot view another users competition or saved list details', function () {
+test('a user cannot view another users competition details', function () {
     $owner = User::factory()->create();
     $intruder = User::factory()->create();
     $competition = Competition::factory()->for($owner)->create();
-    $savedWheel = SavedWheel::factory()->for($owner)->create([
-        'title' => 'قائمة خاصة بالمالك',
-    ]);
     $competitionWithForeignSource = Competition::factory()->for($intruder)->create([
-        'saved_wheel_id' => $savedWheel->id,
     ]);
 
     $this->actingAs($intruder)
         ->get(route('user.competitions.show', $competition))
-        ->assertForbidden();
-
-    $this->actingAs($intruder)
-        ->get(route('user.saved-wheels.show', $savedWheel))
         ->assertForbidden();
 
     $this->actingAs($intruder)

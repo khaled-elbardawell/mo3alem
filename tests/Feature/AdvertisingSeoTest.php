@@ -16,19 +16,20 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 test('daily metrics can be incremented atomically', function () {
-    app(MetricService::class)->increment('site_visits');
+    app(MetricService::class)->increment('registrations');
 
-    expect(DailyMetric::query()->where('date', today()->toDateString())->value('site_visits'))->toBe(1);
+    expect(DailyMetric::query()->where('date', today()->toDateString())->value('registrations'))->toBe(1);
 });
 
 test('unique metrics remain deduplicated after the cache is cleared', function () {
     $metrics = app(MetricService::class);
+    $campaign = AdCampaign::factory()->create();
 
-    expect($metrics->recordSiteVisit('same-visitor'))->toBeTrue();
+    expect($metrics->recordAdImpression($campaign->id, 'same-visitor'))->toBeTrue();
     Cache::flush();
-    expect($metrics->recordSiteVisit('same-visitor'))->toBeFalse();
+    expect($metrics->recordAdImpression($campaign->id, 'same-visitor'))->toBeFalse();
 
-    expect(DailyMetric::query()->where('date', today()->toDateString())->value('site_visits'))->toBe(1)
+    expect(DailyMetric::query()->where('date', today()->toDateString())->value('ad_impressions'))->toBe(1)
         ->and(UniqueMetricEvent::query()->count())->toBe(1);
 });
 
@@ -165,7 +166,7 @@ test('home campaigns surround the tool directory in their configured placements'
         ->and(strpos($html, route('ads.click', $bottom)))->toBeGreaterThan(strpos($html, 'id="faq"'));
 });
 
-test('site visits are counted once per signed in visitor each day', function () {
+test('signed in page visits do not create local traffic metrics', function () {
     $this->withoutDefer();
     $firstVisitor = User::factory()->create();
     $secondVisitor = User::factory()->create();
@@ -174,17 +175,24 @@ test('site visits are counted once per signed in visitor each day', function () 
     $this->actingAs($firstVisitor)->get(route('home'))->assertSuccessful();
     $this->actingAs($secondVisitor)->get(route('home'))->assertSuccessful();
 
-    expect(DailyMetric::query()->where('date', today()->toDateString())->value('site_visits'))->toBe(2);
+    expect(DailyMetric::query()->count())->toBe(0)
+        ->and(UniqueMetricEvent::query()->count())->toBe(0);
 });
 
-test('anonymous site visits are counted once per browser each day', function () {
+test('anonymous page visits do not create local traffic metrics', function (string $routeName) {
     $this->withoutDefer();
     $this->withCookie(VisitorIdentity::COOKIE_NAME, fake()->uuid());
 
-    $this->get(route('home'))->assertSuccessful();
-    $this->get(route('home'))->assertSuccessful();
+    $this->get(route($routeName))->assertSuccessful();
+    $this->get(route($routeName))->assertSuccessful();
 
-    expect(DailyMetric::query()->where('date', today()->toDateString())->value('site_visits'))->toBe(1);
+    expect(DailyMetric::query()->count())->toBe(0)
+        ->and(UniqueMetricEvent::query()->count())->toBe(0);
+})->with(['home', 'tools.wheel', 'tools.qr', 'tools.certificates', 'tools.short-url', 'tools.smart-board', 'tools.typing-trainer', 'tools.screen-recorder']);
+
+test('retired site visit metrics cannot be incremented', function () {
+    expect(fn () => app(MetricService::class)->increment('site_visits'))
+        ->toThrow(InvalidArgumentException::class);
 });
 
 test('expired campaigns reject impressions and clicks', function () {

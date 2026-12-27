@@ -235,21 +235,21 @@
 
                     <div class="wheel-editor" id="wheelEditor">
                         @auth
-                            <div class="mb-3.5 grid gap-2.5" id="savedWheelEditorHeader">
+                            <div class="mb-3.5 grid gap-2.5" id="competitionEditorHeader">
                                 <button
                                     class="inline-flex min-h-10 w-fit items-center justify-center gap-2 rounded-xl border border-violet-200 bg-white px-3 text-sm font-black text-violet-700 transition hover:border-violet-300 hover:bg-violet-50 disabled:cursor-wait disabled:opacity-60"
-                                    id="backToSavedWheelsBtn" type="button">
+                                    id="backToCompetitionsBtn" type="button">
                                     <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                                     <span id="backToWorkspaceLabel">العودة</span>
                                 </button>
 
                                 <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5"
-                                    id="savedWheelActiveState">
+                                    id="competitionActiveState">
                                     <span
                                         class="row-span-2 grid h-8 w-8 place-items-center rounded-lg bg-white text-emerald-700"
                                         aria-hidden="true"><i class="fa-solid fa-cloud-arrow-up"></i></span>
                                     <strong class="truncate text-sm font-black text-emerald-900"
-                                        id="activeSavedWheelTitle"></strong>
+                                        id="activeCompetitionTitle"></strong>
                                     <span class="text-xs font-bold text-emerald-700" id="activeWorkspaceHint">يتم حفظ
                                         التغييرات تلقائيًا</span>
                                 </div>
@@ -259,12 +259,10 @@
 
                                 <div class="hidden rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
                                     id="saveConflict">
-                                    عُدّلت القائمة من جهاز آخر.
+                                    عُدّلت المسابقة من جهاز آخر.
                                     <div class="mt-2 flex gap-3">
                                         <button class="font-black underline" id="reloadConflictBtn" type="button">تحميل نسخة
                                             الخادم</button>
-                                        <button class="font-black underline" id="copyConflictBtn" type="button">حفظ الحالية
-                                            كنسخة</button>
                                     </div>
                                 </div>
                             </div>

@@ -1,18 +1,33 @@
-@extends('layouts.public', ['activeNavigation' => 'typing-trainer'])
+@extends('layouts.app', ['fullWidth' => true, 'immersive' => true])
+
+@section('htmlClass', 'typing-page')
 
 @section('content')
     <script id="typingTrainerConfig" type="application/json">@json($typingLessons)</script>
 
-    <x-public.tool-page-header title="مدرب الطباعة بالعربية والإنجليزية"
-        description="تعلم الكتابة باللمس عبر دروس متدرجة، لوحة مفاتيح تفاعلية، وقياس فوري للسرعة والدقة."
-        current="مدرب الطباعة" icon="fa-keyboard" />
+    <h1 class="sr-only">مدرب الطباعة بالعربية والإنجليزية</h1>
 
-    <section class="relative min-h-[calc(100vh-5rem)] overflow-hidden bg-[#f7f7fc] py-7 sm:py-10" data-typing-trainer>
-        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_8%_4%,rgba(124,58,237,0.11),transparent_25%),radial-gradient(circle_at_92%_16%,rgba(14,165,233,0.09),transparent_24%)]" aria-hidden="true"></div>
+    <section class="typing-studio typing-trainer-studio" data-typing-trainer>
+        <header class="typing-topbar" aria-label="شريط أداة الطباعة">
+            <x-public.tool-brand title="مدرب الطباعة" />
+            <div class="typing-top-actions">
+                <button class="typing-button typing-lessons-toggle" type="button" data-typing-lessons-toggle aria-expanded="false" aria-controls="typingLessons"><i class="fa-solid fa-list" aria-hidden="true"></i><span>الدروس</span></button>
+                <a class="typing-button" href="{{ route('typing.join') }}"><i class="fa-solid fa-users" aria-hidden="true"></i><span>دخول تحدّي</span></a>
+                @can('viewAny', \App\Models\TypingChallenge::class)
+                    <a class="typing-button primary" href="{{ route('teacher.typing.index') }}"><i class="fa-solid fa-trophy" aria-hidden="true"></i><span class="typing-header-label">تحدّياتي</span></a>
+                @endcan
+                @guest
+                    <a class="typing-button" href="{{ route('teacher.typing.create') }}" aria-label="إنشاء تحدّي للطلاب"><i class="fa-solid fa-trophy" aria-hidden="true"></i><span class="typing-header-label">إنشاء تحدٍّ</span></a>
+                @endguest
+                <button class="typing-button" type="button" data-typing-sound-toggle aria-pressed="false" aria-label="كتم صوت الكتابة"><i class="fa-solid fa-volume-high" data-typing-sound-icon aria-hidden="true"></i><span class="typing-header-label" data-typing-sound-label>كتم الصوت</span></button>
+                <button class="typing-button" type="button" data-typing-focus aria-label="ملء الشاشة"><i class="fa-solid fa-expand" aria-hidden="true"></i><span class="typing-header-label">ملء الشاشة</span></button>
+            </div>
+        </header>
 
-        <div class="relative mx-auto w-[min(calc(100%_-_1.25rem),1380px)] sm:w-[min(calc(100%_-_2rem),1380px)]">
-            <div class="grid items-start gap-4 lg:grid-cols-[290px_minmax(0,1fr)]">
-                <aside class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_20px_55px_rgba(30,41,59,0.08)] lg:sticky lg:top-24">
+
+        <div class="typing-training-workspace">
+            <div class="typing-training-grid">
+                <aside id="typingLessons" class="typing-lessons-sidebar overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_20px_55px_rgba(30,41,59,0.08)] lg:sticky lg:top-24">
                     <div class="border-b border-slate-100 p-4">
                         <div class="flex items-center justify-between gap-3">
                             <div>
@@ -35,7 +50,7 @@
                     <div class="max-h-[600px] overflow-y-auto p-3" data-typing-lessons aria-label="دروس الطباعة"></div>
                 </aside>
 
-                <main class="min-w-0 rounded-3xl border border-slate-200/80 bg-white shadow-[0_20px_55px_rgba(30,41,59,0.08)]">
+                <main class="typing-training-main min-w-0 rounded-3xl border border-slate-200/80 bg-white shadow-[0_20px_55px_rgba(30,41,59,0.08)]">
                     <header class="flex flex-col gap-4 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2 text-xs font-black">
@@ -45,14 +60,7 @@
                             <h2 class="mt-2 text-2xl font-black tracking-tight text-[#111a35]" data-typing-lesson-title>نقطة البداية</h2>
                             <p class="mt-1 text-sm font-bold text-slate-500" data-typing-lesson-subtitle>الحرفان ت و ن</p>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-black text-slate-600 transition-colors hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700" type="button" data-typing-sound-toggle aria-pressed="false" aria-label="كتم صوت الكتابة">
-                                <i class="fa-solid fa-volume-high" data-typing-sound-icon aria-hidden="true"></i><span data-typing-sound-label>كتم الصوت</span>
-                            </button>
-                            <button class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-black text-slate-600 transition-colors hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700" type="button" data-typing-focus>
-                                <i class="fa-solid fa-expand" aria-hidden="true"></i><span>وضع التركيز</span>
-                            </button>
-                        </div>
+
                     </header>
 
                     <section class="p-4 sm:p-6" data-typing-intro>
@@ -93,12 +101,12 @@
                     </section>
 
                     <div class="p-4 sm:p-6" data-typing-practice hidden>
-                        <div class="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                        <div class="typing-training-stats grid grid-cols-5 gap-1 sm:gap-2">
                             <div class="typing-live-stat" data-typing-stat-card="wpm"><span>السرعة</span><strong><b data-typing-wpm>0</b> <small class="text-[10px]">WPM</small></strong></div>
                             <div class="typing-live-stat" data-typing-stat-card="accuracy"><span>الدقة</span><strong data-typing-accuracy>100%</strong></div>
                             <div class="typing-live-stat" data-typing-stat-card="time"><span>الوقت</span><strong data-typing-time>00:00</strong></div>
                             <div class="typing-live-stat" data-typing-stat-card="cpm"><span>الأحرف</span><strong><b data-typing-cpm>0</b> <small class="text-[10px]">CPM</small></strong></div>
-                            <div class="typing-live-stat col-span-2 sm:col-span-1" data-typing-stat-card="errors"><span>الأخطاء</span><strong class="text-rose-600" data-typing-errors>0</strong></div>
+                            <div class="typing-live-stat" data-typing-stat-card="errors"><span>الأخطاء</span><strong class="text-rose-600" data-typing-errors>0</strong></div>
                         </div>
 
                         <div class="mt-5 flex items-center gap-3">

@@ -109,7 +109,7 @@ test("lesson guidance stays visible until the learner starts the lesson", () => 
   assert.match(typingInterfaceSource, /lessonStarted: false/);
   assert.match(
     typingInterfaceSource,
-    /function beginLesson\(\) \{\s*state\.lessonStarted = true;[\s\S]*?renderLessonStage\(\);\s*focusCapture\(\);/
+    /function beginLesson\(\) \{\s*state\.lessonStarted = true;[\s\S]*?renderLessonStage\(\);[\s\S]*?focusCapture\(\);/
   );
   assert.match(typingInterfaceSource, /elements\.intro\.hidden = state\.lessonStarted;/);
   assert.match(typingInterfaceSource, /elements\.practice\.hidden = !state\.lessonStarted;/);

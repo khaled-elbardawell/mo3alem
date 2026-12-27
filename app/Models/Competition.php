@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
     'user_id',
-    'saved_wheel_id',
     'title',
     'names',
     'results',
@@ -21,7 +20,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'results_count',
     'version',
     'status',
-    'sync_source_list',
     'last_opened_at',
 ])]
 class Competition extends Model
@@ -34,7 +32,6 @@ class Competition extends Model
         'results_count' => 0,
         'version' => 1,
         'status' => 'draft',
-        'sync_source_list' => false,
     ];
 
     /** @var array<int, string>|null */
@@ -65,11 +62,6 @@ class Competition extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function savedWheel(): BelongsTo
-    {
-        return $this->belongsTo(SavedWheel::class);
     }
 
     public function participants(): HasMany
@@ -252,7 +244,6 @@ class Competition extends Model
     protected function casts(): array
     {
         return [
-            'sync_source_list' => 'boolean',
             'last_opened_at' => 'datetime',
         ];
     }

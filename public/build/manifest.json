@@ -1,4 +1,8 @@
 {
+  "_challenge-state-Cxy0Q3u1.js": {
+    "file": "assets/challenge-state-Cxy0Q3u1.js",
+    "name": "challenge-state"
+  },
   "_classrooms-BUShYLrm.js": {
     "file": "assets/classrooms-BUShYLrm.js",
     "name": "classrooms"
@@ -55,7 +59,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-Dsmvg2-Q.css",
+    "file": "assets/app-nx_XwJNh.css",
     "name": "app",
     "names": [
       "app.css"
@@ -76,11 +80,12 @@
     "src": "resources/fonts/rb/RB-Regular.ttf"
   },
   "resources/js/app.js": {
-    "file": "assets/app-yt-P1l3w.js",
+    "file": "assets/app-DEsWc50X.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "dynamicImports": [
+      "resources/js/teacher-panel.js",
       "resources/js/qr-tool.js",
       "resources/js/certificate-tool.js",
       "resources/js/short-links.js",
@@ -88,6 +93,9 @@
       "resources/js/common/teacher-workspace.js",
       "resources/js/teacher-classrooms.js",
       "resources/js/typing-trainer/index.js",
+      "resources/js/typing-trainer/studio.js",
+      "resources/js/typing-trainer/teacher.js",
+      "resources/js/typing-trainer/challenge.js",
       "resources/js/smart-board/index.js",
       "resources/js/screen-recorder/index.js",
       "resources/js/wheel/index.js"
@@ -137,7 +145,7 @@
     ]
   },
   "resources/js/screen-recorder/index.js": {
-    "file": "assets/screen-recorder-DI5QL3y_.js",
+    "file": "assets/screen-recorder-CGewYrBJ.js",
     "name": "screen-recorder",
     "src": "resources/js/screen-recorder/index.js",
     "isDynamicEntry": true,
@@ -177,14 +185,50 @@
     "src": "resources/js/teacher-classrooms.js",
     "isDynamicEntry": true
   },
+  "resources/js/teacher-panel.js": {
+    "file": "assets/teacher-panel-BxVWu0NO.js",
+    "name": "teacher-panel",
+    "src": "resources/js/teacher-panel.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_icons-BBPfmyxz.js"
+    ]
+  },
+  "resources/js/typing-trainer/challenge.js": {
+    "file": "assets/challenge-D_yyDT3b.js",
+    "name": "challenge",
+    "src": "resources/js/typing-trainer/challenge.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_challenge-state-Cxy0Q3u1.js"
+    ]
+  },
   "resources/js/typing-trainer/index.js": {
-    "file": "assets/typing-trainer-CKGbOx4X.js",
+    "file": "assets/typing-trainer-knS7efj9.js",
     "name": "typing-trainer",
     "src": "resources/js/typing-trainer/index.js",
     "isDynamicEntry": true
   },
+  "resources/js/typing-trainer/studio.js": {
+    "file": "assets/studio-BuWOGU2A.js",
+    "name": "studio",
+    "src": "resources/js/typing-trainer/studio.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_icons-BBPfmyxz.js"
+    ]
+  },
+  "resources/js/typing-trainer/teacher.js": {
+    "file": "assets/teacher-Bvh2TuE1.js",
+    "name": "teacher",
+    "src": "resources/js/typing-trainer/teacher.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_challenge-state-Cxy0Q3u1.js"
+    ]
+  },
   "resources/js/wheel/index.js": {
-    "file": "assets/wheel-BBGvnqWX.js",
+    "file": "assets/wheel-CZe0xFac.js",
     "name": "wheel",
     "src": "resources/js/wheel/index.js",
     "isDynamicEntry": true

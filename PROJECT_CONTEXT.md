@@ -1,6 +1,6 @@
 # مرجع مشروع «معلم» — Mo3alem
 
-آخر مراجعة: **2026-12-26**. هذا مرجع عملي للتاسكات القادمة، مبني على الكود الحالي في مساحة العمل، بما فيه تعديلات المستخدم غير المحفوظة في Git، وعلى معلومات Laravel Boost ومخطط قاعدة البيانات المحلية. عند اختلافه مع الكود الأحدث، يُراجع الكود وتُحدّث الفقرة المعنية.
+آخر مراجعة: **2026-12-27**. هذا مرجع عملي للتاسكات القادمة، مبني على الكود الحالي في مساحة العمل، بما فيه تعديلات المستخدم غير المحفوظة في Git، وعلى معلومات Laravel Boost ومخطط قاعدة البيانات المحلية. عند اختلافه مع الكود الأحدث، يُراجع الكود وتُحدّث الفقرة المعنية.
 
 ## البداية في أي تاسك
 
@@ -57,9 +57,11 @@
 | الحساب الشخصي | `/profile` — `profile.edit` | [users/profile/edit.blade.php](resources/views/users/profile/edit.blade.php)، Actions الخاصة بـ Fortify |
 | الإدارة | `/admin` — `admin.*` | [Controllers/Admin](app/Http/Controllers/Admin)، [views/admin](resources/views/admin) |
 
-أقسام لوحة المعلم الحالية: `competitions`, `lists`, `links`, `qr`, `certificates`, `boards`. القسم الافتراضي المسابقات، مع بحث وفرز وتقسيم إلى صفحات من 12 موردًا.
+لوحة المعلم تبدأ بنظرة عامة (`overview`) فيها أعداد الصفوف والطلاب وإجمالي الأعمال المحفوظة، وآخر ثلاثة صفوف. تعرض «أعمالي» أعداد وروابط مسابقات العجلة وتحدّيات الطباعة والشهادات والسبورات والروابط وQR، مع اختصارات إنشاء لكل منها. «آخر أعمالك» يجمع أحدث ستة أعمال من جميع هذه الأنواع حسب آخر تعديل، ضمن موارد المعلم فقط، ولا يعرض المحذوف. أقسام الموارد المستقلة: `competitions`, `links`, `qr`, `certificates`, `boards`، ببحث وفرز وتقسيم إلى 12 موردًا في جدول. «تحدّيات الطباعة» قسم مستقل عبر `teacher.typing.index`. قسم غير معروف يعود للنظرة العامة للمعلم، أو المسابقات للمدير.
 
-روابط فتح الموارد داخل أدواتها تستخدم query parameters: العجلة `competition` أو `wheel` ومعها `copy`؛ QR يستخدم `qr`؛ الشهادات `certificate`؛ السبورة `board`. تحميل الموارد المسجلة يمر بصلاحية المالك. الروابط القديمة إلى الرئيسية وفيها `wheel` أو `competition` تتحول إلى صفحة العجلة.
+روابط فتح الموارد داخل أدواتها تستخدم query parameters: العجلة `competition`؛ QR يستخدم `qr`؛ الشهادات `certificate`؛ السبورة `board`. تحميل الموارد المسجلة يمر بصلاحية المالك. روابط الرئيسية التي تحمل `competition` تتحول إلى صفحة العجلة؛ دعم قوائم `wheel` ونسخها القديم أُزيل.
+
+الأسئلة الشائعة في الرئيسية تتضمن 14 سؤالًا عن الأدوات السبع، الحسابات والصفوف والاستيراد، تحدّيات الطباعة، الحفظ وحدوده، دعم الهاتف والمتصفح، والمنصات التعليمية المستقلة. توضّح الفرق بين موارد الحساب المتاحة عبر الأجهزة والمسودات ومشاريع تسجيل الشاشة المحفوظة محليًا؛ لا تعد بمزامنة التسجيلات أو بدعم تسجيل الشاشة على كل الهواتف.
 
 ## الدخول والأدوار والصلاحيات
 
@@ -67,6 +69,7 @@
 - الدور الافتراضي الحالي **Teacher**. توجد migrations بتاريخ 2026-12-24 لتغيير الافتراضي وتحويل المستخدمين القدامى إلى معلمين؛ بقاء enum `User` لا يعني أنه الدور الافتراضي.
 - [FortifyServiceProvider.php](app/Providers/FortifyServiceProvider.php) يخصص التحقق عند الدخول، تحديث وقت الدخول، الإحصائيات، الواجهات وحدود المحاولات.
 - [config/fortify.php](config/fortify.php) يفعّل التسجيل والتحقق من البريد وتحديث الملف وكلمة المرور. **استرجاع كلمة المرور العام و2FA وPasskeys غير مفعّلة في features**، حتى لو وجدت ملفات أو إعدادات لها.
+- البريد في «حسابي» للقراءة فقط؛ تحديث الملف الشخصي يغيّر الاسم فقط. `UpdateUserProfileInformation` يرفض إرسال بريد مختلف حتى بطلب مباشر، ويحافظ على البريد وحالة التحقق منه دون إرسال رسالة تحقق جديدة. يمكن إرسال الاسم وحده أو مع البريد الحالي.
 - التسجيل المباشر في [CreateNewUser.php](app/Actions/Fortify/CreateNewUser.php) ينشئ معلمًا ويعيّن `email_verified_at` مباشرة؛ لا تفترض أن كل حساب جديد ينتظر رسالة تحقق.
 - الدخول الاجتماعي الحالي **Google فقط**: [SocialAuthenticationController.php](app/Http/Controllers/Auth/SocialAuthenticationController.php)، [AuthenticateSocialUser.php](app/Actions/AuthenticateSocialUser.php)، [config/services.php](config/services.php). يعالج ربط الحساب بالبريد والهوية الاجتماعية والحسابات غير المتاحة.
 - دعوة المعلم مسار مستقل يستخدم Password broker لتعيين كلمة المرور: [TeacherInvitationService.php](app/Services/TeacherInvitationService.php)، [Auth/TeacherInvitationController.php](app/Http/Controllers/Auth/TeacherInvitationController.php)، [TeacherInvitation.php](app/Notifications/TeacherInvitation.php).
@@ -80,22 +83,23 @@
 - [Classroom.php](app/Models/Classroom.php) و[Student.php](app/Models/Student.php) يتبعان معلمًا عبر `teacher_id` ويستخدمان soft delete.
 - العلاقة بينهما many-to-many عبر `classroom_student` الذي يحمل أيضًا `teacher_id`. الطالب يمكن أن يرتبط بأكثر من صف لنفس المعلم.
 - إزالة طالب من صف في [ClassroomStudentController.php](app/Http/Controllers/Teacher/ClassroomStudentController.php) تفصل العلاقة؛ حذف الطالب نفسه عملية منفصلة في `StudentController`.
-- [StudentImportService.php](app/Services/StudentImportService.php) يستورد CSV أو XLSX، العمود الأول والورقة الأولى، حتى 2000 اسم. يتجاوز عنوان العمود `name` أو `الاسم` في الصف الأول، ويتحقق من UTF-8 وطول الاسم ويرفض خلايا الصيغ. ينشئ سجلات طلاب ويربطها بالصف داخل transaction؛ لا تفترض أنه يدمج الطلاب الموجودين بالاسم.
+- [StudentImportService.php](app/Services/StudentImportService.php) يستورد CSV أو XLSX، العمود الأول والورقة الأولى، حتى 60 اسمًا، وبما لا يتجاوز 60 طالبًا في الصف كاملًا. يتجاوز عنوان العمود `name` أو `الاسم` في الصف الأول، ويتحقق من UTF-8 وطول الاسم ويرفض خلايا الصيغ. ينشئ سجلات طلاب ويربطها بالصف داخل transaction؛ لا تفترض أنه يدمج الطلاب الموجودين بالاسم.
 - [StudentImportRequest.php](app/Http/Requests/Teacher/StudentImportRequest.php) يحدد امتدادات CSV/XLSX وحجمًا أقصى 2048 كيلوبايت.
+- صفحة الصف تعرض جدول طلاب مع بحث ضمن الصف وترقيم وصفحات من 30 طالبًا. نماذج إضافة طالب واستيراد الملف داخل قسم قابل للفتح، يفتح تلقائيًا للصف الفارغ أو عند أخطاء النموذج. قائمة الصفوف وتحدّيات الطباعة والموارد تستخدم جداول متجاوبة، وإجراءات الحذف الثانوية داخل قائمة خيارات مع تأكيد.
 - [ClassroomRosterService.php](app/Services/Teacher/ClassroomRosterService.php) يعيد الطلاب أو الأسماء بترتيب الاسم ثم المعرّف بعد فحص الصلاحية؛ endpoint: `teacher.classrooms.roster`.
 - درج مساحة المعلم المشترك: [teacher-workspace-drawer.blade.php](resources/views/components/public/teacher-workspace-drawer.blade.php) و[teacher-workspace.js](resources/js/common/teacher-workspace.js).
 - الدرج يستخدم أحداث `workspace:classroom-selected` و`workspace:works-opened` لتوصيل الصف أو المسابقات بالعجلة؛ هذه عقود تفاعل يجب مراعاتها عند تعديل أحد الطرفين.
 
-## العجلة والقوائم والمسابقات
+## العجلة والمسابقات
 
-هذه ثلاث حالات مترابطة: مسودة عجلة محلية، قائمة أسماء محفوظة، ومسابقة محفوظة بمشاركين ونتائج.
+العجلة تعمل كمسودة محلية أو مسابقة محفوظة بمشاركين ونتائج. الصفوف هي مصدر الأسماء المشترك بين الأدوات.
 
-- [SavedWheelService.php](app/Services/SavedWheelService.php) يدير قوائم الأسماء، حدودها وإضافة الأسماء وحذفها واستعادة القائمة.
-- [CompetitionService.php](app/Services/CompetitionService.php) ينشئ المسابقة من صف أو أسماء مباشرة أو قائمة موجودة أو قائمة جديدة.
-- القائمة: `saved_wheels` + `saved_wheel_names`. المسابقة: `competitions` + `competition_participants` + `competition_results`.
-- الأسماء والنتائج مطبّعة في جداول منفصلة؛ [SavedWheel.php](app/Models/SavedWheel.php) و[Competition.php](app/Models/Competition.php) يقدمان accessors وعمليات توافق مثل `names` و`results`. لا تعِد تخزينها في أعمدة JSON قديمة حُذفت بالمهاجرات.
+- [CompetitionService.php](app/Services/CompetitionService.php) ينشئ المسابقة من صف يملكه المعلم أو أسماء مباشرة، بمصدر واحد و1–2000 اسم. يأخذ نسخة مستقلة؛ تعديل المسابقة أو تغيير أسماء الطلاب لاحقًا لا يزامن المصدر.
+- المسابقة: `competitions` + `competition_participants` + `competition_results`. [Competition.php](app/Models/Competition.php) يقدم accessors للأسماء والنتائج المطبّعة؛ لا تعِد أعمدة JSON القديمة.
 - النتائج تحتفظ بـ `name_snapshot` وترتيب الجولة وربط المشارك، بما يسمح ببقاء السجل عند تغير المشاركين النشطين.
-- `sync_source_list` يسمح بمزامنة أسماء القائمة الجديدة أثناء مسودة المسابقة. عند وجود نتائج تتحول إلى `active` وتتوقف هذه المزامنة؛ القائمة الموجودة أصلًا ليست مزامنة تلقائيًا.
+- أُزيلت ميزة قوائم الأسماء نهائيًا: Models/Services/Policies/Requests/Resources/Controllers وFactories/Seeder وواجهات المعلم والإدارة ومسارات JSON والأسماء، JavaScript القديم وحدود الميزة وإحصاءاتها. المسارات القديمة تعيد 404؛ الاختبارات البديلة في [RetiredNameListsTest.php](tests/Feature/RetiredNameListsTest.php).
+- [remove_retired_name_lists](database/migrations/2026_12_27_013824_remove_retired_name_lists.php) يحذف `saved_wheels` و`saved_wheel_names` وعلاقة المصدر ومزامنته في المسابقات وعدّادات القوائم في `daily_metrics`. الترحيل غير قابل للعكس؛ تبقى ملفات الترحيلات التاريخية فقط لدعم ترقية القواعد القديمة. يعمل خارج transaction لتمكين SQLite من تعطيل foreign keys عند إعادة بناء جدول المسابقات.
+- طُبّق الترحيل محليًا على MySQL. بقيت الأعداد قبل/بعد: مسابقة واحدة، 120 مشاركًا، 0 نتائج، 3 صفوف، 308 طلاب، 305 روابط صف/طالب. لم تُنقل القوائم القديمة إلى صفوف جديدة.
 - الحفظ يستخدم `version` وفحص التعارض داخل transactions؛ التعارض يعاد عادةً `409` من Controller. حافظ على إرسال الإصدار وعرض رسالة التعارض في الواجهة.
 - [WheelNameNormalizer.php](app/Services/WheelNameNormalizer.php) ينظف الفراغات ويزيل التكرار دون حساسية لحالة الأحرف، ويحافظ على القيم غير النصية حتى يرفضها validation.
 - الواجهة تقابل ذلك في [wheel/names.js](resources/js/wheel/names.js)، والاختيار في [wheel/selection.js](resources/js/wheel/selection.js)، وإدارة التجربة والحفظ والاستيراد في `wheel/index.js`.
@@ -152,7 +156,7 @@
 
 - روابط الدخول وإنشاء الحساب من السبورة تستخدم `tools.smart-board.auth` لحفظ وجهة العودة في الجلسة؛ يعود المستخدم إلى السبورة بعد نجاح الدخول أو التسجيل، حتى بعد محاولة دخول فاشلة أو الانتقال من الدخول إلى إنشاء الحساب. يغطي ذلك `SmartBoardAuthenticationTest`.
 - [smart-board/state.js](resources/js/smart-board/state.js) يعرّف الحالة والعناصر وتطبيعها؛ `index.js` للتفاعل، `storage.js` للمسودات في IndexedDB، `image.js` لمعالجة الصور.
-- أُزيل استيراد القوائم المحفوظة **من السبورة فقط**؛ بقية ميزة القوائم ما زالت موجودة لحذفها لاحقًا. [classrooms.js](resources/js/smart-board/classrooms.js) يستخدم مساري الصفوف الحاليين `teacher.classrooms.index` و`teacher.classrooms.roster`، مع بحث وتقسيم صفحات ومعاينة وتأكيد قبل الاستيراد. يضيف نشاط اختيار طالب أو مجموعات، أو يملأ أسماء النشاط المفتوح حتى الضغط على «تطبيق». تُنسخ أسماء الطلاب دون تعديل الصف الأصلي، وتُحفظ الأسماء المتطابقة لطلاب مختلفين.
+- استيراد الأسماء يعتمد على الصفوف؛ أُزيلت القوائم المحفوظة من النظام كله. [classrooms.js](resources/js/smart-board/classrooms.js) يستخدم مساري الصفوف الحاليين `teacher.classrooms.index` و`teacher.classrooms.roster`، مع بحث وتقسيم صفحات ومعاينة وتأكيد قبل الاستيراد. يضيف نشاط اختيار طالب أو مجموعات، أو يملأ أسماء النشاط المفتوح حتى الضغط على «تطبيق». تُنسخ أسماء الطلاب دون تعديل الصف الأصلي، وتُحفظ الأسماء المتطابقة لطلاب مختلفين.
 - شريط السبورة يجمع الاسم القابل للتعديل وحالة الحفظ والملفات والتنظيف والمساعدة في قائمة الخيارات، وله زر استيراد صف مباشر؛ أُزيل الاسم والحالة من الهيدر والنص الإرشادي فوق اللوحة. دليل البداية لا يفتح تلقائيًا. يدعم `P` للرسم و`V` للتحريك، والنقر المزدوج لإعدادات الأداة، ووضع عرض مع زر خروج قابل للمس. شريط التحديد خارج مساحة الرسم ليبقى واضحًا عند التصغير.
 - [viewport.js](resources/js/smart-board/viewport.js) يملأ العرض والارتفاع المتاحين في الوضع التلقائي «ملء مساحة الشاشة»، ويحافظ على النسب الثابتة عند اختيار 16:9 أو 4:3. السبورة تمتد حتى حواف المساحة تحت الهيدر مع تحكم تكبير وشريط أدوات عائمين دون حجز صفوف لهما. يدعم التكبير حتى 200% وتمرير المساحة المكبرة دون تغيير إحداثيات الأدوات المحفوظة. القياس يعتمد حدود الحاوية المستقلة عن أشرطة التمرير، مع احتواء تجاوز اللوحة المحوّلة وجدولة `ResizeObserver` عبر `requestAnimationFrame` لتثبيت العرض. وضع العرض يملأ الشاشة ويعيد التمرير للصفر دون تمرير تلقائي عند نقل التركيز.
 - الواجهة تستخدم `100dvh` وتعيد ترتيب أشرطة التحكم للشاشات الصغيرة. الخط العربي RB والأيقونات في [icons.js](resources/js/smart-board/icons.js) محلية ولا تعتمد على تحميل الخطوط والأيقونات الخارجية.
@@ -166,9 +170,23 @@
 
 ### مدرب الطباعة
 
-- العربية والإنجليزية؛ المحتوى يأتي من [TypingLesson.php](app/Models/TypingLesson.php) و[TypingLessonPassage.php](app/Models/TypingLessonPassage.php)، مع التفعيل والترتيب و`content_version` للمقاطع.
-- `Site/TypingTrainerController` يرسل الدروس والمقاطع النشطة إلى `typingTrainerConfig`؛ الإدارة تعدلها عبر `Admin/TypingLessonController` و`Admin/TypingLessonPassageController`.
-- ملفات `typing-trainer/content.js`, `state.js`, `index.js` تتولى لوحة المفاتيح والمقاييس والتقدم. التقدم وتفضيلات الصوت محلية في `localStorage`، وليست سجل نتائج مستخدم على الخادم.
+- العربية والإنجليزية من `TypingLesson` و`TypingLessonPassage` النشطين بترتيب الدروس والفقرات. التدريب الفردي يبقى محليًا بمفاتيح تقدّمه وتفضيل الصوت الحالية.
+- الأداة وصفحة الطالب تستخدمان `layouts.app` مع `immersive` و`fullWidth` وهيدر `tool-brand`؛ لا تظهر عناصر الموقع العامة أو الإعلانات. الدروس جانبية على الحاسوب وزر على الهاتف، والإحصاءات مختصرة لإبراز الكتابة. ملء الشاشة اختياري.
+- آلية التحدّي مبسطة: إنشاء في صفحة واحدة ضمن `teacher.typing.*`؛ يختار الأستاذ الصف ولغة واحدة وطريقة الدخول، ثم يُنشر التحدّي مباشرة. جميع طلاب الصف مشمولون، وجميع فقرات اللغة النشطة تدخل في نسخة محفوظة مرتبة. عنوان الفقرة الفارغ يستخدم عنوان الدرس.
+- طريقتا الدخول عبر الرابط العام نفسه: `access_mode=name` لاختيار الاسم والبدء فورًا، أو `password` لاختيار الاسم وإدخال كلمة مرور قصيرة من 6 محارف. رقم المشاركة بجوار الاسم يميّز الأسماء المتكررة. لا توجد حسابات طلاب دائمة أو موافقات أو غرفة انتظار أو بداية جماعية.
+- البداية والنهاية اختياريتان: بداية فارغة تعني فورًا، ونهاية فارغة تعني مفتوحًا. تحفظ المواعيد UTC بواسطة `UtcDateTime` وتعرض بتوقيت الجهاز مع اسم المنطقة الزمنية. الخادم يمنع البدء قبل الموعد والحفظ بعد الإغلاق؛ يستطيع الأستاذ إنهاء التحدّي يدويًا.
+- الطالب يدخل فتبدأ أول فقرة غير مكتملة، ثم ينتقل إلى التالية بزر «متابعة المسار». لا توجد حدود محاولات أو مدة مفروضة لكل فقرة. الفقرات المكتملة محفوظة على الخادم، والكتابة غير المكتملة تبقى محليًا على الجهاز لاستعادتها بعد إعادة التحميل.
+- **لا يوجد polling أو AJAX دوري في صفحة الطالب أو المعلم.** صفحة الطالب تحمل حالتها مع HTML؛ الطلبات عند الدخول أو بدء الفقرة التالية أو إكمال الفقرة فقط. المؤقت المحلي لا يرسل طلبات. المعلم يحدّث النتائج يدويًا.
+- صندوق كتابة الطالب يعرض النص الصحيح المكتوب والحرف الخطأ الحالي، ويستعيدهما بعد تحديث الصفحة. تصحيح الحرف أو مسحه لا يمحو الخطأ من إحصاءات الدقة؛ يدعم إدخال العربية ولوحات مفاتيح الهاتف، ويتوسع مع الكتابة حتى ارتفاع محدود.
+- تحقق إصلاح ظهور الكتابة: نجحت اختبارات JavaScript الثمانون و5 اختبارات متصفح متأثرة (الدخول والإكمال دون polling، الاستعادة والحفظ بعد الانقطاع، العربية، تصحيح الأخطاء، وغياب أخطاء JavaScript)، مع بناء Vite ومراجعة صور الصندوق بالعربية والإنجليزية.
+- الحفظ يرسل أحرف الفقرة دفعة واحدة (حتى 100000 محرف)، ويحسب الخادم التطابق والأخطاء وزمن الاستلام من وقت بداية الفقرة. الحرف الخطأ لا يقدّم الموضع. الإكمال المتكرر لا يكرر النتيجة، والبدء المتكرر يعيد الفقرة النشطة نفسها. عند فشل الحفظ يبقى النص محليًا وزر لإعادة الحفظ؛ لا توجد إعادة محاولة شبكية تلقائية.
+- نتائج المعلم تعرض الفقرات المكتملة من إجمالي المسار، الدقة والسرعة ووقت الكتابة، وسجل كل طالب. ترتيب المكملين يعتمد إجمالي أزمنة الفقرات ثم الدقة؛ التعادل يعطي مرتبة مشتركة. الطالب يرى تقدّمه ونتيجته وترتيبه بعد اكتمال المسار. الوقت بين الفقرات لا يدخل في النتيجة، والوقت بعد بدء فقرة يستمر حتى حفظها.
+- كلمات المرور محفوظة مشفرة ومخفية عن JSON العام؛ الأستاذ يستطيع تنزيل Excel حقيقي `.xlsx` بالأسماء والأرقام والكلمات والرابط عبر `teacher.typing.export` أو طباعة البطاقات وإعادة إصدار كلمة. التصدير يستخدم PhpSpreadsheet الموجودة مسبقًا ويكتب الخلايا كنص صريح لمنع تفسير الأسماء كصيغ أو فقدان الأصفار. الصفحات والتحميل الخاصان بالكلمات يستخدمان `no-store`.
+- صلاحيات المعلم تتحقق بسياسة `TypingChallengePolicy` وFormRequests؛ جلسة الطالب تمنحه مشاركته فقط. الدخول من جلسة أخرى يعيد ربط المشاركة ويلغي وصول الجلسة السابقة. إعادة إصدار كلمة المرور تبطل القديمة والجلسة السابقة.
+- الجداول الحالية: `typing_challenges` (مع `passages` JSON)، `typing_participants`، `typing_attempts` (مع `passage_index`). حُذف `typing_join_requests` وModel/Factory/Seeder الخاص به، ومسارات الموافقة والاستعداد والبدء الجماعي والحالة الدورية، وحقولها وحقول المحاولات المحددة والدفعات المتسلسلة.
+- ترحيلات `225517` ثم `225518` ثم `225519` تضيف حقول المسار، تحول البيانات، ثم تحذف الحقول القديمة. التحدّي القديم الذي بلا محاولات يصبح مسار اللغة الكامل؛ إن كانت له نتائج، تبقى نسخة نصه القديمة ونتائجه. كلمات المرور القديمة يعاد إصدارها قصيرة. الترحيل الحاذف لا يعيد بناء بيانات الموافقة المحذوفة عند rollback؛ التراجع يحتاج ترحيلًا أماميًا. يبقى ملف إنشاء الجداول القديم لتاريخ الترحيلات.
+- `typing:expire` مجدول كل دقيقة لإغلاق التحدّيات ذات النهاية الماضية؛ التحدّيات المفتوحة بلا نهاية لا تُغلق تلقائيًا. طلبات المشاركة تفرض الموعد أيضًا. يجب تشغيل Laravel scheduler في النشر.
+- الاختبارات: `TypingChallengeTest` للإنشاء والدخول والنتائج والتصدير والحدود والصلاحيات، و`TypingCourseMigrationTest` لتحويل البيانات مع حفظ النتائج. `tests/js/typing-browser.test.js` يشغّل خادم PHP وقاعدة SQLite مؤقتة مع fixture seeder، ويفحص فعليًا غياب طلبات الشبكة أثناء الانتظار والكتابة. لا يزرع بيانات في قاعدة التطبيق.
 
 ### تسجيل الشاشة والمونتاج
 
@@ -190,11 +208,11 @@
 | --- | --- |
 | الحسابات والربط | `users`, `api_clients`, `external_user_links`, `personal_access_tokens` |
 | المعلم | `classrooms`, `students`, `classroom_student` |
-| العجلة | `saved_wheels`, `saved_wheel_names`, `competitions`, `competition_participants`, `competition_results` |
+| العجلة | `competitions`, `competition_participants`, `competition_results` |
 | QR والروابط | `qr_codes`, `qr_templates`, `qr_code_daily_stats`, `short_links`, `short_link_daily_stats` |
 | الشهادات | `certificates`, `certificate_templates` |
 | السبورة | `smart_boards`, `smart_board_assets`, `smart_board_sessions`, `smart_board_poll_responses` |
-| الطباعة | `typing_lessons`, `typing_lesson_passages` |
+| الطباعة | `typing_lessons`, `typing_lesson_passages`, `typing_challenges`, `typing_participants`, `typing_attempts` |
 | الإدارة والقياس | `ad_campaigns`, `ad_daily_stats`, `daily_metrics`, `unique_metric_events`, `seo_settings`, `site_settings`, `admin_audit_logs` |
 
 جداول Laravel للبنية التحتية تشمل sessions/cache/jobs/migrations/password reset tokens. كثير من الموارد تستخدم soft delete؛ الاستعادة والعدّ وحدود الاستخدام تحتاج مراعاة ذلك.
@@ -207,8 +225,7 @@
 
 | المورد | الحد |
 | --- | --- |
-| القوائم المحفوظة | 5 |
-| الأسماء في القائمة | 2000 |
+| طلاب الصف | 60 (إضافة واستيراد وربط واستعادة) |
 | QR محفوظ | 5 |
 | روابط مختصرة | 100 |
 | شهادات محفوظة | 5 |
@@ -223,7 +240,12 @@
 
 ## الإدارة والإعلانات وSEO والتكامل
 
-- الإدارة تشمل الحسابات والمعلمين ودعواتهم، القوائم، الإعلانات، قوالب QR والشهادات، دروس الطباعة ومقاطعها، عملاء API، الإحصائيات، الفوتر، SEO وسجل الإدارة.
+- الإدارة تشمل الحسابات والمعلمين ودعواتهم، الإعلانات، قوالب QR والشهادات، دروس الطباعة ومقاطعها، عملاء API، الإحصائيات، الفوتر، SEO وسجل الإدارة.
+- تخطيط الإدارة في `layouts/panel.blade.php` يستخدم هيدر الموقع المشترك وخط RB وتصميم لوحة المعلم: قائمة جانبية قابلة للتمرير على الكمبيوتر وقائمة أقسام مستقلة قابلة للفتح على الهاتف. مكوّن `panel-navigation` يعرض روابط `layouts/admin.blade.php` ضمن إدارة المنصة والمحتوى التعليمي والإعدادات والمتابعة، مع تحديد القسم الحالي.
+- نظرة الإدارة العامة تعرض الحسابات والصفوف والطلاب وإجمالي الأعمال، اختصارات الإدارة، أعداد أنواع الموارد الستة وأحدث خمسة حسابات غير محذوفة. تعتمد الأعداد على الموارد الحالية، ولا تستعلم الصفحة عن `daily_metrics` أو تعرض بطاقات زيارات أو نشاط يومي.
+- توقف تسجيل زيارات الموقع محليًا: أُزيلت استدعاءات `recordSiteVisit` من الرئيسية وصفحات الأدوات، وأُزيلت الدالة و`site_visits` من قائمة المقاييس المسموح بزيادتها وعرضها. بقي عمود البيانات التاريخية دون حذف أو migration. صفحة `/admin/analytics` أصبحت «نشاط الأدوات» وتعرض الأحداث التشغيلية فقط، مع توجيه تحليل زيارات الموقع إلى Google Analytics. تبقى إحصاءات الروابط وQR والحملات ووظائفها المستقلة كما هي؛ لم يُغيّر إعداد Google Analytics.
+- تفاصيل النشاط اليومية على الهاتف أقسام قابلة للفتح، مع فتح أحدث يوم افتراضيًا لتقليل طول الصفحة. نص رابط API في صفحة العملاء يلتف على الشاشات الصغيرة.
+- تحقق تحديث الإدارة والأسئلة بتاريخ 2026-12-27: نجحت **80 تجربة Pest و524 assertion** في `AdminAnalyticsTest`, `AdminTest`, `HomePageTest`, `AdvertisingSeoTest`, `ToolPageHeaderTest`, `RetiredNameListsTest`، وPint وبناء Vite. نجحت **9 تجارب Chromium** في `tests/js/admin-panel-browser.test.js`: ستة مقاسات من 320×568 إلى 1366×900، صفحات الإدارة ونماذجها، القوائم المستقلة، فتح الأسئلة بلوحة المفاتيح وتفاصيل النشاط، دون أخطاء JavaScript. تستخدم HTML مولّدًا من قاعدة الاختبار عبر `ADMIN_BROWSER_FIXTURES=1` مع `AdminTest`، ثم `node --test tests/js/admin-panel-browser.test.js` و`PLAYWRIGHT_MODULE_PATH` عند الحاجة؛ الأصول تُقرأ من `public`، ولا تُنشأ حسابات في قاعدة التطبيق. روجعت صور الإدارة للهاتف والكمبيوتر. لم يُشغّل كامل test suite ولم تتغير dependencies أو schema.
 - [AdminAuditService.php](app/Services/AdminAuditService.php) يسجل الإجراءات وقيم قبل/بعد والسياق؛ استخدمه باتساق مع الإجراءات المجاورة.
 - [AdCampaignSelector.php](app/Services/AdCampaignSelector.php) يختار الحملة بوزنها بعد فلترة الأهلية والموضع والوقت. المواضع: أعلى/جانبي/أسفل؛ [campaigns/tracking.js](resources/js/campaigns/tracking.js) يتابع الظهور والنقرات.
 - [MetricService.php](app/Services/MetricService.php) يعد الأحداث اليومية، ويمنع تكرار الأحداث الفريدة عبر `unique_metric_events`؛ [VisitorIdentity.php](app/Services/VisitorIdentity.php) لهوية الزائر.
@@ -237,8 +259,8 @@
 ## الواجهة المشتركة
 
 - [layouts/app.blade.php](resources/views/layouts/app.blade.php) القشرة العامة: RTL، SEO، Vite، الهيدر والفوتر. `fullWidth` يوسع المحتوى و`immersive` يخفي الهيدر والفوتر وزر الرجوع للأعلى.
-- [layouts/public.blade.php](resources/views/layouts/public.blade.php) يبني على `app`؛ [layouts/panel.blade.php](resources/views/layouts/panel.blade.php) مشترك للمعلم والإدارة، ولهما تعريفات تنقل منفصلة في `teacher` و`admin`. المصادقة في `layouts/auth`.
-- العجلة والسبورة والشهادات وQR والروابط المختصرة ومسجل الشاشة تستخدم حاليًا `immersive=true`؛ بقية الأدوات تستخدم القالب العام المعتاد.
+- [layouts/public.blade.php](resources/views/layouts/public.blade.php) يبني على `app`؛ [layouts/panel.blade.php](resources/views/layouts/panel.blade.php) للإدارة. [layouts/teacher.blade.php](resources/views/layouts/teacher.blade.php) يستخدم هيدر الموقع المشترك مع سايدبار بسيط ابتداءً من 1024px، وقائمة أقسام مطوية تحته على الهاتف. التنقل في [teacher/navigation.blade.php](resources/views/components/teacher/navigation.blade.php)، والخط RB والأيقونات SVG محلية عبر [teacher-panel.js](resources/js/teacher-panel.js)، والتنسيق في [teacher-panel.css](resources/css/teacher-panel.css). المصادقة في `layouts/auth`.
+- العجلة والسبورة والشهادات وQR والروابط المختصرة ومسجل الشاشة ومدرب الطباعة تستخدم حاليًا `immersive=true`؛ بقية الأدوات تستخدم القالب العام المعتاد.
 - العجلة والشهادات والسبورة وQR والروابط المختصرة تشترك في [tool-brand.blade.php](resources/views/components/public/tool-brand.blade.php) لمنطقة الشعار في الهيدر، بحسب تصميم العجلة: رابط الرئيسية، شعار 44px على الحاسوب و32px دون 1024px، وخط Tajawal مع «الأدوات / اسم الأداة» وفاصل وحدود ومسافات مشتركة. يُخفى النص دون 640px مثل العجلة. إعدادات عنوان السبورة وحفظها مستقلة عن هذا المكوّن؛ عنوان الشهادات الدلالي يبقى متاحًا لقارئات الشاشة.
 - على التابلت حتى عرض 1023px تنتقل إجراءات السبورة إلى سطر ثانٍ؛ اسم السبورة وحالة الحفظ متاحان داخل قائمة الخيارات. تحقق توحيد الهوية في `ToolPageHeaderTest` والأداة في ملفات `SmartBoardToolExperienceTest`, `CertificateToolExperienceTest`, `HomeWheelExperienceTest` نجح: **42 اختبارًا و532 assertion**، مع بناء Vite وPint. اختبار المتصفح في `certificate-browser.test.js` يقارن التنسيقات الفعلية للأدوات الثلاث على 320 و844 و1366px ويختبر تعديل اسم السبورة داخل قائمة الخيارات؛ يبقى فحص تكرار الأيقونات مستقلًا.
 - المكونات القابلة لإعادة الاستخدام في [components/public](resources/views/components/public): `site-header`, `site-footer`, `tool-page-header`, `advertisement`, `teacher-workspace-drawer`. إدارة أسماء الموارد لها [names-manager.blade.php](resources/views/components/user/names-manager.blade.php).
@@ -270,17 +292,25 @@ vendor/bin/pint --dirty --format agent
 | نطاق التغيير | اختبارات البداية في `tests/Feature` |
 | --- | --- |
 | الرئيسية والقوالب | `HomePageTest`, `ToolPageHeaderTest` وملفات `*ToolExperienceTest` |
-| العجلة والقوائم | `HomeWheelExperienceTest`, `SavedWheelTest`, `CompetitionTest`, `WheelDataNormalizationTest`, `UserResourceDetailsTest` |
+| العجلة والمسابقات وإزالة القوائم | `HomeWheelExperienceTest`, `RetiredNameListsTest`, `CompetitionTest`, `WheelDataNormalizationTest`, `UserResourceDetailsTest` |
 | الصفوف والطلاب | `TeacherManagementTest`, `TeacherImportTest`, `PhaseOneWorkspaceTest` |
 | الحسابات | `AuthenticationTest`, `SocialAuthenticationTest`, `TeacherInvitationTest`, `DashboardTest` |
 | QR والروابط والشهادات | `QrCodeTest`, `ShortLinkTest`, `CertificateTest` وتجارب أدواتها |
 | السبورة | `SmartBoardTest`, `SmartBoardSessionTest`, `SmartBoardToolExperienceTest` |
-| الطباعة والتسجيل | `TypingTrainerToolExperienceTest`, `AdminTypingLessonTest`, `ScreenRecorderToolExperienceTest` واختبارات JS |
+| الطباعة والتسجيل | `TypingChallengeTest`, `TypingCourseMigrationTest`, `TypingTrainerToolExperienceTest`, `AdminTypingLessonTest`, `ScreenRecorderToolExperienceTest` واختبارات JS |
 | الإدارة والتكامل | ملفات `Admin*Test`, `AdvertisingSeoTest`, `TrustedUserApiTest` |
 
 المهام المجدولة في [routes/console.php](routes/console.php): تنظيف unique metric events عند 00:15، توكنات Sanctum المنتهية عند 00:30، وجلسات السبورة المنتهية منذ أكثر من يوم عند 00:45، مع منع التداخل و`onOneServer`. وجود التعريف لا يثبت تشغيل scheduler في بيئة النشر.
 
 ## حالة المراجعة ونقاط الانتباه
+
+- متابعة الرئيسية الشاملة: نجحت اختبارات `DashboardTest` الـ12 و132 assertion، وتشمل جميع أنواع الأعمال وملكية الموارد واستبعاد المحذوف وترتيب أحدث ستة أعمال والحالة الفارغة. نجح بناء Vite وPint، و8 فحوص متصفح للصفحات على سبعة مقاسات مع التحقق من ظهور مسابقات العجلة وتحدّيات الطباعة معًا وعدم وجود أخطاء JavaScript. روجعت صور الرئيسية على الهاتف والحاسوب.
+
+- تحقق لوحة المعلم النهائي: نجحت **193 تجربة Pest و1288 assertion** عبر ملفات لوحة المعلم، حذف القوائم، المسابقات، الصفوف والاستيراد، الطباعة، الإدارة، القوالب وموارد الأدوات المتأثرة. نجحت **80 تجربة JavaScript** وPint وبناء Vite. نجحت تجارب المتصفح الـ11؛ بعد اعتماد الخط والأيقونات المحلية أُعيدت فحوص الصفحات على المقاسات السبعة وإدارة الصف، ثم فحص فتح المسابقة والحفظ والعودة إلى درج المسابقات مع انتظار جاهزية الأداة صراحةً. اختُبرت طباعة بطاقات الطلاب بعرض كامل دون الهيدر أو السايدبار. روجعت صور الحاسوب والهاتف بصريًا، ولم تظهر أخطاء JavaScript. لم يُشغّل كامل Pest suite ولم تتغير dependencies.
+
+- تحسين لوحة المعلم وإزالة القوائم بتاريخ 2026-12-27: الاختبار البصري في [teacher-panel-browser.test.js](tests/js/teacher-panel-browser.test.js) يشغّل خادمًا وقاعدة SQLite مؤقتة وبيانات اختبار فقط. يغطي خمس صفحات على سبعة مقاسات (320–1920px)، التنقل، إنشاء/تعديل الصف، إضافة الطالب والبحث وإلغاء الحذف، وفتح المسابقة وحفظ تعديلاتها دون طلبات للقوائم القديمة. الصور في `storage/framework/testing/teacher-panel`؛ يُشغّل عبر Node مع `PLAYWRIGHT_MODULE_PATH` عند الحاجة. لا يتطلب dependencies إضافية.
+
+- تبسيط تحدّيات الطباعة: نجحت **56 تجربة Pest و437 assertion** في `TypingChallengeTest`, `TypingCourseMigrationTest`, `TeacherManagementTest`, `TeacherImportTest`, `TypingTrainerToolExperienceTest`, `ToolPageHeaderTest`، و**80 اختبار JavaScript**، وبناء Vite وPint. نجحت **13 تجربة Chromium**: المقاسات السبعة، إنشاء المسار وتصدير Excel، الدخول الفوري وإكمال المسار دون طلبات دورية، استعادة الكتابة وإعادة الحفظ بعد الانقطاع، العربية وملء الشاشة والصوت، نموذج الهاتف، وغياب أخطاء JavaScript. روجعت صور النموذج وصفحة الطالب والنتائج بصريًا، وفُحص محتوى XLSX برمجيًا. طُبّقت ترحيلات التبسيط الثلاثة على MySQL المحلي؛ بقي التحدّيان الموجودان وأصبح لكل منهما 8 فقرات، وحُذف جدول طلبات الانضمام. لم تُضف dependencies ولم يُشغّل كامل Pest suite.
 
 - نطاق المراجعة: بنية المشروع ومساراته ومخطط قاعدة البيانات، منطق الأدوات والحسابات والصلاحيات، القوالب ووحدات الواجهة، وإعدادات وفهرس الاختبارات. لم تُجرَ جولة بصرية شاملة أو تجربة أجهزة التسجيل/الكاميرا أو الدخول الحقيقي عبر Google أو إرسال بريد فعلي.
 - عند البداية كانت هناك تعديلات غير محفوظة في العجلة وطلبات القوائم والمسابقات وخدماتها ودرج المعلم وCSS والاختبارات وملفات build؛ وأضيفت سابقًا ملفات `WheelNameNormalizer.php`, `wheel/names.js`, `wheel/selection.js` واختباراتها. هذه أعمال سابقة لهذه المراجعة، وليست تغييرات أنشأها إعداد المرجع.
@@ -292,7 +322,7 @@ vendor/bin/pint --dirty --format agent
 - تحسين الشهادات بتاريخ 2026-12-26: نجحت **29 تجربة Pest و306 assertions** لملفات `CertificateToolExperienceTest`, `CertificateTest`, `PhaseOneWorkspaceTest`, `ToolPageHeaderTest`، و**73 اختبار JavaScript**، وبناء Vite وPint. نجحت **17 تجربة Chromium** في [certificate-browser.test.js](tests/js/certificate-browser.test.js)، تشمل سبعة مقاسات، استيراد الصفوف والبحث والصفحات والأخطاء والصف الفارغ، الأسماء المتكررة، التحديد واستعادة المسودة، تحريك المتغيّر والتراجع، تنزيل PDF/PNG داخل ZIP، الإلغاء، حدود الدفعة، القالب العمودي والاسم الطويل، وتحميل الاسم الفردي المحفوظ وإرساله عند الحفظ. روجعت صور الواجهة والشهادة الناتجة بصريًا، وفُحص ZIP بمكتبة `zipfile` وPDF بواسطة `pypdf` وPNG بواسطة Pillow؛ نجح أيضًا فحص متصفح محدود للسبورة بعد إعادة استخدام renderer الأيقونات. لتوليد fixtures شغّل `CertificateToolExperienceTest` مع `CERTIFICATE_BROWSER_FIXTURES=1` بعد بناء Vite، ثم اختبار المتصفح مع `PLAYWRIGHT_MODULE_PATH` المناسب. لم تُغيّر dependencies أو schema ولم يُشغّل كامل اختبار PHP.
 - تحويل الشهادات إلى مساحة عمل مستقلة في اليوم نفسه: نجحت ملفات Pest الأربعة أعلاه **29 اختبارًا و312 assertion**، واختبارات JavaScript الـ73 وPint وبناء Vite. أصبحت مجموعة المتصفح **19 تجربة**؛ نجحت التجارب الـ17 السابقة، ثم الفحوص المتأثرة وتَجربتا ملء الشاشة والتنقل على الهاتف. فحوص المقاسات تتحقق من غياب عناصر الموقع وثبات الشريط والإجراءات، وتغطّي الوضع الأفقي القصير. يُستخدم `workspace.scrollTo` لتبديل التبويبات على الهاتف حتى لا يتحرك شريط الأداة مع تمرير الأسلاف. روجعت صور الواجهة الجديدة بصريًا.
 - مخطط MySQL المحلي يحتوي أيضًا على جدول `typing_passages`، بينما المسار الحالي في الكود يستخدم `typing_lessons` و`typing_lesson_passages`؛ لم يظهر Model أو migration لإنشاء الجدول الأول في الملفات الحالية. مصدره غير محسوم؛ لا تحذفه اعتمادًا على هذه الملاحظة.
-- لم يُشغّل كامل test suite؛ اقتصر التحقق على النطاق المتأثر. لم تتغير dependencies أو schema، وبُنيت أصول Vite ضمن تحسين العجلة.
+- لم يُشغّل كامل test suite؛ اقتصر التحقق على النطاق المتأثر. لم تتغير dependencies؛ تحديث schema الجديد يخص إنشاء وتبسيط جداول تحدّيات الطباعة المذكورة أعلاه، وأُعيد بناء أصول Vite.
 - Git في بيئة المراجعة احتاج `git -c safe.directory=C:/laragon/www/mo3alem ...` بسبب اختلاف مالك المجلد؛ استُخدم الخيار لهذا الأمر دون تعديل إعدادات Git العامة.
 
 ## الحفاظ على المرجع

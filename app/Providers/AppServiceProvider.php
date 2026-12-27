@@ -6,7 +6,6 @@ use App\Models\ApiClient;
 use App\View\Composers\FooterComposer;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
@@ -35,16 +34,6 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(10)->by('minute:'.$request->ip()),
                 Limit::perHour(50)->by('hour:'.$request->ip()),
             ];
-        });
-
-        RateLimiter::for('saved-wheel-creation', function (Request $request): Limit {
-            $userIdentifier = $request->user()?->getAuthIdentifier() ?? $request->ip();
-
-            return Limit::perDay(30)
-                ->by("day:{$userIdentifier}")
-                ->response(static fn (Request $request, array $headers): JsonResponse => response()->json([
-                    'message' => 'وصلت إلى الحد اليومي لإنشاء القوائم وهو 30 قائمة. يمكنك المحاولة لاحقًا.',
-                ], 429, $headers));
         });
 
         RateLimiter::for('competition-creation', function (Request $request): array {
@@ -121,6 +110,13 @@ class AppServiceProvider extends ServiceProvider
             ->by($request->ip().':'.(string) $request->route('smartBoardSession')));
         RateLimiter::for('smart-board-responses', fn (Request $request): Limit => Limit::perMinute(20)
             ->by($request->ip().':'.(string) $request->route('smartBoardSession')));
+
+        RateLimiter::for('typing-creation', fn (Request $request): array => [Limit::perMinute(10)->by((string) $request->user()->id), Limit::perDay(100)->by('day:'.$request->user()->id)]);
+        RateLimiter::for('typing-entry', fn (Request $request): array => [
+            Limit::perMinute(15)->by('session:'.$request->session()->getId()),
+            Limit::perMinute(600)->by('network:'.$request->ip()),
+        ]);
+        RateLimiter::for('typing-actions', fn (Request $request): Limit => Limit::perMinute(180)->by($request->session()->getId()));
 
         RateLimiter::for('trusted-user-creation', function (Request $request): array {
             $clientIdentifier = $request->user() instanceof ApiClient

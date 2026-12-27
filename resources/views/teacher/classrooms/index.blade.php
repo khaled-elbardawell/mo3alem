@@ -6,16 +6,16 @@
     <section data-classroom-index data-create-url="{{ route('teacher.classrooms.store') }}" data-reopen="{{ $errors->has('name') ? old('form_context') : '' }}" data-reopen-id="{{ old('classroom_id') }}">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-                <h1 class="text-3xl font-black tracking-tight">صفوفي</h1>
+                <h1 class="text-2xl font-extrabold sm:text-3xl">صفوفي وطلابي</h1>
                 <p class="mt-2 text-slate-500">أنشئ صفًا، ثم افتحه لإضافة طلابه يدويًا أو استيرادهم من ملف.</p>
             </div>
-            <button class="inline-flex min-h-12 items-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white shadow-sm hover:bg-violet-800" type="button" data-classroom-create>
+            <button class="teacher-button teacher-button-primary" type="button" data-classroom-create>
                 <i class="fa-solid fa-plus" aria-hidden="true"></i> إضافة صف
             </button>
         </div>
 
         <form class="mt-7 flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" method="GET" action="{{ route('teacher.classrooms.index') }}">
-            <label class="grid min-w-56 flex-1 gap-2 text-sm font-bold text-slate-700" for="classroom-search">
+            <label class="grid min-w-0 basis-48 flex-1 gap-2 text-sm font-bold text-slate-700" for="classroom-search">
                 ابحث عن صف
                 <input id="classroom-search" class="min-h-12 rounded-xl border border-slate-200 px-4 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100" type="search" name="search" value="{{ $search }}" placeholder="اسم الصف">
             </label>
@@ -27,13 +27,12 @@
 
         <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[680px] text-right text-sm">
+                <table class="teacher-table">
                     <thead class="bg-slate-50 text-slate-600">
                         <tr>
                             <th class="p-4 font-black" scope="col">اسم الصف</th>
                             <th class="p-4 font-black" scope="col">عدد الطلاب</th>
-                            <th class="p-4 font-black" scope="col">الحالة</th>
-                            <th class="p-4 font-black" scope="col">الإجراءات</th>
+                            <th class="p-4 font-black" scope="col"><span class="sr-only">الإجراءات</span></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -41,19 +40,12 @@
                             <tr class="{{ $classroom->trashed() ? 'bg-red-50/40' : 'hover:bg-violet-50/40' }}">
                                 <td class="p-4 font-black">
                                     @if($classroom->trashed())
-                                        {{ $classroom->name }}
+                                        {{ $classroom->name }} <span class="mt-1 block text-xs font-medium text-red-600">محذوف</span>
                                     @else
                                         <a class="text-violet-700 hover:underline" href="{{ route('teacher.classrooms.show', $classroom) }}">{{ $classroom->name }}</a>
                                     @endif
                                 </td>
                                 <td class="p-4 text-slate-600">{{ number_format($classroom->students_count) }}</td>
-                                <td class="p-4">
-                                    <span @class([
-                                        'rounded-full px-3 py-1 font-bold',
-                                        'bg-red-100 text-red-700' => $classroom->trashed(),
-                                        'bg-emerald-100 text-emerald-700' => ! $classroom->trashed(),
-                                    ])>{{ $classroom->trashed() ? 'محذوف' : 'نشط' }}</span>
-                                </td>
                                 <td class="p-4">
                                     @if($classroom->trashed())
                                         <form method="POST" action="{{ route('teacher.classrooms.restore', $classroom) }}">
@@ -61,20 +53,22 @@
                                             <button class="rounded-lg bg-emerald-50 px-3 py-2 font-bold text-emerald-700 hover:bg-emerald-100" type="submit">استعادة</button>
                                         </form>
                                     @else
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <a class="rounded-lg bg-violet-50 px-3 py-2 font-bold text-violet-700 hover:bg-violet-100" href="{{ route('teacher.classrooms.show', $classroom) }}">الطلاب</a>
+                                        <div class="flex items-start justify-end gap-2">
+                                            <a class="teacher-row-action" href="{{ route('teacher.classrooms.show', $classroom) }}" aria-label="فتح {{ $classroom->name }}">فتح</a>
+                                            <details class="teacher-row-menu"><summary aria-label="خيارات {{ $classroom->name }}" class="grid size-10 cursor-pointer list-none place-items-center rounded-lg text-slate-500 hover:bg-slate-100 [&::-webkit-details-marker]:hidden"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></summary><div class="teacher-row-menu-content">
                                             <button class="rounded-lg bg-slate-100 px-3 py-2 font-bold text-slate-700 hover:bg-slate-200" type="button" data-classroom-edit data-classroom-id="{{ $classroom->id }}" data-action="{{ route('teacher.classrooms.update', $classroom) }}" data-name="{{ $classroom->name }}">تعديل</button>
                                             <form method="POST" action="{{ route('teacher.classrooms.destroy', $classroom) }}" data-confirm="حذف هذا الصف؟ يمكنك استعادته لاحقًا مع طلابه.">
                                                 @csrf @method('DELETE')
                                                 <button class="rounded-lg bg-red-50 px-3 py-2 font-bold text-red-700 hover:bg-red-100" type="submit">حذف</button>
                                             </form>
+                                            </div></details>
                                         </div>
                                     @endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td class="p-10 text-center text-slate-500" colspan="4">{{ $search !== '' ? 'لا توجد صفوف مطابقة للبحث.' : 'لا توجد صفوف بعد. اضغط «إضافة صف» للبدء.' }}</td>
+                                <td class="p-10 text-center text-slate-500" colspan="3">{{ $search !== '' ? 'لا توجد صفوف مطابقة للبحث.' : 'لا توجد صفوف بعد. اضغط «إضافة صف» للبدء.' }}</td>
                             </tr>
                         @endforelse
                     </tbody>

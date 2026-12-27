@@ -20,7 +20,6 @@ class CompetitionFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'saved_wheel_id' => null,
             'title' => fake()->words(3, true),
             'names' => ['أحمد', 'سارة', 'محمد'],
             'results' => [],
@@ -28,7 +27,6 @@ class CompetitionFactory extends Factory
             'results_count' => 0,
             'version' => 1,
             'status' => 'draft',
-            'sync_source_list' => false,
             'last_opened_at' => now(),
         ];
     }

@@ -1,0 +1,38 @@
+@layer components {
+    .teacher-button {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition-colors hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700;
+    }
+    .teacher-button-primary {
+        @apply border-violet-700 bg-violet-700 text-white hover:border-violet-800 hover:bg-violet-800 hover:text-white;
+    }
+    .teacher-input {
+        @apply min-h-11 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-900 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100;
+    }
+    .teacher-table { @apply w-full text-right text-sm; }
+    .teacher-table th { @apply bg-slate-50 px-4 py-3 text-xs font-bold text-slate-500; }
+    .teacher-table td { @apply border-t border-slate-100 px-4 py-4 align-top; overflow-wrap: anywhere; }
+    .teacher-table tbody tr { @apply transition-colors hover:bg-slate-50/70; }
+    .teacher-table th:last-child, .teacher-table td:last-child { width: 1%; }
+    .teacher-row-action { @apply inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg bg-violet-50 px-3 text-xs font-bold text-violet-700 hover:bg-violet-100; }
+    .teacher-row-menu { @apply text-right; }
+    .teacher-row-menu-content { @apply mt-1 grid min-w-36 gap-1 rounded-lg border border-slate-200 bg-white p-1; }
+    .teacher-row-menu-content a, .teacher-row-menu-content button { @apply block min-h-10 w-full rounded-md px-3 py-2 text-right text-xs font-bold hover:bg-slate-50; }
+    .teacher-panel :is(a, button, summary, input, select):focus-visible { outline: 2px solid #8b5cf6; outline-offset: 3px; }
+    .teacher-panel :is(h1, h2, h3) { overflow-wrap: anywhere; }
+    .teacher-panel i[data-board-icon] { display: inline-flex; align-items: center; justify-content: center; width: 1em; height: 1em; font-style: normal; }
+    .teacher-panel i[data-board-icon]::before, .teacher-panel i[data-board-icon]::after { content: none !important; display: none !important; }
+    .teacher-panel i[data-board-icon] svg { display: block; width: 100%; height: 100%; }
+    .teacher-panel .typing-title { @apply text-2xl font-extrabold sm:text-3xl; }
+    @media (max-width: 639px) {
+        .teacher-table th, .teacher-table td { padding-inline: 12px; }
+        .teacher-table td:first-child { min-width: 110px; }
+        .teacher-row-menu-content { min-width: 110px; }
+    }
+}
+
+@media print {
+    .teacher-panel { padding-top: 0; background: white; }
+    .teacher-panel > .site-header, .teacher-panel aside, .teacher-panel [data-teacher-menu], .teacher-panel [data-admin-menu], .teacher-panel > a { display: none !important; }
+    .teacher-panel > div { display: block; }
+    .teacher-panel :is(#teacher-content, #admin-content) { padding: 0; }
+}

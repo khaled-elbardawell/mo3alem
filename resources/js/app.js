@@ -1,4 +1,5 @@
 import "./campaigns/tracking.js";
+if (document.querySelector(".teacher-panel")) import("./teacher-panel.js");
 if (document.getElementById("qrForm")) import("./qr-tool.js");
 if (document.getElementById("certificateAppConfig")) import("./certificate-tool.js");
 if (document.querySelector("#shortLinkStudio, [data-short-link-create], [data-short-link-tools]")) import("./short-links.js");
@@ -12,6 +13,9 @@ if (document.querySelector("[data-classroom-index]")) {
 if (document.querySelector("[data-typing-trainer]")) {
   import("./typing-trainer/index.js");
 }
+if (document.querySelector(".typing-studio")) import("./typing-trainer/studio.js");
+if (document.querySelector("[data-typing-create], [data-typing-entry], .typing-panel")) import("./typing-trainer/teacher.js");
+if (document.querySelector("[data-typing-play]")) import("./typing-trainer/challenge.js");
 
 if (document.querySelector("[data-smart-board], [data-smart-board-join]")) {
   import("./smart-board/index.js");

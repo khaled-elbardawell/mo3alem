@@ -96,19 +96,52 @@ test('password reset routes are disabled because email delivery is unavailable',
         ->and(app('router')->getRoutes()->getByName('password.update'))->toBeNull();
 });
 
-test('changing the profile email requires verification again', function () {
+test('profile email changes are rejected without affecting verification', function (bool $verified) {
     Notification::fake();
-    $user = User::factory()->create();
+    $user = User::factory()->create(['email_verified_at' => $verified ? now() : null]);
+    $originalEmail = $user->email;
+    $verifiedAt = $user->email_verified_at;
 
     $this->actingAs($user)
-        ->put(route('user-profile-information.update'), [
-            'name' => $user->name,
+        ->putJson(route('user-profile-information.update'), [
+            'name' => 'Changed name',
             'email' => 'changed@example.com',
         ])
-        ->assertSessionHasNoErrors();
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('email');
 
-    expect($user->fresh()->email_verified_at)->toBeNull();
-    Notification::assertSentTo($user, VerifyEmail::class);
+    expect($user->fresh()->email)->toBe($originalEmail)
+        ->and($user->fresh()->email_verified_at?->toAtomString())->toBe($verifiedAt?->toAtomString())
+        ->and($user->fresh()->name)->toBe($user->name);
+    Notification::assertNothingSent();
+})->with([true, false]);
+
+test('profile names can be updated without changing the email or verification', function (bool $includeEmail) {
+    Notification::fake();
+    $user = User::factory()->create();
+    $verifiedAt = $user->email_verified_at;
+
+    $this->actingAs($user)->from(route('profile.edit'))
+        ->put(route('user-profile-information.update'), [
+            'name' => 'Updated name',
+            ...($includeEmail ? ['email' => $user->email] : []),
+        ])->assertRedirect(route('profile.edit'))->assertSessionHasNoErrors();
+
+    expect($user->fresh()->name)->toBe('Updated name')
+        ->and($user->fresh()->email)->toBe($user->email)
+        ->and($user->fresh()->email_verified_at->toAtomString())->toBe($verifiedAt->toAtomString());
+    Notification::assertNothingSent();
+})->with([true, false]);
+
+test('profile email is read only and never displays a submitted replacement', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->withSession(['_old_input' => ['email' => 'replacement@example.com']])
+        ->get(route('profile.edit'))->assertOk()
+        ->assertSee('value="'.$user->email.'" readonly', false)
+        ->assertDontSee('name="email"', false)
+        ->assertDontSee('replacement@example.com')
+        ->assertSee('البريد الإلكتروني ثابت ولا يمكن تعديله.');
 });
 
 test('authentication routes are handled by Fortify', function () {

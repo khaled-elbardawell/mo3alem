@@ -50,19 +50,6 @@
         </div>
     </section>
 
-    @if($competition->savedWheel)
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-100 bg-violet-50 p-4">
-            <div>
-                <p class="text-sm font-bold text-violet-600">قائمة الأسماء المصدر</p>
-                <p class="mt-1 font-black">{{ $competition->savedWheel->title }}</p>
-            </div>
-            <a class="rounded-xl bg-white px-4 py-2 font-black text-violet-700 shadow-sm hover:bg-violet-100"
-                href="{{ route('user.saved-wheels.show', $competition->savedWheel) }}">
-                عرض القائمة
-            </a>
-        </div>
-    @endif
-
     <div class="mt-7 grid items-start gap-6 xl:grid-cols-2">
         <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
             <div class="flex flex-wrap items-start justify-between gap-3">
