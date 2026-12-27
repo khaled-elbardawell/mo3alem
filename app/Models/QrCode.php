@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\QrCodeMode;
+use App\Enums\General\QrCodeMode;
 use Database\Factories\QrCodeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;

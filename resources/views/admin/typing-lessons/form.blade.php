@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('admin.layouts.admin')
 
 @section('title', $lesson->exists ? 'تعديل درس الطباعة' : 'درس طباعة جديد')
 

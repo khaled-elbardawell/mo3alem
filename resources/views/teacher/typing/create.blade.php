@@ -1,9 +1,9 @@
-@extends('layouts.app', ['fullWidth'=>true,'immersive'=>true])
+@extends('general.layouts.app', ['fullWidth'=>true,'immersive'=>true])
 @section('htmlClass','typing-page')
 @section('title','إنشاء تحدّي طباعة')
 @section('content')
 <main class="typing-studio">
-<header class="typing-topbar"><x-public.tool-brand title="تحدّيات الطباعة" /><a class="typing-button" href="{{ route('teacher.typing.index') }}">تحدّياتي</a></header>
+<header class="typing-topbar"><x-site.tool-brand title="تحدّيات الطباعة" /><a class="typing-button" href="{{ route('teacher.typing.index') }}">تحدّياتي</a></header>
 <div class="typing-workspace"><div class="typing-content">
 <div class="mb-6"><p class="typing-eyebrow">مسار كامل · رابط واحد</p><h1 class="typing-title">تحدٍّ جديد لطلابك</h1><p class="typing-muted">اختر الصف واللغة وطريقة الدخول، ثم شارك الرابط. جميع طلاب الصف مشمولون.</p></div>
 @if($errors->any())<div class="typing-message error" role="alert">{{ $errors->first() }}</div>@endif

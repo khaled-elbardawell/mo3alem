@@ -163,6 +163,10 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 </laravel-boost-guidelines>
 
-## Project context
+## Project context and architecture
 
-Read [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) before starting project tasks. It documents the current architecture, feature map, and verification baseline. Check the current code before relying on it, preserve existing user changes, and update the relevant sections when a task changes documented behavior.
+Before starting project tasks, read [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) and follow the project-specific instructions in [.ai/guidelines/project-architecture.md](.ai/guidelines/project-architecture.md). Use [README.md](README.md) for setup, the directory map, and verification commands.
+
+The application uses Admin, Teacher, Site, and General within Laravel layers. Models, policies, and providers retain their conventional shared locations. Keep existing URLs and route names stable, write documentation and source comments in English, and preserve Arabic product text. Inspect the current code and preserve unrelated user changes.
+
+Update the relevant documentation when a task changes behavior, responsibilities, or configuration. Project-specific Boost instructions belong in `.ai/guidelines/project-architecture.md` so future guideline generation can include them; do not put application-specific paths into generated framework skills.

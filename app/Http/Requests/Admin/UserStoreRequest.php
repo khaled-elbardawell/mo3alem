@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Actions\Fortify\PasswordValidationRules;
+use App\Actions\General\Fortify\PasswordValidationRules;
+use App\Enums\General\UserRole;
+use App\Enums\General\UserStatus;
 use App\Models\User;
-use App\UserRole;
-use App\UserStatus;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;

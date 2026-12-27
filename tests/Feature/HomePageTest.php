@@ -2,13 +2,13 @@
 
 use App\Models\DailyMetric;
 use App\Models\User;
-use App\Services\MetricService;
+use App\Services\General\MetricService;
 use Illuminate\Support\Facades\Cache;
 
 test('the home page presents a direct tool directory', function () {
     $this->get(route('home'))
         ->assertSuccessful()
-        ->assertViewIs('public.home')
+        ->assertViewIs('site.home')
         ->assertSee(asset('assets/logo.png'), false)
         ->assertSee('id="toolSearch"', false)
         ->assertSee('data-tool-directory', false)
@@ -112,7 +112,7 @@ test('the shared entry loads the directory and campaign tracking separately', fu
 test('the wheel uses a focused workspace with a route back to the public site', function () {
     $response = $this->get(route('tools.wheel'))
         ->assertSuccessful()
-        ->assertViewIs('public.tools.wheel')
+        ->assertViewIs('site.tools.wheel')
         ->assertSee('id="wheelCanvas"', false)
         ->assertDontSee('class="stats-section', false)
         ->assertDontSee('class="faq-section', false)

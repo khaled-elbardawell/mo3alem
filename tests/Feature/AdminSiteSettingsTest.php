@@ -1,9 +1,9 @@
 <?php
 
+use App\Enums\General\UserRole;
 use App\Models\AdminAuditLog;
 use App\Models\SiteSetting;
 use App\Models\User;
-use App\UserRole;
 
 test('an administrator can open the site settings page', function () {
     $admin = User::factory()->create(['role' => UserRole::Admin]);

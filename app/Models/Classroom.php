@@ -31,7 +31,7 @@ class Classroom extends Model
     public function assertStudentCapacity(int $additional, string $field): void
     {
         static::withTrashed()->whereKey($this->id)->lockForUpdate()->firstOrFail();
-        if ($this->students()->count() + $additional > config('resource_limits.students_per_classroom')) {
+        if ($this->students()->count() + $additional > config('teacher.resource_limits.students_per_classroom')) {
             throw ValidationException::withMessages([$field => 'الحد الأقصى للصف 60 طالبًا.']);
         }
     }

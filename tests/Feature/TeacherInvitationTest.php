@@ -1,9 +1,9 @@
 <?php
 
+use App\Enums\General\UserRole;
+use App\Enums\General\UserStatus;
 use App\Models\User;
-use App\Notifications\TeacherInvitation;
-use App\UserRole;
-use App\UserStatus;
+use App\Notifications\General\TeacherInvitation;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;

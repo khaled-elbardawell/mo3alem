@@ -1,16 +1,16 @@
 <?php
 
-use App\AdCampaignStatus;
-use App\AdPlacement;
+use App\Enums\General\UserRole;
+use App\Enums\Site\AdCampaignStatus;
+use App\Enums\Site\AdPlacement;
 use App\Models\AdCampaign;
 use App\Models\AdDailyStat;
 use App\Models\DailyMetric;
 use App\Models\SeoSetting;
 use App\Models\UniqueMetricEvent;
 use App\Models\User;
-use App\Services\MetricService;
-use App\Services\VisitorIdentity;
-use App\UserRole;
+use App\Services\General\MetricService;
+use App\Services\General\VisitorIdentity;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;

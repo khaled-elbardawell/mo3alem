@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
+use App\Enums\General\UserRole;
+use App\Enums\General\UserStatus;
+use App\Http\Controllers\General\Controller;
 use App\Http\Requests\Admin\TeacherStoreRequest;
 use App\Models\User;
-use App\Services\AdminAuditService;
-use App\Services\MetricService;
-use App\Services\TeacherInvitationService;
-use App\UserRole;
-use App\UserStatus;
+use App\Services\Admin\AdminAuditService;
+use App\Services\General\MetricService;
+use App\Services\General\TeacherInvitationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
 use Illuminate\View\View;

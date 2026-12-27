@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\General\Controller;
 use App\Http\Requests\Admin\AnalyticsRequest;
 use App\Models\DailyMetric;
 use Carbon\CarbonImmutable;

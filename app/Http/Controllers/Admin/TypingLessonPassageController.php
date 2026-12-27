@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\General\Controller;
 use App\Http\Requests\Admin\StoreTypingLessonPassageRequest;
 use App\Http\Requests\Admin\UpdateTypingLessonPassageRequest;
 use App\Models\TypingLesson;
 use App\Models\TypingLessonPassage;
-use App\Services\AdminAuditService;
+use App\Services\Admin\AdminAuditService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;

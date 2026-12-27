@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\File;
 test('the public short url page lets guests prepare a link before signing in', function () {
     $this->get(route('tools.short-url'))
         ->assertSuccessful()
-        ->assertViewIs('public.tools.short-url')
+        ->assertViewIs('site.tools.short-url')
         ->assertSee('aria-label="شريط أداة اختصار الروابط"', false)
         ->assertSee('data-tool-brand', false)
         ->assertSee('data-short-link-fullscreen', false)

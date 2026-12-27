@@ -4,8 +4,8 @@ use App\Models\DailyMetric;
 use App\Models\QrCode;
 use App\Models\QrCodeDailyStat;
 use App\Models\User;
-use App\Services\QrCodeRenderer;
-use App\Services\VisitorIdentity;
+use App\Services\General\QrCodeRenderer;
+use App\Services\General\VisitorIdentity;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -151,7 +151,7 @@ test('stale qr updates return the latest server copy', function () {
 
 test('a user cannot save more than five qr codes but may update an existing one', function () {
     $user = User::factory()->create();
-    $maximumQrCodes = (int) config('resource_limits.qr_codes');
+    $maximumQrCodes = (int) config('teacher.resource_limits.qr_codes');
     $qrCodes = QrCode::factory()->count($maximumQrCodes)->for($user)->create();
 
     $this->actingAs($user)

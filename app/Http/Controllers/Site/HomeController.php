@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Site;
 
-use App\AdPlacement;
-use App\Http\Controllers\Controller;
-use App\SeoPage;
-use App\Services\AdCampaignSelector;
-use App\Services\SeoManager;
+use App\Enums\Site\AdPlacement;
+use App\Enums\Site\SeoPage;
+use App\Http\Controllers\General\Controller;
+use App\Services\Site\AdCampaignSelector;
+use App\Services\Site\SeoManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -29,6 +29,6 @@ class HomeController extends Controller
             'bottom' => $ads->select(AdPlacement::Bottom),
         ];
 
-        return view('public.home', compact('seo', 'campaigns'));
+        return view('site.home', compact('seo', 'campaigns'));
     }
 }

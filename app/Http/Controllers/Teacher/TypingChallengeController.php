@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers\Teacher;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\General\Controller;
 use App\Http\Requests\Teacher\StoreTypingChallengeRequest;
 use App\Http\Requests\Teacher\TypingChallengeActionRequest;
 use App\Models\Student;
 use App\Models\TypingAttempt;
 use App\Models\TypingChallenge;
 use App\Models\TypingParticipant;
-use App\Services\QrCodeRenderer;
-use App\Services\TypingChallengeService;
-use App\Services\TypingResultService;
+use App\Services\General\QrCodeRenderer;
+use App\Services\Site\TypingResultService;
+use App\Services\Teacher\TypingChallengeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;

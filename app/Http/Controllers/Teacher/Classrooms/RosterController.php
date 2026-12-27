@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Teacher\Classrooms;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\General\Controller;
 use App\Models\Classroom;
 use App\Services\Teacher\ClassroomRosterService;
 use Illuminate\Http\JsonResponse;

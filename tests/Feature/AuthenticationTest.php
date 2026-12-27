@@ -1,8 +1,8 @@
 <?php
 
+use App\Enums\General\UserRole;
+use App\Enums\General\UserStatus;
 use App\Models\User;
-use App\UserRole;
-use App\UserStatus;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;

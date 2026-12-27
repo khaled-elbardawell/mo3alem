@@ -1,12 +1,12 @@
 <?php
 
+use App\Enums\General\UserRole;
+use App\Enums\General\UserStatus;
 use App\Models\Classroom;
 use App\Models\Competition;
 use App\Models\Student;
 use App\Models\User;
-use App\Notifications\TeacherInvitation;
-use App\UserRole;
-use App\UserStatus;
+use App\Notifications\General\TeacherInvitation;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;

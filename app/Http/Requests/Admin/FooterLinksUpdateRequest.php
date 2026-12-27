@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\FooterLinkPlatform;
+use App\Enums\Site\FooterLinkPlatform;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;

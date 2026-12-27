@@ -7,7 +7,7 @@ use App\Models\Student;
 use App\Models\TypingLesson;
 use App\Models\TypingLessonPassage;
 use App\Models\User;
-use App\Services\TypingChallengeService;
+use App\Services\Teacher\TypingChallengeService;
 use Illuminate\Database\Seeder;
 use LogicException;
 

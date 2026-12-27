@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\AdCampaignStatus;
-use App\AdPlacement;
+use App\Enums\Site\AdCampaignStatus;
+use App\Enums\Site\AdPlacement;
 use App\Models\AdCampaign;
 use Illuminate\Database\Eloquent\Factories\Factory;
 

@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Site;
 
-use App\Http\Controllers\Controller;
-use App\SeoPage;
-use App\Services\SeoManager;
+use App\Enums\Site\SeoPage;
+use App\Http\Controllers\General\Controller;
+use App\Services\Site\SeoManager;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -25,6 +25,6 @@ class ShortUrlToolController extends Controller
 
         $seo = $seoManager->forPage(SeoPage::ShortUrl);
 
-        return view('public.tools.short-url', compact('seo', 'shortLink'));
+        return view('site.tools.short-url', compact('seo', 'shortLink'));
     }
 }

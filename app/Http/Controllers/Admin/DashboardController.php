@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\General\Controller;
 use App\Models\AdCampaign;
 use App\Models\Certificate;
 use App\Models\Classroom;
@@ -35,7 +35,7 @@ class DashboardController extends Controller
         ];
         $recentUsers = User::query()
             ->latest('id')
-            ->limit(5)
+            ->limit(config('admin.pagination.recent_users'))
             ->get(['id', 'name', 'role', 'status', 'created_at']);
 
         return view('admin.dashboard', compact('metrics', 'today', 'recentUsers'));

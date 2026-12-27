@@ -1,12 +1,12 @@
 <?php
 
-use App\Http\Middleware\EnsurePasswordIsChanged;
-use App\Http\Middleware\EnsureTrustedApiClient;
-use App\Http\Middleware\EnsureUserIsActive;
-use App\Http\Middleware\EnsureUserIsAdmin;
-use App\Http\Middleware\EnsureUserIsTeacher;
-use App\Http\Middleware\SetRobotsHeader;
-use App\Http\Responses\ApiExceptionResponse;
+use App\Http\Middleware\Admin\EnsureUserIsAdmin;
+use App\Http\Middleware\General\EnsurePasswordIsChanged;
+use App\Http\Middleware\General\EnsureTrustedApiClient;
+use App\Http\Middleware\General\EnsureUserIsActive;
+use App\Http\Middleware\Site\SetRobotsHeader;
+use App\Http\Middleware\Teacher\EnsureUserIsTeacher;
+use App\Http\Responses\General\ApiExceptionResponse;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;

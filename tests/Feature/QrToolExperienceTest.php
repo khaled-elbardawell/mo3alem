@@ -1,7 +1,7 @@
 <?php
 
-use App\AdCampaignStatus;
-use App\AdPlacement;
+use App\Enums\Site\AdCampaignStatus;
+use App\Enums\Site\AdPlacement;
 use App\Models\AdCampaign;
 use App\Models\QrCode;
 use App\Models\User;

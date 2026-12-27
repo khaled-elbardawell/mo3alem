@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
+use App\Enums\Site\SeoPage;
+use App\Http\Controllers\General\Controller;
 use App\Http\Requests\Admin\SeoSettingUpdateRequest;
 use App\Models\SeoSetting;
-use App\SeoPage;
-use App\Services\AdminAuditService;
-use App\Services\SeoManager;
+use App\Services\Admin\AdminAuditService;
+use App\Services\Site\SeoManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;

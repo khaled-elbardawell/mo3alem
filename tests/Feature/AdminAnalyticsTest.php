@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\General\UserRole;
 use App\Models\AdCampaign;
 use App\Models\Certificate;
 use App\Models\Classroom;
@@ -11,7 +12,6 @@ use App\Models\SmartBoard;
 use App\Models\Student;
 use App\Models\TypingChallenge;
 use App\Models\User;
-use App\UserRole;
 use Carbon\CarbonImmutable;
 
 test('the admin dashboard shows current resources and management shortcuts without traffic metrics', function () {

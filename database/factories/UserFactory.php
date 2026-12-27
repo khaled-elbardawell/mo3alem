@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Enums\General\UserRole;
+use App\Enums\General\UserStatus;
 use App\Models\User;
-use App\UserRole;
-use App\UserStatus;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;

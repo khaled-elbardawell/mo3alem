@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\UserRole;
-use App\UserStatus;
+use App\Enums\General\UserRole;
+use App\Enums\General\UserStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;

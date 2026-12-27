@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\AdCampaignStatus;
-use App\AdPlacement;
+use App\Enums\Site\AdCampaignStatus;
+use App\Enums\Site\AdPlacement;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;

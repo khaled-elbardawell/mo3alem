@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\FooterLinkPlatform;
+use App\Enums\Site\FooterLinkPlatform;
 use App\Models\SiteSetting;
 use Illuminate\Database\Eloquent\Factories\Factory;
 

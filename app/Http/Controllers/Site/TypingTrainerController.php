@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Site;
 
-use App\Http\Controllers\Controller;
+use App\Enums\Site\SeoPage;
+use App\Http\Controllers\General\Controller;
 use App\Models\TypingLesson;
-use App\SeoPage;
-use App\Services\SeoManager;
+use App\Services\Site\SeoManager;
 use Illuminate\View\View;
 
 class TypingTrainerController extends Controller
@@ -31,6 +31,6 @@ class TypingTrainerController extends Controller
             'en' => $typingLessons->get('en', []),
         ];
 
-        return view('public.tools.typing-trainer', compact('seo', 'typingLessons'));
+        return view('site.tools.typing-trainer', compact('seo', 'typingLessons'));
     }
 }

@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Site;
 
-use App\Http\Controllers\Controller;
-use App\Http\Resources\QrCodeResource;
+use App\Enums\Site\SeoPage;
+use App\Http\Controllers\General\Controller;
+use App\Http\Resources\Teacher\QrCodeResource;
 use App\Models\QrCode;
 use App\Models\QrTemplate;
-use App\SeoPage;
-use App\Services\SeoManager;
+use App\Services\Site\SeoManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -42,7 +42,7 @@ class QrToolController extends Controller
             'authenticated' => (bool) $request->user(),
             'verified' => $request->user()?->hasVerifiedEmail() ?? false,
             'limits' => [
-                'savedQrCodes' => (int) config('resource_limits.qr_codes', 5),
+                'savedQrCodes' => (int) config('teacher.resource_limits.qr_codes', 5),
             ],
             'usage' => [
                 'savedQrCodes' => $request->user()?->qrCodes()->count() ?? 0,
@@ -64,6 +64,6 @@ class QrToolController extends Controller
             'csrfToken' => csrf_token(),
         ];
 
-        return view('public.tools.qr', compact('seo', 'qrConfig'));
+        return view('site.tools.qr', compact('seo', 'qrConfig'));
     }
 }

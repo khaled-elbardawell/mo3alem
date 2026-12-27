@@ -1,4 +1,4 @@
-@extends('layouts.teacher')
+@extends('teacher.layouts.teacher')
 @section('title','سجل الطباعة — '.$student->name)
 @section('content')
 <div class="typing-panel"><h1 class="typing-title">سجل {{ $student->name }}</h1><p class="typing-muted mb-5">نتائج الفقرات المكتملة والمحاولات السابقة.</p><div class="typing-card typing-table-wrap"><table class="typing-table"><thead><tr><th>التحدّي</th><th>الفقرة</th><th>الحالة</th><th>الدقة</th><th>وقت الكتابة</th><th>التاريخ</th></tr></thead><tbody>

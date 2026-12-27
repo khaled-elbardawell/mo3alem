@@ -1,12 +1,12 @@
 <?php
 
+use App\Enums\General\UserRole;
+use App\Enums\Site\SeoPage;
 use App\Models\SeoSetting;
 use App\Models\SmartBoardSession;
 use App\Models\TypingChallenge;
 use App\Models\User;
-use App\SeoPage;
-use App\Services\SeoManager;
-use App\UserRole;
+use App\Services\Site\SeoManager;
 use Illuminate\Support\Facades\Route;
 
 beforeEach(function () {

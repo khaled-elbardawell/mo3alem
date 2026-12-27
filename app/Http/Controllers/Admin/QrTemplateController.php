@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\General\Controller;
 use App\Http\Requests\Admin\StoreQrTemplateRequest;
 use App\Http\Requests\Admin\UpdateQrTemplateRequest;
 use App\Models\QrTemplate;
-use App\Services\AdminAuditService;
+use App\Services\Admin\AdminAuditService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -21,7 +21,7 @@ class QrTemplateController extends Controller
      */
     public function index(): View
     {
-        $templates = QrTemplate::withTrashed()->ordered()->paginate(20);
+        $templates = QrTemplate::withTrashed()->ordered()->paginate(config('admin.pagination.default'));
 
         return view('admin.qr-templates.index', compact('templates'));
     }

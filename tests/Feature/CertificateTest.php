@@ -115,7 +115,7 @@ test('stale certificate updates return the latest server copy', function () {
 
 test('a user cannot save more than five certificates but may update an existing one', function () {
     $user = User::factory()->create();
-    $maximumCertificates = (int) config('resource_limits.certificates');
+    $maximumCertificates = (int) config('teacher.resource_limits.certificates');
     $certificates = Certificate::factory()->count($maximumCertificates)->for($user)->create();
 
     $this->actingAs($user)

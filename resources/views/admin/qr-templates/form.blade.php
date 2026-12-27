@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('admin.layouts.admin')
 
 @section('title', $template->exists ? 'تعديل قالب QR' : 'قالب QR جديد')
 

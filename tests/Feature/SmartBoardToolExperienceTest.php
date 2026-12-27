@@ -1,8 +1,8 @@
 <?php
 
+use App\Enums\General\UserRole;
 use App\Models\SmartBoardSession;
 use App\Models\User;
-use App\UserRole;
 use Illuminate\Support\Facades\File;
 
 test('the smart board opens for guests with classroom widgets and full board drawing controls', function () {

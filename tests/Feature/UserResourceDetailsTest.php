@@ -30,7 +30,7 @@ test('a user can view complete competition details grouped by round', function (
     $response = $this->actingAs($user)
         ->get(route('user.competitions.show', $competition))
         ->assertSuccessful()
-        ->assertViewIs('users.competitions.show')
+        ->assertViewIs('teacher.competitions.show')
         ->assertSee('محمد')
         ->assertDontSee('قائمة الأسماء المصدر')
         ->assertSee(route('tools.wheel', ['competition' => $competition]), false);

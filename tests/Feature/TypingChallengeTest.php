@@ -8,7 +8,7 @@ use App\Models\TypingLesson;
 use App\Models\TypingLessonPassage;
 use App\Models\TypingParticipant;
 use App\Models\User;
-use App\Services\TypingResultService;
+use App\Services\Site\TypingResultService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;

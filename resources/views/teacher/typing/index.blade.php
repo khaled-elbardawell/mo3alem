@@ -1,4 +1,4 @@
-@extends('layouts.teacher')
+@extends('teacher.layouts.teacher')
 @section('title', 'تحدّيات الطباعة')
 @section('content')
 <div class="typing-panel">

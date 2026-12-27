@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('admin.layouts.admin')
 
 @section('title', $passage->exists ? 'تعديل فقرة التدريب' : 'فقرة تدريب جديدة')
 

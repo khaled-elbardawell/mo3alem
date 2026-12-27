@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Site;
 
-use App\Http\Controllers\Controller;
+use App\Enums\Site\SeoPage;
+use App\Http\Controllers\General\Controller;
 use App\Models\Classroom;
 use App\Models\SmartBoard;
-use App\SeoPage;
-use App\Services\SeoManager;
+use App\Services\Site\SeoManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -30,8 +30,8 @@ class SmartBoardToolController extends Controller
             'verified' => $request->user()?->hasVerifiedEmail() ?? false,
             'board' => $smartBoard?->only(['id', 'title', 'state', 'version']),
             'limits' => [
-                'boards' => (int) config('resource_limits.smart_boards', 20),
-                'widgets' => (int) config('resource_limits.smart_board_widgets', 40),
+                'boards' => (int) config('teacher.resource_limits.smart_boards', 20),
+                'widgets' => (int) config('teacher.resource_limits.smart_board_widgets', 40),
             ],
             'routes' => [
                 'login' => route('tools.smart-board.auth', ['action' => 'login']),
@@ -46,6 +46,6 @@ class SmartBoardToolController extends Controller
             'csrfToken' => csrf_token(),
         ];
 
-        return view('public.tools.smart-board', compact('seo', 'smartBoardConfig'));
+        return view('site.tools.smart-board', compact('seo', 'smartBoardConfig'));
     }
 }

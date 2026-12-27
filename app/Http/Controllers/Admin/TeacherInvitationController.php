@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\General\Controller;
 use App\Models\User;
-use App\Services\AdminAuditService;
-use App\Services\TeacherInvitationService;
+use App\Services\Admin\AdminAuditService;
+use App\Services\General\TeacherInvitationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 

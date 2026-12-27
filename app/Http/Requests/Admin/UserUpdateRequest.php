@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\UserRole;
-use App\UserStatus;
+use App\Enums\General\UserRole;
+use App\Enums\General\UserStatus;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;

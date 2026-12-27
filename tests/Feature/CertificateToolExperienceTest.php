@@ -1,11 +1,11 @@
 <?php
 
-use App\AdCampaignStatus;
-use App\AdPlacement;
+use App\Enums\General\UserRole;
+use App\Enums\Site\AdCampaignStatus;
+use App\Enums\Site\AdPlacement;
 use App\Models\AdCampaign;
 use App\Models\Certificate;
 use App\Models\User;
-use App\UserRole;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 

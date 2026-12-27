@@ -1,4 +1,4 @@
-@extends('layouts.teacher')
+@extends('teacher.layouts.teacher')
 @section('title',$challenge->title)
 @section('content')
 <div class="typing-panel">

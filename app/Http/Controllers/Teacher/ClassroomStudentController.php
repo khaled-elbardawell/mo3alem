@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Teacher;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\General\Controller;
 use App\Http\Requests\Teacher\AttachStudentRequest;
 use App\Models\Classroom;
 use App\Models\Student;

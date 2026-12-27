@@ -1,10 +1,10 @@
 <?php
 
+use App\Enums\General\UserRole;
 use App\Models\AdminAuditLog;
 use App\Models\TypingLesson;
 use App\Models\TypingLessonPassage;
 use App\Models\User;
-use App\UserRole;
 
 test('an administrator can manage typing lessons and passages used by the public trainer', function () {
     $admin = User::factory()->create(['role' => UserRole::Admin]);

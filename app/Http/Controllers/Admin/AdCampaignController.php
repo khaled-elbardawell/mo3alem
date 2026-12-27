@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\AdCampaignStatus;
-use App\AdPlacement;
-use App\Http\Controllers\Controller;
+use App\Enums\Site\AdCampaignStatus;
+use App\Enums\Site\AdPlacement;
+use App\Http\Controllers\General\Controller;
 use App\Http\Requests\Admin\AdCampaignStoreRequest;
 use App\Http\Requests\Admin\AdCampaignUpdateRequest;
 use App\Models\AdCampaign;
-use App\Services\AdminAuditService;
+use App\Services\Admin\AdminAuditService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +23,7 @@ class AdCampaignController extends Controller
             ->withSum('dailyStats as impressions', 'impressions')
             ->withSum('dailyStats as clicks', 'clicks')
             ->latest()
-            ->paginate(20);
+            ->paginate(config('admin.pagination.default'));
 
         return view('admin.ad-campaigns.index', compact('campaigns'));
     }

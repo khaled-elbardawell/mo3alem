@@ -1,7 +1,7 @@
 @props(['link' => [], 'index' => 0, 'platforms' => []])
 
 @php
-    $selectedPlatform = App\FooterLinkPlatform::tryFrom($link['platform'] ?? '') ?? App\FooterLinkPlatform::Website;
+    $selectedPlatform = App\Enums\Site\FooterLinkPlatform::tryFrom($link['platform'] ?? '') ?? App\Enums\Site\FooterLinkPlatform::Website;
 @endphp
 
 <article class="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-violet-200 hover:shadow-md"

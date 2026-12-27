@@ -1,8 +1,8 @@
 <?php
 
+use App\Enums\General\UserRole;
+use App\Enums\General\UserStatus;
 use App\Models\User;
-use App\UserRole;
-use App\UserStatus;
 
 test('account tabs show only teachers or admins and keep legacy role links useful', function () {
     $admin = User::factory()->create(['role' => UserRole::Admin, 'email' => 'admin@example.com']);

@@ -1,8 +1,8 @@
 <?php
 
+use App\Enums\General\SocialProvider;
+use App\Enums\General\UserStatus;
 use App\Models\User;
-use App\SocialProvider;
-use App\UserStatus;
 use Laravel\Socialite\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 

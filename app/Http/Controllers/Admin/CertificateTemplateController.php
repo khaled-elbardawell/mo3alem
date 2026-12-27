@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\General\Controller;
 use App\Http\Requests\Admin\StoreCertificateTemplateRequest;
 use App\Http\Requests\Admin\UpdateCertificateTemplateRequest;
 use App\Models\CertificateTemplate;
-use App\Services\AdminAuditService;
+use App\Services\Admin\AdminAuditService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -21,7 +21,7 @@ class CertificateTemplateController extends Controller
      */
     public function index(): View
     {
-        $templates = CertificateTemplate::withTrashed()->ordered()->paginate(20);
+        $templates = CertificateTemplate::withTrashed()->ordered()->paginate(config('admin.pagination.default'));
 
         return view('admin.certificate-templates.index', compact('templates'));
     }

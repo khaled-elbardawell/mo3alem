@@ -3,7 +3,7 @@
 use App\Models\ShortLink;
 use App\Models\ShortLinkDailyStat;
 use App\Models\User;
-use App\Services\VisitorIdentity;
+use App\Services\General\VisitorIdentity;
 use Illuminate\Support\Str;
 
 function shortLinkPayload(array $overrides = []): array
@@ -137,7 +137,7 @@ test('creation requires a verified account and respects the configurable saved l
         ->post(route('short-links.store'), shortLinkPayload())
         ->assertRedirect(route('verification.notice'));
 
-    config(['resource_limits.short_links' => 2]);
+    config(['teacher.resource_limits.short_links' => 2]);
     $user = User::factory()->create();
     ShortLink::factory()->count(2)->for($user)->create();
 

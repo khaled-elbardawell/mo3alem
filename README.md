@@ -1,58 +1,165 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Mo3alem
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Mo3alem is an Arabic, right-to-left teaching platform built with Laravel and Blade. It combines classroom tools, a teacher workspace, and an administration panel.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Seven classroom tools: name wheel, QR codes, certificates, short links, smart board, typing trainer, and a browser-based screen recorder/editor.
+- Teacher workspaces for classrooms, students, CSV/XLSX imports, saved resources, and typing challenges.
+- Administration for accounts, invitations, templates, advertising, operational analytics, SEO, footer links, and API clients.
+- Fortify authentication, Google sign-in through Socialite, and a versioned Sanctum-protected account provisioning API.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+The interface and user-facing messages remain Arabic. Source documentation and comments are written in English.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Requirements
 
-## Learning Laravel
+- PHP 8.3 or later within the Composer constraints, Composer 2, and the extensions required by `composer check-platform-reqs`.
+- Node.js compatible with the installed Vite version (`^20.19.0 || >=22.12.0`), and npm.
+- MySQL for the normal application environment. The test suite uses an isolated SQLite database in memory; enable `pdo_sqlite` for tests.
+- Writable `storage` and `bootstrap/cache` directories.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+The application uses Laravel 13, Fortify 1, Socialite 5, Sanctum 4, Tailwind CSS 4, Pest 4, PhpSpreadsheet, and Mediabunny. Consult [composer.lock](composer.lock) and [package-lock.json](package-lock.json) for exact installed versions.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Local setup
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Run these commands from the repository root:
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```sh
+composer install
+npm ci --ignore-scripts
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Copy `.env.example` to `.env` if an environment file does not already exist. On PowerShell:
 
-## Contributing
+```powershell
+Copy-Item .env.example .env
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Set `APP_NAME`, `APP_URL`, database credentials, and mail settings for your environment. Create the configured database before migrating. Keep `APP_ENV=local` during development; search indexing is enabled only in production.
 
-## Code of Conduct
+```sh
+php artisan key:generate --no-interaction
+php artisan migrate --no-interaction
+php artisan storage:link --no-interaction
+npm run build
+composer run dev
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+`composer run dev` starts the Laravel server, queue listener, and Vite development server. With Laragon already serving PHP, run `npm run dev` for frontend development instead. Use the address shown by your local server or configured in Laragon.
 
-## Security Vulnerabilities
+Create the initial administrator using the interactive command. It asks for a password instead of exposing it in shell history:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```sh
+php artisan admin:create admin@example.com --name="Administrator"
+```
 
-## License
+The command can also promote an existing account; use the intended email address. Demo seeding is optional and should only target a disposable development database. `composer run setup` is a first-install shortcut that installs dependencies, generates a key, migrates, and builds assets; do not use it as a routine check on an existing environment.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Code organization
+
+Application layers use four audience/responsibility groups:
+
+| Group | Responsibility |
+| --- | --- |
+| `Admin` / `admin` | Platform administration and administrative operations |
+| `Teacher` / `teacher` | Teacher-owned classrooms, saved resources, and workspace operations |
+| `Site` / `site` | Public pages, tool entry points, redirects, and guest/student participation |
+| `General` / `general` | Shared authentication, API infrastructure, responses, and reusable utilities |
+
+```text
+app/
+  Http/
+    Controllers/{Admin,Teacher,Site,General}/
+    Requests/{Admin,Teacher,Site,General}/
+    Middleware/{Admin,Teacher,Site,General}/
+    Resources/Teacher/
+    Responses/General/
+  Services/{Admin,Teacher,Site,General}/
+  Actions/General/                 Authentication and account provisioning
+  Enums/{General,Site}/
+  Support/General/
+  Console/Commands/{Admin,Teacher}/
+  Data/General/
+  Exceptions/General/
+  Notifications/General/
+  Rules/Teacher/
+  View/Composers/Site/
+  Models/                         Shared persistence and stable model identities
+  Policies/                       Laravel policy discovery
+  Providers/                      Framework registration and bootstrapping
+resources/views/
+  admin/                          Includes admin/layouts
+  teacher/                        Includes teacher/layouts
+  site/                           Includes site/layouts and public tools
+  general/                        Shared layouts, authentication, and profile
+  components/{admin,teacher,site,general}/
+config/
+  admin/pagination.php
+  teacher/dashboard.php
+  teacher/resource_limits.php
+  site/tools.php
+  general/rate_limits.php
+  *.php                           Laravel and package configuration
+routes/
+  web.php                         Loads the four web route files
+  admin.php
+  teacher.php
+  site.php
+  general.php
+  api.php                         Versioned, token-authenticated API
+  console.php                     Scheduled tasks
+```
+
+Models and policies remain in Laravel's standard directories. They serve multiple audiences, and preserving model names keeps factory discovery, policy discovery, and stored polymorphic identities compatible. Providers also keep their conventional location. Use a domain directory only when it has a real responsibility; do not add empty counterparts just for symmetry.
+
+Framework configuration such as `auth.php`, `database.php`, `fortify.php`, and `services.php` stays at the config root because Laravel and packages consume those keys. Application settings use native nested configuration, for example `config('teacher.resource_limits.qr_codes')` and `config('general.rate_limits.qr-code-creation.minute')`.
+
+Existing public URLs and route names, including `user.competitions.*` and `user.short-links.*`, remain stable. These route names describe an existing browser contract even though their controllers now live in `Teacher/Workspace`.
+
+## Finding the right file
+
+| Change | Start here |
+| --- | --- |
+| Public page or classroom tool | [Site controllers](app/Http/Controllers/Site), [site views](resources/views/site), corresponding `resources/js` module |
+| Teacher dashboard | [DashboardController](app/Http/Controllers/Teacher/DashboardController.php), [DashboardService](app/Services/Teacher/DashboardService.php) |
+| Saved-resource API | [Teacher controllers](app/Http/Controllers/Teacher), [Teacher requests](app/Http/Requests/Teacher), [Teacher services](app/Services/Teacher) |
+| Classroom roster/import | `Teacher/Classrooms/RosterController`, `ClassroomRosterService`, `StudentImportService` |
+| Administration | [Admin controllers](app/Http/Controllers/Admin), [admin views](resources/views/admin) |
+| Login, signup, profile | [General actions](app/Actions/General), [FortifyServiceProvider](app/Providers/FortifyServiceProvider.php), [general views](resources/views/general) |
+| Request throttling | [RateLimitServiceProvider](app/Providers/RateLimitServiceProvider.php), [rate limit configuration](config/general/rate_limits.php) |
+| Tool login handoff | [ToolAuthRedirectController](app/Http/Controllers/Site/ToolAuthRedirectController.php), [tool configuration](config/site/tools.php) |
+
+Keep controllers responsible for HTTP orchestration, Form Requests for input validation, policies for access control, and services/actions for application operations. Use dependency injection and reuse existing services and Blade components. Extract actual duplication; avoid adding interfaces or repository wrappers without a concrete boundary that needs them.
+
+## Verification
+
+```sh
+php artisan test --compact tests/Feature/DashboardTest.php
+php artisan test --compact
+npm run test:js
+npm run build
+php vendor/bin/pint --dirty --format agent
+php artisan route:list --except-vendor --no-interaction
+```
+
+The Feature suite uses `LazilyRefreshDatabase`, SQLite `:memory:`, array cache/session/mail, and synchronous queues. Never point it at the application database. Architecture tests guard dependency direction and policy discovery; authentication and throttling tests protect the shared refactoring boundaries.
+
+Optional Chromium checks are in `tests/js/*-browser.test.js`. They use an available Playwright installation; `PLAYWRIGHT_MODULE_PATH` and `BROWSER_EXECUTABLE_PATH` can select it. Some tests require HTML fixtures generated from Feature tests. See [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for the fixture switches and behavior-specific test map. The normal `npm run test:js` command runs the pure JavaScript suite without a browser.
+
+## Runtime and deployment notes
+
+- Configure Google OAuth using `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI`. The callback must match the configured application URL.
+- Serve the `public` directory, set `APP_ENV=production` and `APP_DEBUG=false`, and configure a correct canonical `APP_URL` in production.
+- Rebuild optimized autoloading after moving PHP classes: `composer dump-autoload --no-interaction`. Clear stale config, route, and compiled view caches before rebuilding deployment caches.
+- Run migrations through the deployment process, build Vite assets, and use `config:cache`, `route:cache`, and `view:cache` for production. Restart long-lived workers after deploying PHP changes.
+- Run Laravel's scheduler every minute. It expires typing challenges and prunes transient metrics, tokens, and smart-board sessions. Multi-server scheduling requires an appropriate shared cache.
+- Uploaded QR logos, certificate backgrounds, and smart-board assets are private and served through authorized controllers. Public campaign/template assets use the public disk.
+- Browser drafts and recordings live on the current device. Screen recordings are not uploaded or synchronized to an account.
+
+No database migration or dependency change is required for the directory reorganization. All existing resource limits, authorization rules, and Arabic interface text are preserved.
+
+## Contributor and AI guidance
+
+Read [AGENTS.md](AGENTS.md) before changing code, and [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for the feature map and behavioral constraints. Project-specific Boost guidance is maintained in [.ai/guidelines/project-architecture.md](.ai/guidelines/project-architecture.md); reusable framework skills live in [.agents/skills](.agents/skills).
+
+Update the relevant documentation when responsibilities, routes, configuration keys, or operational requirements change. Record commands actually run and distinguish them from checks that were not performed.

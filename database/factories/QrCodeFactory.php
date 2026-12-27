@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Enums\General\QrCodeMode;
 use App\Models\QrCode;
 use App\Models\User;
-use App\QrCodeMode;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 

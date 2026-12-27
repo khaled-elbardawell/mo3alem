@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Site;
 
-use App\Http\Controllers\Controller;
-use App\Http\Resources\CompetitionResource;
+use App\Enums\Site\SeoPage;
+use App\Http\Controllers\General\Controller;
+use App\Http\Resources\Teacher\CompetitionResource;
 use App\Models\Competition;
-use App\SeoPage;
-use App\Services\SeoManager;
+use App\Services\Site\SeoManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -50,6 +50,6 @@ class WheelController extends Controller
             'csrfToken' => csrf_token(),
         ];
 
-        return view('public.tools.wheel', compact('seo', 'wheelConfig'));
+        return view('site.tools.wheel', compact('seo', 'wheelConfig'));
     }
 }

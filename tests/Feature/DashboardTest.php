@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\General\UserRole;
 use App\Models\Certificate;
 use App\Models\Classroom;
 use App\Models\Competition;
@@ -9,7 +10,6 @@ use App\Models\SmartBoard;
 use App\Models\Student;
 use App\Models\TypingChallenge;
 use App\Models\User;
-use App\UserRole;
 
 test('the teacher dashboard starts with a simple overview and links to all teaching areas', function () {
     $user = User::factory()->create();
@@ -18,7 +18,7 @@ test('the teacher dashboard starts with a simple overview and links to all teach
     $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertSuccessful()
-        ->assertViewIs('users.dashboard')
+        ->assertViewIs('teacher.dashboard')
         ->assertSee('لوحة المعلم')
         ->assertSee('أقسام لوحة المعلم')
         ->assertSee('data-teacher-menu', false)

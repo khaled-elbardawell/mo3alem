@@ -2,13 +2,13 @@
 
 namespace App\Providers;
 
-use App\Actions\Fortify\CreateNewUser;
-use App\Actions\Fortify\UpdateUserPassword;
-use App\Actions\Fortify\UpdateUserProfileInformation;
-use App\Http\Responses\LoginResponse;
-use App\Http\Responses\RegisterResponse;
+use App\Actions\General\Fortify\CreateNewUser;
+use App\Actions\General\Fortify\UpdateUserPassword;
+use App\Actions\General\Fortify\UpdateUserProfileInformation;
+use App\Http\Responses\General\LoginResponse;
+use App\Http\Responses\General\RegisterResponse;
 use App\Models\User;
-use App\Services\MetricService;
+use App\Services\General\MetricService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -38,10 +38,10 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::createUsersUsing(CreateNewUser::class);
         Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
-        Fortify::loginView(fn () => view('auth.login'));
-        Fortify::registerView(fn () => view('auth.register'));
-        Fortify::verifyEmailView(fn () => view('auth.verify-email'));
-        Fortify::confirmPasswordView(fn () => view('auth.confirm-password'));
+        Fortify::loginView(fn () => view('general.auth.login'));
+        Fortify::registerView(fn () => view('general.auth.register'));
+        Fortify::verifyEmailView(fn () => view('general.auth.verify-email'));
+        Fortify::confirmPasswordView(fn () => view('general.auth.confirm-password'));
 
         Fortify::authenticateUsing(function (Request $request) use ($metrics): ?User {
             $password = $request->string('password')->toString();
@@ -65,18 +65,18 @@ class FortifyServiceProvider extends ServiceProvider
             return $user;
         });
 
-        RateLimiter::for('login', function (Request $request) {
+        RateLimiter::for('login', function (Request $request): Limit {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
-            return Limit::perMinute(5)->by($throttleKey);
+            return Limit::perMinute(config('general.rate_limits.login.minute'))->by($throttleKey);
         });
 
         RateLimiter::for('verification', function (Request $request): array {
             $identifier = $request->user()?->id ?? $request->ip();
 
             return [
-                Limit::perMinute(6)->by('minute:'.$identifier),
-                Limit::perHour(20)->by('hour:'.$identifier),
+                Limit::perMinute(config('general.rate_limits.verification.minute'))->by('minute:'.$identifier),
+                Limit::perHour(config('general.rate_limits.verification.hour'))->by('hour:'.$identifier),
             ];
         });
     }

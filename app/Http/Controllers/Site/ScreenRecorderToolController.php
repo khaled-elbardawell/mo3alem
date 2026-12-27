@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Site;
 
-use App\Http\Controllers\Controller;
-use App\SeoPage;
-use App\Services\SeoManager;
+use App\Enums\Site\SeoPage;
+use App\Http\Controllers\General\Controller;
+use App\Services\Site\SeoManager;
 use Illuminate\View\View;
 
 class ScreenRecorderToolController extends Controller
@@ -28,6 +28,6 @@ class ScreenRecorderToolController extends Controller
             'audioBitrate' => 192_000,
         ];
 
-        return view('public.tools.screen-recorder', compact('seo', 'screenRecorderConfig'));
+        return view('site.tools.screen-recorder', compact('seo', 'screenRecorderConfig'));
     }
 }

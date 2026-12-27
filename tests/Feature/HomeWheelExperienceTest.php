@@ -1,7 +1,7 @@
 <?php
 
-use App\AdCampaignStatus;
-use App\AdPlacement;
+use App\Enums\Site\AdCampaignStatus;
+use App\Enums\Site\AdPlacement;
 use App\Models\AdCampaign;
 use App\Models\Competition;
 use App\Models\User;
@@ -195,7 +195,7 @@ test('names may be pasted from spreadsheets into the names list', function () {
 });
 
 test('wheel controls use move terminology', function () {
-    $template = file_get_contents(resource_path('views/public/tools/wheel.blade.php'));
+    $template = file_get_contents(resource_path('views/site/tools/wheel.blade.php'));
     $script = file_get_contents(resource_path('js/wheel/index.js'));
     $moveWheelLabel = "\u{062D}\u{0631}\u{0643} \u{0627}\u{0644}\u{0639}\u{062C}\u{0644}\u{0629}";
     $spinWheelLabel = "\u{0644}\u{0641} \u{0627}\u{0644}\u{0639}\u{062C}\u{0644}\u{0629}";

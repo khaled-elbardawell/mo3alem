@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\General\Controller;
 use App\Http\Requests\Admin\StoreApiClientRequest;
 use App\Http\Requests\Admin\UpdateApiClientRequest;
 use App\Models\ApiClient;
-use App\Services\AdminAuditService;
+use App\Services\Admin\AdminAuditService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +24,7 @@ class ApiClientController extends Controller
             ->withCount(['tokens', 'externalUserLinks'])
             ->with('latestToken')
             ->latest()
-            ->paginate(20);
+            ->paginate(config('admin.pagination.default'));
 
         return view('admin.api-clients.index', compact('apiClients'));
     }

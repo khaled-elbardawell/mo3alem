@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\Site\SeoPage;
 use App\Models\SeoSetting;
-use App\SeoPage;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

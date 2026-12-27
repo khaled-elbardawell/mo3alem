@@ -1,4 +1,4 @@
-@extends('layouts.teacher')
+@extends('teacher.layouts.teacher')
 @section('title', $classroom->name)
 @section('content')
     <a class="mb-4 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-slate-500 hover:text-violet-700" href="{{ route('teacher.classrooms.index') }}"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>كل الصفوف</a>

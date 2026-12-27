@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Site;
 
-use App\Http\Controllers\Controller;
-use App\Http\Resources\CertificateResource;
+use App\Enums\Site\SeoPage;
+use App\Http\Controllers\General\Controller;
+use App\Http\Resources\Teacher\CertificateResource;
 use App\Models\Certificate;
 use App\Models\CertificateTemplate;
 use App\Models\Classroom;
-use App\SeoPage;
-use App\Services\SeoManager;
+use App\Services\Site\SeoManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -45,7 +45,7 @@ class CertificateToolController extends Controller
             'authenticated' => (bool) $request->user(),
             'verified' => $request->user()?->hasVerifiedEmail() ?? false,
             'limits' => [
-                'savedCertificates' => (int) config('resource_limits.certificates', 5),
+                'savedCertificates' => (int) config('teacher.resource_limits.certificates', 5),
             ],
             'usage' => [
                 'savedCertificates' => $request->user()?->certificates()->count() ?? 0,
@@ -68,6 +68,6 @@ class CertificateToolController extends Controller
             'csrfToken' => csrf_token(),
         ];
 
-        return view('public.tools.certificates', compact('seo', 'certificateConfig'));
+        return view('site.tools.certificates', compact('seo', 'certificateConfig'));
     }
 }

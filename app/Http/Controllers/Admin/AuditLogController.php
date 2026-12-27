@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\General\Controller;
 use App\Models\AdminAuditLog;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -17,7 +17,7 @@ class AuditLogController extends Controller
             ->when($request->filled('action'), fn (Builder $query) => $query
                 ->where('action', 'like', '%'.$request->string('action')->trim().'%'))
             ->latest('created_at')
-            ->paginate(30)
+            ->paginate(config('admin.pagination.audit_logs'))
             ->withQueryString();
 
         return view('admin.audit-logs', compact('logs'));

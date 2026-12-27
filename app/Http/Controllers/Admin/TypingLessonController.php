@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\General\Controller;
 use App\Http\Requests\Admin\StoreTypingLessonRequest;
 use App\Http\Requests\Admin\UpdateTypingLessonRequest;
 use App\Models\TypingLesson;
-use App\Services\AdminAuditService;
+use App\Services\Admin\AdminAuditService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -23,7 +23,7 @@ class TypingLessonController extends Controller
             ->when(in_array($language, ['ar', 'en'], true), fn ($query) => $query->where('language', $language))
             ->orderBy('language')
             ->ordered()
-            ->paginate(20)
+            ->paginate(config('admin.pagination.default'))
             ->withQueryString();
 
         return view('admin.typing-lessons.index', compact('lessons', 'language'));

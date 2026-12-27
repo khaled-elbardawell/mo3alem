@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('admin.layouts.admin')
 
 @use('Illuminate\Support\Number')
 
@@ -84,7 +84,7 @@
                 <tbody>
                     @foreach($recentUsers as $user)
                         <tr>
-                            <td><a class="font-bold hover:text-violet-700 hover:underline" href="{{ route('admin.users.edit', $user) }}">{{ $user->name }}</a><p class="mt-1 text-xs text-slate-500">{{ $user->isAdmin() ? 'مدير' : 'معلم' }} @if($user->status === \App\UserStatus::Suspended)<span class="ms-2 rounded bg-red-50 px-2 py-1 text-red-700">معلّق</span>@endif</p></td>
+                            <td><a class="font-bold hover:text-violet-700 hover:underline" href="{{ route('admin.users.edit', $user) }}">{{ $user->name }}</a><p class="mt-1 text-xs text-slate-500">{{ $user->isAdmin() ? 'مدير' : 'معلم' }} @if($user->status === \App\Enums\General\UserStatus::Suspended)<span class="ms-2 rounded bg-red-50 px-2 py-1 text-red-700">معلّق</span>@endif</p></td>
                             <td class="hidden text-xs text-slate-500 sm:table-cell"><time datetime="{{ $user->created_at->toAtomString() }}">{{ $user->created_at->locale('ar')->translatedFormat('j F Y') }}</time></td>
                             <td><a class="teacher-row-action" href="{{ route('admin.users.edit', $user) }}" aria-label="إدارة حساب {{ $user->name }}">إدارة</a></td>
                         </tr>

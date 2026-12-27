@@ -1,10 +1,10 @@
 <?php
 
+use App\Enums\General\UserRole;
 use App\Models\AdminAuditLog;
 use App\Models\CertificateTemplate;
 use App\Models\QrTemplate;
 use App\Models\User;
-use App\UserRole;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 

@@ -1,10 +1,10 @@
 <?php
 
+use App\Enums\General\UserRole;
+use App\Enums\Site\SeoPage;
 use App\Models\AdminAuditLog;
 use App\Models\SeoSetting;
 use App\Models\User;
-use App\SeoPage;
-use App\UserRole;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 

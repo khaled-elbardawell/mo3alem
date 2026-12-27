@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\General\UserRole;
+use App\Enums\General\UserStatus;
 use App\Models\AdCampaign;
 use App\Models\AdminAuditLog;
 use App\Models\ApiClient;
@@ -7,8 +9,6 @@ use App\Models\CertificateTemplate;
 use App\Models\DailyMetric;
 use App\Models\QrTemplate;
 use App\Models\User;
-use App\UserRole;
-use App\UserStatus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;

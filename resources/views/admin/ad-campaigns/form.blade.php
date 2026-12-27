@@ -1,10 +1,10 @@
-@extends('layouts.admin')
+@extends('admin.layouts.admin')
 
 @section('title', $campaign->exists ? 'تعديل حملة' : 'حملة جديدة')
 
 @section('content')
     @php
-        $selectedPlacement = App\AdPlacement::tryFrom(old('placement', $campaign->placement?->value) ?? '') ?? App\AdPlacement::Top;
+        $selectedPlacement = App\Enums\Site\AdPlacement::tryFrom(old('placement', $campaign->placement?->value) ?? '') ?? App\Enums\Site\AdPlacement::Top;
     @endphp
 
     <div class="flex flex-wrap items-start justify-between gap-4">

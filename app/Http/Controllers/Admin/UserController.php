@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
+use App\Enums\General\UserRole;
+use App\Enums\General\UserStatus;
+use App\Http\Controllers\General\Controller;
 use App\Http\Requests\Admin\UserStoreRequest;
 use App\Http\Requests\Admin\UserUpdateRequest;
 use App\Models\User;
-use App\Services\AdminAuditService;
-use App\Services\MetricService;
-use App\UserRole;
-use App\UserStatus;
+use App\Services\Admin\AdminAuditService;
+use App\Services\General\MetricService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,7 +37,7 @@ class UserController extends Controller
             })
             ->when($request->filled('status'), fn (Builder $query) => $query->where('status', $request->string('status')))
             ->latest()
-            ->paginate(20)
+            ->paginate(config('admin.pagination.default'))
             ->withQueryString();
 
         return view('admin.users.index', compact('users', 'tab'));

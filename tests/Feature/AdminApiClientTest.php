@@ -1,9 +1,9 @@
 <?php
 
+use App\Enums\General\UserRole;
 use App\Models\AdminAuditLog;
 use App\Models\ApiClient;
 use App\Models\User;
-use App\UserRole;
 use Laravel\Sanctum\PersonalAccessToken;
 
 test('an administrator creates an api client and receives its scoped token once', function () {

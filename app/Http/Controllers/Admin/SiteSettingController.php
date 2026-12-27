@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\FooterLinkPlatform;
-use App\Http\Controllers\Controller;
+use App\Enums\Site\FooterLinkPlatform;
+use App\Http\Controllers\General\Controller;
 use App\Http\Requests\Admin\FooterLinksUpdateRequest;
 use App\Models\SiteSetting;
-use App\Services\AdminAuditService;
-use App\Services\SiteSettingsManager;
+use App\Services\Admin\AdminAuditService;
+use App\Services\Site\SiteSettingsManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 

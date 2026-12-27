@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\AdCampaignStatus;
-use App\AdPlacement;
+use App\Enums\Site\AdCampaignStatus;
+use App\Enums\Site\AdPlacement;
 use Database\Factories\AdCampaignFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;

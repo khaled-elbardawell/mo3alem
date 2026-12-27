@@ -906,8 +906,8 @@ function drawWheel() {
 }
 
 function getWheelZoom(count) {
-  // العدد القليل: نكبر القطاعات والخط.
-  // العدد الكبير: نصغر الخط والـinner gap ونرسم القطاعات بكثافة أعلى.
+  // Use larger sectors and labels for small participant lists.
+  // Reduce label size and the inner gap as the number of sectors increases.
   if (count <= 12) return { radiusScale: 1, innerScale: 0.13, maxLabels: count, font: 20 };
   if (count <= 18) return { radiusScale: 1, innerScale: 0.14, maxLabels: count, font: 15 };
   if (count <= 60) return { radiusScale: 0.99, innerScale: 0.15, maxLabels: 12, font: 13 };
