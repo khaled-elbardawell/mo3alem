@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -54,7 +56,6 @@ class UserController extends Controller
         MetricService $metrics,
     ): RedirectResponse {
         $user = User::query()->create($request->validated());
-        $user->forceFill(['email_verified_at' => now()])->save();
 
         $metrics->increment('registrations');
         $audit->record($request, 'user.created', $user, null, $user->toArray());
@@ -74,6 +75,10 @@ class UserController extends Controller
         AdminAuditService $audit,
     ): RedirectResponse {
         $data = $request->validated();
+        $passwordChanged = $request->filled('password');
+        if (! $passwordChanged) {
+            unset($data['password']);
+        }
 
         if ($request->user()->is($user)
             && ($data['role'] !== UserRole::Admin->value || $data['status'] !== UserStatus::Active->value)) {
@@ -86,20 +91,27 @@ class UserController extends Controller
         $emailChanged = $user->email !== $data['email'];
         $wasSuspended = $user->status === UserStatus::Suspended;
 
+        if ($passwordChanged || $emailChanged) {
+            Password::broker()->deleteToken($user);
+        }
+
         $user->fill($data);
 
         if ($emailChanged) {
             $user->email_verified_at = null;
         }
 
-        $user->save();
-
-        if (! $wasSuspended && $user->status === UserStatus::Suspended) {
-            $this->endSessions($user);
+        if ($passwordChanged) {
+            $user->forceFill([
+                'must_change_password' => false,
+                'remember_token' => Str::random(60),
+            ]);
         }
 
-        if ($emailChanged) {
-            $user->sendEmailVerificationNotification();
+        $user->save();
+
+        if ($passwordChanged || (! $wasSuspended && $user->status === UserStatus::Suspended)) {
+            $this->endSessions($user);
         }
 
         $audit->record($request, 'user.updated', $user, $before, $user->fresh()->toArray());

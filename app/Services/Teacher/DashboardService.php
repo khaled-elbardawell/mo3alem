@@ -16,7 +16,7 @@ class DashboardService
     {
         return in_array($requestedSection, ['competitions', 'links', 'qr', 'certificates', 'boards'], true)
             ? $requestedSection
-            : ($user->isTeacher() ? 'overview' : 'competitions');
+            : ($user->canUseTeacherWorkspace() ? 'overview' : 'competitions');
     }
 
     /** @return LengthAwarePaginator<int, Model> */

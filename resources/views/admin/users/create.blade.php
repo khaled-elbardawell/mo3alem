@@ -47,7 +47,7 @@
 
         <div class="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-900">
             <i class="fa-solid fa-circle-check mt-1" aria-hidden="true"></i>
-            <p>سيُعتبر البريد الإلكتروني موثّقًا مباشرة لأن الحساب أُنشئ من لوحة الإدارة.</p>
+            <p>يمكن استخدام الحساب مباشرة بالبريد وكلمة المرور، دون تأكيد البريد الإلكتروني.</p>
         </div>
 
         <div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row">

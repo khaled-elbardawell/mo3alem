@@ -1,4 +1,4 @@
-@extends(auth()->user()->isAdmin() ? 'admin.layouts.admin' : 'teacher.layouts.teacher')
+@extends('teacher.layouts.teacher')
 
 @section('title', $shortLink->title)
 
@@ -154,7 +154,7 @@
                 @endif
             </section>
 
-            @if(auth()->user()->hasVerifiedEmail())
+            @if(auth()->user()->can('update', $shortLink))
             <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
                 <h2 class="text-xl font-black text-[#111a35]">تعديل الرابط</h2>
                 <p class="mt-1 text-sm font-medium text-slate-500">يمكن تغيير الوجهة والحالة والانتهاء، بينما يبقى المقطع المنشور ثابتًا.</p>
@@ -193,15 +193,15 @@
             </section>
             @else
                 <section class="rounded-3xl border border-amber-200 bg-amber-50 p-6 text-amber-900">
-                    <h2 class="text-xl font-black">فعّل بريدك لتعديل الرابط</h2>
-                    <p class="mt-2 font-medium">الإحصائيات متاحة للعرض، بينما التعديل والتصدير والحذف تتطلب تفعيل البريد.</p>
-                    <a class="mt-4 inline-flex rounded-xl bg-amber-600 px-5 py-3 font-black text-white hover:bg-amber-700" href="{{ route('verification.notice') }}">تفعيل البريد</a>
+                    <h2 class="text-xl font-black">تعديل الرابط غير متاح لهذا الحساب</h2>
+                    <p class="mt-2 font-medium">تعديل الرابط وتصديره وحذفه متاح لصاحبه من حساب معلم أو مدير نشط.</p>
+                    <a class="mt-4 inline-flex rounded-xl bg-amber-600 px-5 py-3 font-black text-white hover:bg-amber-700" href="{{ route('profile.edit') }}">حسابي</a>
                 </section>
             @endif
         </div>
 
         <aside class="grid gap-6">
-            @if(auth()->user()->hasVerifiedEmail())
+            @if(auth()->user()->can('update', $shortLink))
             <section class="rounded-3xl border border-violet-100 bg-white p-5 shadow-sm" data-short-link-tools data-short-url="{{ $shortUrl }}" data-qr-url="{{ route('short-links.qr', $shortLink) }}" data-filename="muallem-{{ $shortLink->slug }}">
                 <h2 class="text-lg font-black text-[#111a35]">الرابط المختصر</h2>
                 <input class="mt-3 w-full rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-left font-bold text-violet-800" value="{{ $shortUrl }}" dir="ltr" readonly>

@@ -130,12 +130,13 @@ test('only http destinations are accepted and local short link chains are reject
         ->assertSessionHasErrors('destination_url');
 });
 
-test('creation requires a verified account and respects the configurable saved limit', function () {
+test('creation allows an unverified account and respects the configurable saved limit', function () {
     $unverifiedUser = User::factory()->unverified()->create();
 
     $this->actingAs($unverifiedUser)
         ->post(route('short-links.store'), shortLinkPayload())
-        ->assertRedirect(route('verification.notice'));
+        ->assertRedirect();
+    expect($unverifiedUser->shortLinks()->count())->toBe(1);
 
     config(['teacher.resource_limits.short_links' => 2]);
     $user = User::factory()->create();

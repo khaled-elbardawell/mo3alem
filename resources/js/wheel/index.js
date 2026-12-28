@@ -325,7 +325,7 @@ function markChanged(saveList = true) {
   const activeWorkspace = currentCompetition;
   persistLocalDraft(saveList && Boolean(activeWorkspace));
 
-  if (!saveList || !wheelConfig.verified || !activeWorkspace || serverConflictWheel) return;
+  if (!saveList || !wheelConfig.canSave || !activeWorkspace || serverConflictWheel) return;
 
   clearTimeout(autosaveTimer);
   setSaveStatus("لديك تغييرات قيد الحفظ…");
@@ -515,7 +515,7 @@ async function deleteCompetition(competition, card, trigger) {
 }
 
 function beginNewCompetition() {
-  if (!wheelConfig.verified || !createCompetitionDialog) return;
+  if (!wheelConfig.canSave || !createCompetitionDialog) return;
 
   if (competitionTitle) competitionTitle.value = "";
   if (createCompetitionStatus) createCompetitionStatus.textContent = "";
@@ -586,7 +586,7 @@ async function saveCurrentWheel() {
   autosaveTimer = null;
 
   const activeWorkspace = currentCompetition;
-  if (!wheelConfig.verified || !activeWorkspace || serverConflictWheel) return false;
+  if (!wheelConfig.canSave || !activeWorkspace || serverConflictWheel) return false;
 
   if (saveInFlightPromise) {
     saveQueued = true;
@@ -756,7 +756,7 @@ function updateControlStates() {
   selectAllNames.disabled = controlsLocked || names.length === 0;
   clearSelectedBtn.disabled = controlsLocked || selectedIds.size === 0;
   setDisabled([recallClassroomBtn, document.getElementById("classroomSelect"), saveCurrentSessionBtn], controlsLocked);
-  if (saveCurrentSessionBtn) saveCurrentSessionBtn.disabled = controlsLocked || !wheelConfig.verified;
+  if (saveCurrentSessionBtn) saveCurrentSessionBtn.disabled = controlsLocked || !wheelConfig.canSave;
   setDisabled([clearBtn, shuffleBtn, document.getElementById("stageShuffleBtn")], names.length === 0 || controlsLocked);
   setDisabled([newWheelBtn], controlsLocked);
   setDisabled([autoSpin, autoSpinDelay], !canRunCompetition || controlsLocked);

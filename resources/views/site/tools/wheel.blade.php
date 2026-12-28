@@ -16,7 +16,7 @@
                     <button class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-bold text-slate-600 hover:bg-slate-50" type="button" id="toolbarSoundBtn" aria-label="كتم الصوت" title="كتم الصوت" aria-pressed="false"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4Z" /><path data-sound-waves d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" /><path data-sound-muted class="hidden" d="m16 9 6 6m0-6-6 6" /></svg><span class="hidden sm:inline">الصوت</span></button>
                     <span class="mx-1 hidden h-6 w-px bg-slate-200 sm:block" data-toolbar-divider aria-hidden="true"></span>
                     @auth
-                        <button class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-violet-700 px-3 text-[13px] font-black text-white hover:bg-violet-800 disabled:opacity-50" type="button" id="saveCurrentSessionBtn" @disabled(!auth()->user()->hasVerifiedEmail())><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> حفظ المسابقة</button>
+                        <button class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-violet-700 px-3 text-[13px] font-black text-white hover:bg-violet-800 disabled:opacity-50" type="button" id="saveCurrentSessionBtn" @disabled(!$wheelConfig['canSave'])><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> حفظ المسابقة</button>
                     @else
                         <button class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-violet-700 px-3 text-[13px] font-black text-white hover:bg-violet-800" type="button" id="guestSaveBtn" aria-controls="guestSaveDialog"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> حفظ المسابقة</button>
                     @endauth
@@ -33,7 +33,7 @@
                 </div>
             </header>
             @auth
-                @if(auth()->user()->isTeacher())
+                @if(auth()->user()->canUseTeacherWorkspace())
                     <x-site.teacher-workspace-drawer work-title="مسابقاتي" />
                 @endif
             @else
@@ -85,10 +85,10 @@
                 </div>
                 <div class="shrink-0 text-xs font-bold text-slate-500">
                     @auth
-                        @if(auth()->user()->hasVerifiedEmail())
+                        @if($wheelConfig['canSave'])
                             <span class="hidden sm:inline"><i class="fa-solid fa-circle-check me-1 text-teal-600" aria-hidden="true"></i> مساحة المعلم</span>
                         @else
-                            <a class="text-amber-700 underline" href="{{ route('verification.notice') }}">فعّل بريدك لحفظ المسابقات</a>
+                            <a class="text-amber-700 underline" href="{{ route('profile.edit') }}">الحفظ غير متاح لهذا الحساب</a>
                         @endif
                     @else
                         <span><i class="fa-solid fa-laptop me-1" aria-hidden="true"></i> مسودة على جهازك</span>
@@ -154,14 +154,14 @@
                     <div class="mb-3 flex shrink-0 items-center justify-between gap-2">
                         <h2 class="m-0 flex items-center gap-2 text-lg font-black text-[#111a35]"><i class="fa-solid fa-users text-violet-600" aria-hidden="true"></i> المشاركون <span class="rounded-lg bg-violet-100 px-2 text-sm text-violet-700" id="participantCount">0</span></h2>
                         @auth
-                            @if(auth()->user()->isTeacher())
+                            @if(auth()->user()->canUseTeacherWorkspace())
                                 <button class="min-h-10 rounded-xl px-2 text-xs font-black text-violet-700 hover:bg-violet-50" type="button" id="openSavedWorksBtn"><i class="fa-regular fa-folder-open me-1" aria-hidden="true"></i> مسابقاتي</button>
                             @endif
                         @endauth
                     </div>
                     <div class="wheel-name-source mb-3 grid shrink-0 gap-1.5 rounded-xl bg-slate-50 p-2" aria-label="مصدر الأسماء">
                         @auth
-                            @if(auth()->user()->isTeacher())
+                            @if(auth()->user()->canUseTeacherWorkspace())
                                 <div class="flex gap-1.5">
                                     <select class="min-h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 text-sm font-bold text-slate-800" id="classroomSelect" aria-label="اختر صفًا محفوظًا"><option value="">استدعاء صف محفوظ</option></select>
                                     <button class="grid min-h-10 w-10 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-violet-700" id="recallClassroomBtn" type="button" aria-label="تحديث الصفوف" title="تحديث الصفوف"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9" /></svg></button>
@@ -175,7 +175,7 @@
                         @endauth
                     </div>
                     @auth
-                        <details @class(['mb-3 rounded-xl border border-violet-100 bg-violet-50/50 p-2', 'hidden' => auth()->user()->isTeacher()]) id="savedCompetitionsDetails">
+                        <details @class(['mb-3 rounded-xl border border-violet-100 bg-violet-50/50 p-2', 'hidden' => auth()->user()->canUseTeacherWorkspace()]) id="savedCompetitionsDetails">
                             <summary class="cursor-pointer px-2 py-1 text-sm font-black text-violet-700">المسابقات المحفوظة</summary>
                         <section class="hidden grid gap-3.5" id="competitionsBrowser"
                             aria-labelledby="competitionsBrowserTitle">
@@ -188,7 +188,7 @@
                                 </div>
                                 <button
                                     class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-700 px-3.5 text-sm font-black text-white shadow-sm transition hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-55"
-                                    id="createCompetitionBtn" type="button" @disabled(!auth()->user()->hasVerifiedEmail())>
+                                    id="createCompetitionBtn" type="button" @disabled(!$wheelConfig['canSave'])>
                                     <i class="fa-solid fa-plus" aria-hidden="true"></i>
                                     مسابقة جديدة
                                 </button>
@@ -204,10 +204,10 @@
                                     placeholder="ابحث باسم المسابقة…" />
                             </label>
 
-                            @unless (auth()->user()->hasVerifiedEmail())
+                            @unless ($wheelConfig['canSave'])
                                 <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900">
-                                    يمكنك فتح مسابقاتك، ولإنشاء مسابقة أو حفظ تعديلاتك يلزم
-                                    <a class="font-black underline" href="{{ route('verification.notice') }}">تفعيل البريد</a>.
+                                    إنشاء المسابقات وحفظها متاحان لحساب معلم أو مدير نشط.
+                                    <a class="font-black underline" href="{{ route('profile.edit') }}">حسابي</a>.
                                 </div>
                             @endunless
 
@@ -519,7 +519,7 @@
                         </button>
                     </div>
 
-                    @if (auth()->user()->hasVerifiedEmail())
+                    @if ($wheelConfig['canSave'])
                         <div class="mt-5 grid gap-4">
                             <label class="grid gap-1.5 text-sm font-black text-slate-700">
                                 اسم المسابقة
@@ -548,9 +548,9 @@
                         </div>
                     @else
                         <div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-7 text-amber-900">
-                            فعّل بريدك الإلكتروني أولًا لتتمكن من إنشاء المسابقات وحفظها.
+                            إنشاء المسابقات وحفظها متاحان لحساب معلم أو مدير نشط.
                             <a class="mt-3 flex min-h-11 items-center justify-center rounded-xl bg-amber-600 px-4 font-black text-white!"
-                                href="{{ route('verification.notice') }}">تفعيل البريد</a>
+                                href="{{ route('profile.edit') }}">حسابي</a>
                         </div>
                     @endif
                 </form>

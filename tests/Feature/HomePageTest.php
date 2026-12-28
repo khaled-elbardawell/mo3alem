@@ -22,13 +22,14 @@ test('the home page presents a direct tool directory', function () {
         ->assertDontSee('id="wheelCanvas"', false);
 });
 
-test('the directory shows seven tools and four useful filters', function () {
+test('the directory shows eight tools and four useful filters', function () {
     $response = $this->get(route('home'))->assertSuccessful();
-    expect(substr_count($response->getContent(), 'data-tool-card='))->toBe(7)
+    expect(substr_count($response->getContent(), 'data-tool-card='))->toBe(8)
         ->and(substr_count($response->getContent(), 'data-tool-filter='))->toBe(4);
-    foreach (['wheel', 'qr', 'certificates', 'short-url', 'smart-board', 'typing-trainer', 'screen-recorder'] as $tool) {
+    foreach (['classrooms', 'wheel', 'qr', 'certificates', 'short-url', 'smart-board', 'typing-trainer', 'screen-recorder'] as $tool) {
         $response->assertSee('data-tool-card="'.$tool.'"', false);
     }
+    $response->assertSee('٨ أدوات متاحة');
 });
 
 test('home questions cover every tool accounts classrooms and storage limitations', function () {
@@ -61,7 +62,7 @@ test('platform activity cache is invalidated when a displayed metric changes', f
 
 test('each tool card links directly to its tool', function () {
     $response = $this->get(route('home'))->assertSuccessful();
-    foreach (['tools.wheel', 'tools.qr', 'tools.certificates', 'tools.short-url', 'tools.smart-board', 'tools.typing-trainer', 'tools.screen-recorder'] as $routeName) {
+    foreach (['teacher.classrooms.index', 'tools.wheel', 'tools.qr', 'tools.certificates', 'tools.short-url', 'tools.smart-board', 'tools.typing-trainer', 'tools.screen-recorder'] as $routeName) {
         $response->assertSee('href="'.route($routeName).'"', false);
     }
     $response->assertSee('href="'.route('register').'"', false);
@@ -80,12 +81,48 @@ test('external platforms appear after the tool directory', function () {
     }
 });
 
-test('the classroom shortcut appears for a signed in teacher', function () {
-    $this->get(route('home'))->assertSuccessful()->assertDontSee('data-classroom-card', false);
+test('classrooms is the first tool for guests and signed in teachers', function (bool $signedIn) {
+    if ($signedIn) {
+        $this->actingAs(User::factory()->create());
+    }
+
+    $response = $this->get(route('home'))->assertSuccessful();
+
+    $response->assertSeeInOrder([
+        'data-tool-grid',
+        'data-tool-card="classrooms"',
+        'href="'.route('teacher.classrooms.index').'"',
+        'إدارة الصفوف',
+        'data-tool-card="wheel"',
+    ], false);
+
+    expect(substr_count($response->getContent(), 'data-tool-card="classrooms"'))->toBe(1);
+})->with(['guest' => false, 'teacher' => true]);
+
+test('the classroom tool returns guests to their classrooms after login', function () {
+    $teacher = User::factory()->create();
+
+    $this->get(route('teacher.classrooms.index'))
+        ->assertRedirectToRoute('login')
+        ->assertSessionHas('url.intended', route('teacher.classrooms.index'));
+
+    $this->get(route('login'))->assertSuccessful();
+
+    $this->post(route('login'), ['email' => $teacher->email, 'password' => 'password'])
+        ->assertRedirectToRoute('teacher.classrooms.index')
+        ->assertSessionMissing('url.intended');
+
+    $this->assertAuthenticatedAs($teacher);
+    $this->get(route('teacher.classrooms.index'))
+        ->assertSuccessful()
+        ->assertViewIs('teacher.classrooms.index');
+});
+
+test('the classroom tool opens the classroom workspace directly for signed in teachers', function () {
     $this->actingAs(User::factory()->create())
-        ->get(route('home'))->assertSuccessful()
-        ->assertSee('data-classroom-card', false)
-        ->assertSee('href="'.route('teacher.classrooms.index').'"', false);
+        ->get(route('teacher.classrooms.index'))
+        ->assertSuccessful()
+        ->assertViewIs('teacher.classrooms.index');
 });
 
 test('the public header navigates to tools platforms and faq', function () {

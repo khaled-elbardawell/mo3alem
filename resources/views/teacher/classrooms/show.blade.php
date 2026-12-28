@@ -1,11 +1,19 @@
 @extends('teacher.layouts.teacher')
 @section('title', $classroom->name)
 @section('content')
+    @php
+        $maximumStudents = (int) config('teacher.resource_limits.students_per_classroom');
+        $classroomIsFull = $classroom->students_count >= $maximumStudents;
+    @endphp
     <a class="mb-4 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-slate-500 hover:text-violet-700" href="{{ route('teacher.classrooms.index') }}"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>كل الصفوف</a>
     <div class="flex flex-wrap items-center justify-between gap-4">
-        <div><h1 class="text-2xl font-extrabold sm:text-3xl">{{ $classroom->name }}</h1><p class="mt-2 text-sm text-slate-500">{{ $classroom->students_count }} طالبًا من أصل 60</p></div>
+        <div><h1 class="text-2xl font-extrabold sm:text-3xl">{{ $classroom->name }}</h1><p class="mt-2 text-sm text-slate-500">{{ $classroom->students_count }} طالبًا من أصل {{ $maximumStudents }}</p></div>
         <a class="teacher-button" href="{{ route('teacher.typing.create', ['classroom' => $classroom->id]) }}"><i class="fa-solid fa-keyboard" aria-hidden="true"></i>تحدّي طباعة</a>
     </div>
+
+    @if($classroomIsFull)
+        <p class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-7 text-amber-900" role="status">وصل الصف إلى الحد الأقصى ({{ $maximumStudents }} طالبًا). أزل طالبًا من الصف لتتمكن من إضافة طالب جديد.</p>
+    @endif
 
     <details class="mt-6 rounded-xl border border-slate-200 bg-white" @if($errors->has('name') || $errors->has('file') || $classroom->students_count === 0) open @endif>
         <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 font-bold text-violet-700 [&::-webkit-details-marker]:hidden"><span><i class="fa-solid fa-plus ms-2" aria-hidden="true"></i>إضافة طلاب</span><i class="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i></summary>
@@ -13,18 +21,18 @@
             <form class="grid content-start gap-3" method="POST" action="{{ route('teacher.classrooms.students.store', $classroom) }}">
                 @csrf
                 <h2 class="font-bold">إضافة طالب يدويًا</h2>
-                <label class="grid gap-2 text-sm text-slate-600" for="student-name">اسم الطالب<input id="student-name" class="teacher-input" name="name" value="{{ old('name') }}" placeholder="اسم الطالب" maxlength="120" required></label>
+                <label class="grid gap-2 text-sm text-slate-600" for="student-name">اسم الطالب<input id="student-name" class="teacher-input" name="name" value="{{ old('name') }}" placeholder="اسم الطالب" maxlength="120" required @disabled($classroomIsFull)></label>
                 @error('name')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
-                <button class="teacher-button teacher-button-primary justify-self-start" type="submit">إضافة الطالب</button>
+                <button class="teacher-button teacher-button-primary justify-self-start disabled:opacity-50" type="submit" @disabled($classroomIsFull)>إضافة الطالب</button>
             </form>
             <form class="grid min-w-0 content-start gap-3" method="POST" action="{{ route('teacher.classrooms.import', $classroom) }}" enctype="multipart/form-data">
                 @csrf
                 <h2 class="font-bold">استيراد طلاب من ملف</h2>
-                <p class="text-xs leading-5 text-slate-500">CSV أو Excel (XLSX)، حتى 2 MB. ضع الأسماء في العمود الأول، بحد 60 طالبًا للصف كاملًا.</p>
+                <p class="text-xs leading-5 text-slate-500">CSV أو Excel (XLSX)، حتى 2 MB. ضع الأسماء في العمود الأول، بحد {{ $maximumStudents }} طالبًا للصف كاملًا.</p>
                 <label class="sr-only" for="students-file">ملف الطلاب</label>
-                <input id="students-file" class="teacher-input" type="file" name="file" accept=".csv,.xlsx" required>
+                <input id="students-file" class="teacher-input" type="file" name="file" accept=".csv,.xlsx" required @disabled($classroomIsFull)>
                 @error('file')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
-                <button class="teacher-button justify-self-start" type="submit">استيراد إلى الصف</button>
+                <button class="teacher-button justify-self-start disabled:opacity-50" type="submit" @disabled($classroomIsFull)>استيراد إلى الصف</button>
             </form>
         </div>
     </details>

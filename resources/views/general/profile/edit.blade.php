@@ -31,11 +31,6 @@
                     <input class="rounded-xl border border-slate-200 px-4 py-3" type="email" value="{{ auth()->user()->email }}" readonly aria-describedby="profile-email-note" dir="ltr">
                 </label>
                 <p id="profile-email-note">البريد الإلكتروني ثابت ولا يمكن تعديله.</p>
-                @if(auth()->user()->hasVerifiedEmail())
-                    <p class="text-sm font-bold text-emerald-700">البريد مفعّل</p>
-                @else
-                    <p class="text-sm font-bold text-amber-700">البريد غير مفعّل</p>
-                @endif
                 <button class="rounded-xl bg-violet-700 px-5 py-3 font-black text-white" type="submit">حفظ البيانات</button>
             </form>
         </section>

@@ -81,12 +81,15 @@ test('teacher sidebar and summary contain only that teachers resources', functio
     $admin = User::factory()->create(['role' => UserRole::Admin]);
     $this->actingAs($admin)->get(route('dashboard'))
         ->assertOk()
+        ->assertViewHas('section', 'overview')
+        ->assertSee('id="teacher-content"', false)
         ->assertSee('لوحة الإدارة')
-        ->assertSee(route('admin.users.index'), false);
+        ->assertSee(route('admin.dashboard'), false)
+        ->assertDontSee(route('admin.users.index'), false);
 });
 
-test('overview includes every resource type with owner scoped counts and recent links', function () {
-    $teacher = User::factory()->create();
+test('overview includes every resource type with owner scoped counts and recent links', function (UserRole $role) {
+    $teacher = User::factory()->create(['role' => $role]);
     $other = User::factory()->create();
     $resources = [
         'competitions' => Competition::class, 'typing' => TypingChallenge::class,
@@ -124,7 +127,7 @@ test('overview includes every resource type with owner scoped counts and recent 
     ] as $url) {
         $response->assertSee($url, false);
     }
-});
+})->with([UserRole::Teacher, UserRole::Admin]);
 
 test('overview shows the six latest edits across tools without losing total counts', function () {
     $teacher = User::factory()->create();
@@ -149,8 +152,8 @@ test('empty overview invites the teacher to start with any tool', function () {
         ->assertViewHas('resourceCounts', fn ($counts) => count($counts) === 6 && array_sum($counts) === 0);
 });
 
-test('resource tables support pagination sorting empty searches and owner scoping', function (string $section, string $model) {
-    $teacher = User::factory()->create();
+test('resource tables support pagination sorting empty searches and owner scoping', function (string $section, string $model, UserRole $role) {
+    $teacher = User::factory()->create(['role' => $role]);
     $other = User::factory()->create();
     $model::factory()->for($teacher)->count(13)->sequence(fn ($sequence) => ['title' => sprintf('Resource %02d', $sequence->index)])->create();
     $model::factory()->for($other)->create(['title' => 'Private resource']);
@@ -168,7 +171,7 @@ test('resource tables support pagination sorting empty searches and owner scopin
     ['competitions', Competition::class], ['links', ShortLink::class],
     ['qr', QrCode::class], ['certificates', Certificate::class],
     ['boards', SmartBoard::class],
-]);
+])->with([UserRole::Teacher, UserRole::Admin]);
 
 test('classroom student search is scoped and retains the total classroom count', function () {
     $teacher = User::factory()->create();

@@ -59,10 +59,6 @@ class CreateNewUser implements CreatesNewUsers
             'role' => UserRole::Teacher,
         ]);
 
-        $user->forceFill([
-            'email_verified_at' => now(),
-        ])->save();
-
         $this->metrics->increment('registrations');
         $this->metrics->recordActiveUser($user);
 

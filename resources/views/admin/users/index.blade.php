@@ -73,7 +73,6 @@
                                         <form method="POST" action="{{ route('admin.users.restore', $user) }}">@csrf @method('PATCH')<button class="rounded-lg bg-emerald-50 px-3 py-2 font-bold text-emerald-700 hover:bg-emerald-100">استعادة</button></form>
                                     @else
                                         <a class="rounded-lg bg-violet-50 px-3 py-2 font-bold text-violet-700 hover:bg-violet-100" href="{{ route('admin.users.edit', $user) }}">تعديل</a>
-                                        @if($user->isTeacher() && $user->isActive())<form method="POST" action="{{ route('admin.users.invite', $user) }}">@csrf<button class="rounded-lg bg-blue-50 px-3 py-2 font-bold text-blue-700">دعوة</button></form>@endif
                                         <form method="POST" action="{{ route('admin.users.destroy', $user) }}" data-confirm="حذف هذا الحساب؟">@csrf @method('DELETE')<button class="rounded-lg bg-red-50 px-3 py-2 font-bold text-red-700 hover:bg-red-100">حذف</button></form>
                                     @endif
                                 </div>
@@ -111,7 +110,6 @@
                             <form class="col-span-2" method="POST" action="{{ route('admin.users.restore', $user) }}">@csrf @method('PATCH')<button class="w-full rounded-xl bg-emerald-600 px-4 py-2.5 font-bold text-white">استعادة الحساب</button></form>
                         @else
                             <a class="rounded-xl bg-violet-700 px-4 py-2.5 text-center font-bold text-white" href="{{ route('admin.users.edit', $user) }}">تعديل</a>
-                            @if($user->isTeacher() && $user->isActive())<form method="POST" action="{{ route('admin.users.invite', $user) }}">@csrf<button class="w-full rounded-xl bg-blue-50 px-4 py-2.5 font-bold text-blue-700">إرسال دعوة</button></form>@endif
                             <form method="POST" action="{{ route('admin.users.destroy', $user) }}" data-confirm="حذف هذا الحساب؟">@csrf @method('DELETE')<button class="w-full rounded-xl bg-red-50 px-4 py-2.5 font-bold text-red-700">حذف</button></form>
                         @endif
                     </div>

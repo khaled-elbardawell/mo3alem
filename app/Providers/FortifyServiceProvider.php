@@ -40,7 +40,6 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::loginView(fn () => view('general.auth.login'));
         Fortify::registerView(fn () => view('general.auth.register'));
-        Fortify::verifyEmailView(fn () => view('general.auth.verify-email'));
         Fortify::confirmPasswordView(fn () => view('general.auth.confirm-password'));
 
         Fortify::authenticateUsing(function (Request $request) use ($metrics): ?User {

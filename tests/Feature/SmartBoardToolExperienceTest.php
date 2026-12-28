@@ -81,8 +81,8 @@ test('the smart board opens for guests with classroom widgets and full board dra
         ->assertDontSee('data-classroom-search', false);
 });
 
-test('teachers can import their classrooms into the board', function () {
-    $teacher = User::factory()->create();
+test('teachers and administrators can import their classrooms into the board', function (UserRole $role) {
+    $teacher = User::factory()->create(['role' => $role]);
     $response = $this->actingAs($teacher)->get(route('tools.smart-board'));
     $response->assertSuccessful()
         ->assertSee('data-classroom-search', false)
@@ -100,11 +100,11 @@ test('teachers can import their classrooms into the board', function () {
         File::ensureDirectoryExists(storage_path('framework/testing/smart-board'));
         File::put(storage_path('framework/testing/smart-board/teacher.html'), $response->getContent());
     }
-});
+})->with([UserRole::Teacher, UserRole::Admin]);
 
-test('non teacher accounts do not receive classroom import endpoints', function () {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
-    $response = $this->actingAs($admin)->get(route('tools.smart-board'));
+test('student accounts do not receive classroom import endpoints', function () {
+    $student = User::factory()->studentAccount()->create();
+    $response = $this->actingAs($student)->get(route('tools.smart-board'));
     $response->assertSuccessful()->assertDontSee('data-classroom-search', false);
     expect($response->viewData('smartBoardConfig')['routes'])
         ->toMatchArray(['classrooms' => null, 'classroomRoster' => null]);

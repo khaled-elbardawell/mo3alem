@@ -1,4 +1,4 @@
-@extends(auth()->user()->isAdmin() ? 'admin.layouts.admin' : 'teacher.layouts.teacher')
+@extends('teacher.layouts.teacher')
 
 @php
     $isOverview = $section === 'overview';
@@ -22,9 +22,6 @@
         <a class="teacher-button teacher-button-primary" href="{{ $isOverview ? route('teacher.classrooms.index') : $createUrl }}"><i class="fa-solid fa-plus" aria-hidden="true"></i>{{ $isOverview ? 'إدارة صفوفي' : $createLabel }}</a>
     </div>
 
-    @unless(auth()->user()->hasVerifiedEmail())
-        <div class="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">الإنشاء والتعديل متاحان بعد تفعيل البريد. <a class="font-bold underline" href="{{ route('verification.notice') }}">تفعيل البريد</a></div>
-    @endunless
 
     @if($isOverview)
         <div class="mt-6 grid grid-cols-3 divide-x divide-x-reverse divide-slate-100 rounded-xl border border-slate-200 bg-white">
@@ -172,23 +169,21 @@
                                         default => count($item->state['widgets'] ?? []).' أدوات',
                                     };
                                 @endphp
-                                <tr @if($resourceSection === 'links' && auth()->user()->hasVerifiedEmail()) data-short-link-tools data-short-url="{{ route('short-links.redirect', $item->slug) }}" data-qr-url="{{ route('short-links.qr', $item) }}" data-filename="muallem-{{ $item->slug }}" @endif>
+                                <tr @if($resourceSection === 'links' && auth()->user()->can('update', $item)) data-short-link-tools data-short-url="{{ route('short-links.redirect', $item->slug) }}" data-qr-url="{{ route('short-links.qr', $item) }}" data-filename="muallem-{{ $item->slug }}" @endif>
                                     <td><a class="font-bold text-slate-900 hover:text-violet-700 hover:underline" href="{{ $primaryUrl }}">{{ $item->title }}</a><p class="mt-1 text-xs text-slate-500 md:hidden">{{ $detail }}</p>@if($resourceSection === 'links')<p class="mt-1 break-all text-xs text-slate-400" dir="ltr">/short/{{ $item->slug }}</p>@endif</td>
                                     <td class="hidden text-slate-500 md:table-cell">{{ $detail }}</td>
                                     <td class="hidden whitespace-nowrap text-xs text-slate-500 xl:table-cell"><time datetime="{{ $item->updated_at->toAtomString() }}" title="{{ $item->updated_at->format('Y-m-d H:i') }}">{{ $item->updated_at->locale('ar')->diffForHumans() }}</time></td>
                                     <td>
                                         <div class="flex items-start justify-end gap-2">
                                             <a class="teacher-row-action" href="{{ $primaryUrl }}" aria-label="فتح {{ $item->title }}">فتح</a>
-                                            @if($resourceSection === 'links' && auth()->user()->hasVerifiedEmail())<button class="teacher-row-action" type="button" data-copy-short-link aria-label="نسخ رابط {{ $item->title }}">نسخ</button>@endif
+                                            @if($resourceSection === 'links' && auth()->user()->can('update', $item))<button class="teacher-row-action" type="button" data-copy-short-link aria-label="نسخ رابط {{ $item->title }}">نسخ</button>@endif
                                             <details class="teacher-row-menu">
                                                 <summary aria-label="خيارات {{ $item->title }}" class="grid size-10 cursor-pointer list-none place-items-center rounded-lg text-slate-500 hover:bg-slate-100 [&::-webkit-details-marker]:hidden"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></summary>
                                                 <div class="teacher-row-menu-content">
                                                     @if($resourceSection === 'competitions')<a href="{{ route('user.competitions.show', $item) }}">المشاركون والنتائج</a>@endif
-                                                    @if($resourceSection === 'links' && auth()->user()->hasVerifiedEmail())<button type="button" data-download-qr="png">تنزيل QR PNG</button><button type="button" data-download-qr="svg">تنزيل QR SVG</button>@endif
-                                                    @if(auth()->user()->hasVerifiedEmail())
+                                                    @if($resourceSection === 'links' && auth()->user()->can('update', $item))<button type="button" data-download-qr="png">تنزيل QR PNG</button><button type="button" data-download-qr="svg">تنزيل QR SVG</button>@endif
+                                                    @if(auth()->user()->can('update', $item))
                                                         <form method="POST" action="{{ route(match ($resourceSection) { 'competitions' => 'competitions.destroy', 'links' => 'short-links.destroy', 'qr' => 'qr-codes.destroy', 'boards' => 'smart-boards.destroy', default => 'certificates.destroy' }, $item) }}" data-confirm="هل تريد حذف «{{ $item->title }}»؟">@csrf @method('DELETE')<button class="text-red-700" type="submit">حذف</button></form>
-                                                    @else
-                                                        <a href="{{ route('verification.notice') }}">تفعيل البريد للتعديل</a>
                                                     @endif
                                                 </div>
                                             </details>

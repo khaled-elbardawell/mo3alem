@@ -59,7 +59,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-BEY0m9oP.css",
+    "file": "assets/app-ChZftlLQ.css",
     "name": "app",
     "names": [
       "app.css"
@@ -80,7 +80,7 @@
     "src": "resources/fonts/rb/RB-Regular.ttf"
   },
   "resources/js/app.js": {
-    "file": "assets/app-CLK_nUQB.js",
+    "file": "assets/app-D_1B8XWe.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -103,7 +103,7 @@
     ]
   },
   "resources/js/certificate-tool.js": {
-    "file": "assets/certificate-tool-OfnNUgit.js",
+    "file": "assets/certificate-tool-CHgAO66Z.js",
     "name": "certificate-tool",
     "src": "resources/js/certificate-tool.js",
     "isDynamicEntry": true,
@@ -125,13 +125,13 @@
     "isDynamicEntry": true
   },
   "resources/js/home/index.js": {
-    "file": "assets/home-B44wbIMr.js",
+    "file": "assets/home-nORJyF6S.js",
     "name": "home",
     "src": "resources/js/home/index.js",
     "isDynamicEntry": true
   },
   "resources/js/qr-tool.js": {
-    "file": "assets/qr-tool-4wvdt8-i.js",
+    "file": "assets/qr-tool-813i5kVs.js",
     "name": "qr-tool",
     "src": "resources/js/qr-tool.js",
     "isDynamicEntry": true,
@@ -152,7 +152,7 @@
     ]
   },
   "resources/js/screen-recorder/index.js": {
-    "file": "assets/screen-recorder-cuTrQUCY.js",
+    "file": "assets/screen-recorder-q3e7RQoy.js",
     "name": "screen-recorder",
     "src": "resources/js/screen-recorder/index.js",
     "isDynamicEntry": true,
@@ -177,7 +177,7 @@
     ]
   },
   "resources/js/smart-board/index.js": {
-    "file": "assets/smart-board-BYywkqr1.js",
+    "file": "assets/smart-board-CdNYVZv1.js",
     "name": "smart-board",
     "src": "resources/js/smart-board/index.js",
     "isDynamicEntry": true,
@@ -235,7 +235,7 @@
     ]
   },
   "resources/js/wheel/index.js": {
-    "file": "assets/wheel-CZe0xFac.js",
+    "file": "assets/wheel-HZl50K3R.js",
     "name": "wheel",
     "src": "resources/js/wheel/index.js",
     "isDynamicEntry": true

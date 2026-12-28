@@ -57,15 +57,7 @@ class TeacherInvitationController extends Controller
             return back()->withErrors(['email' => 'رابط الدعوة غير صالح أو انتهت صلاحيته.']);
         }
 
-        $requiresEmailVerification = ! $teacher->hasVerifiedEmail();
-
-        if ($requiresEmailVerification) {
-            $teacher->sendEmailVerificationNotification();
-        }
-
         return redirect()->route('login')
-            ->with('status', $requiresEmailVerification
-                ? 'تم تعيين كلمة المرور. تحقق من بريدك الإلكتروني لتفعيل الحساب، ثم سجّل الدخول.'
-                : 'تم تعيين كلمة المرور. يمكنك تسجيل الدخول الآن.');
+            ->with('status', 'تم تعيين كلمة المرور. يمكنك تسجيل الدخول الآن.');
     }
 }

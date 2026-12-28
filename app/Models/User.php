@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Enums\General\UserRole;
 use App\Enums\General\UserStatus;
 use Database\Factories\UserFactory;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,7 +15,7 @@ use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password', 'role', 'status', 'last_login_at'])]
 #[Hidden(['password', 'remember_token', 'google_id'])]
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, SoftDeletes;
@@ -74,6 +73,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isTeacher(): bool
     {
         return $this->role === UserRole::Teacher;
+    }
+
+    public function canUseTeacherWorkspace(): bool
+    {
+        return $this->isTeacher() || $this->isAdmin();
     }
 
     public function isAdmin(): bool

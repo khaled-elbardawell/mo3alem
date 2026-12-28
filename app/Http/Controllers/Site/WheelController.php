@@ -31,6 +31,7 @@ class WheelController extends Controller
         $wheelConfig = [
             'authenticated' => (bool) $request->user(),
             'verified' => $request->user()?->hasVerifiedEmail() ?? false,
+            'canSave' => Gate::allows('create', Competition::class),
             'limits' => ['namesPerCompetition' => 2000],
             'competition' => $loadedCompetition
                 ? CompetitionResource::make($loadedCompetition)->resolve($request)

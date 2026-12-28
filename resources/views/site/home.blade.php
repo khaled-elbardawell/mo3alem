@@ -3,11 +3,12 @@
 @section('content')
     @php
         $tools = [
+            ['classrooms', 'صفوفي', 'أضف طلابك مرة واحدة، ثم استدعِ الصف في الأدوات.', 'teacher.classrooms.index', 'productivity', 'fa-users', 'bg-violet-100 text-violet-700', 'صفوف طلاب إدارة الصفوف'],
             ['wheel', 'عجلة الأسماء', 'اختر طالبًا عشوائيًا واستدعِ صفك بضغطة واحدة.', 'tools.wheel', 'activities', 'fa-dharmachakra', 'bg-fuchsia-100 text-fuchsia-700', 'أسماء اختيار عشوائي مسابقات'],
+            ['qr', 'إنشاء رمز QR', 'حوّل الروابط والملفات إلى رمز سهل المشاركة.', 'tools.qr', 'design', 'fa-qrcode', 'bg-violet-100 text-violet-700', 'مشاركة روابط ملفات'],
+            ['certificates', 'إنشاء الشهادات', 'صمّم شهادات جاهزة للتكريم والطباعة.', 'tools.certificates', 'design', 'fa-award', 'bg-amber-100 text-amber-700', 'تصميم تكريم طلاب'],
             ['smart-board', 'السبورة الذكية', 'اشرح وتفاعل مع طلابك داخل الحصة.', 'tools.smart-board', 'activities', 'fa-chalkboard', 'bg-emerald-100 text-emerald-700', 'شرح تفاعل حصة'],
             ['typing-trainer', 'مدرب الطباعة', 'تدريب عملي على سرعة ودقة الكتابة.', 'tools.typing-trainer', 'activities', 'fa-keyboard', 'bg-sky-100 text-sky-700', 'كتابة تدريب'],
-            ['certificates', 'إنشاء الشهادات', 'صمّم شهادات جاهزة للتكريم والطباعة.', 'tools.certificates', 'design', 'fa-award', 'bg-amber-100 text-amber-700', 'تصميم تكريم طلاب'],
-            ['qr', 'إنشاء رمز QR', 'حوّل الروابط والملفات إلى رمز سهل المشاركة.', 'tools.qr', 'design', 'fa-qrcode', 'bg-violet-100 text-violet-700', 'مشاركة روابط ملفات'],
             ['short-url', 'اختصار الروابط', 'روابط قصيرة وواضحة لمشاركتها مع طلابك.', 'tools.short-url', 'productivity', 'fa-link', 'bg-indigo-100 text-indigo-700', 'روابط مشاركة'],
             ['screen-recorder', 'تسجيل الشاشة', 'سجّل شرحك على جهازك ونزّل الفيديو مباشرة.', 'tools.screen-recorder', 'productivity', 'fa-video', 'bg-rose-100 text-rose-700', 'فيديو شرح'],
         ];
@@ -20,7 +21,7 @@
     <section class="mx-auto w-[min(calc(100%_-_2rem),1280px)] pt-6 pb-9 sm:pt-8 sm:pb-12" id="tools" data-tool-directory>
         <div class="flex flex-wrap items-end justify-between gap-2">
             <div><h1 class="text-3xl font-black text-[#111a35] sm:text-4xl">أدوات المعلم</h1><p class="mt-1 font-medium text-slate-600">اختر المهمة التي تريد إنجازها اليوم.</p></div>
-            <p class="text-sm font-bold text-violet-700" data-tool-count aria-live="polite">٧ أدوات متاحة</p>
+            <p class="text-sm font-bold text-violet-700" data-tool-count aria-live="polite">٨ أدوات متاحة</p>
         </div>
         <label class="relative mt-6 block max-w-2xl" for="toolSearch">
             <span class="sr-only">ابحث عن أداة</span><i class="fa-solid fa-magnifying-glass pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
@@ -33,22 +34,20 @@
         </div>
         <div @class(['mt-5 grid items-start gap-5', 'xl:grid-cols-[minmax(0,1fr)_260px]' => $campaigns['side']])>
             <div class="min-w-0">
-                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-tool-grid>
-                    @auth
-                        @if(auth()->user()->isTeacher())
-                            <a class="flex min-h-48 flex-col rounded-2xl border border-violet-300 bg-violet-50 p-5 shadow-sm transition hover:shadow-lg" href="{{ route('teacher.classrooms.index') }}" data-classroom-card>
-                                <span class="grid size-12 place-items-center rounded-xl bg-white text-xl text-violet-700"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
-                                <strong class="mt-4 text-xl font-black text-[#111a35]">صفوفي</strong><span class="mt-1 text-sm leading-6 font-medium text-slate-600">أضف طلابك مرة واحدة، ثم استدعِ الصف في الأدوات.</span>
-                                <span class="mt-auto pt-4 text-sm font-black text-violet-700">إدارة الصفوف ←</span>
-                            </a>
-                        @endif
-                    @endauth
+                <div class="grid auto-rows-fr gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6" data-tool-grid>
                     @foreach($tools as [$key, $title, $description, $route, $category, $icon, $tone, $search])
-                        <a class="group flex min-h-48 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-lg focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet-600" href="{{ route($route) }}" data-tool-card="{{ $key }}" data-category="{{ $category }}" data-search="{{ $title.' '.$search }}">
-                            <span class="grid size-12 place-items-center rounded-xl text-xl {{ $tone }}"><i class="fa-solid {{ $icon }}" aria-hidden="true"></i></span>
-                            <strong class="mt-4 text-xl font-black text-[#111a35]">{{ $title }}</strong><span class="mt-1 text-sm leading-6 font-medium text-slate-600">{{ $description }}</span>
-                            <span class="mt-auto pt-4 text-sm font-black text-violet-700">افتح الأداة ←</span>
-                        </a>
+                        <x-site.tool-card
+                            :tool="$key"
+                            :title="$title"
+                            :description="$description"
+                            :href="route($route)"
+                            :icon="$icon"
+                            :tone="$tone"
+                            :action="$key === 'classrooms' ? 'إدارة الصفوف' : 'استخدم الأداة'"
+                            :data-tool-card="$key"
+                            :data-category="$category"
+                            :data-search="$title.' '.$search"
+                        />
                     @endforeach
                 </div>
                 <div class="mt-5 hidden rounded-2xl border border-dashed border-violet-200 bg-white p-8 text-center" data-tool-empty role="status"><strong class="block text-lg font-black text-[#111a35]">لا توجد أداة مطابقة</strong><p class="mt-2 text-sm font-medium text-slate-600">جرّب كلمة أخرى أو اعرض كل الأدوات.</p></div>

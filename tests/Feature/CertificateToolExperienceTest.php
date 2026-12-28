@@ -211,7 +211,7 @@ test('the public hub footer and sitemap link to the certificate tool', function 
         ->assertSee(e(route('tools.certificates')), false);
 });
 
-test('certificate recipients support guests and teacher classroom import', function () {
+test('certificate recipients support guests and classroom import for teachers and administrators', function () {
     $guest = $this->get(route('tools.certificates'))->assertSuccessful()
         ->assertSee('id="certificateStudentName"', false)
         ->assertSee('id="certificateNamesDialog"', false)
@@ -241,5 +241,10 @@ test('certificate recipients support guests and teacher classroom import', funct
     }
 
     $this->actingAs(User::factory()->create(['role' => UserRole::Admin]))
+        ->get(route('tools.certificates'))->assertSuccessful()->assertSee('data-classroom-search', false);
+
+    $studentResponse = $this->actingAs(User::factory()->studentAccount()->create())
         ->get(route('tools.certificates'))->assertSuccessful()->assertDontSee('data-classroom-search', false);
+    expect($studentResponse->viewData('certificateConfig')['routes'])
+        ->toMatchArray(['classrooms' => null, 'classroomRoster' => null]);
 });

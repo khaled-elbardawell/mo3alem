@@ -12,7 +12,7 @@
         $shortUrlPrefix = str_replace('__slug__', '', route('short-links.redirect', '__slug__'));
         $hasExpiry = filled(old('expires_at'));
         $creationMode = old('creation_mode', filled(old('custom_alias')) ? 'custom' : 'automatic');
-        $canCreate = auth()->check() && auth()->user()->hasVerifiedEmail();
+        $canCreate = auth()->user()?->can('create', \App\Models\ShortLink::class) ?? false;
         $qrDesign = $shortLink?->resolvedQrDesign() ?? \App\Models\ShortLink::DEFAULT_QR_DESIGN;
     @endphp
 
@@ -38,11 +38,11 @@
                 </div>
                 <div class="short-link-card">
                         @auth
-                            @unless(auth()->user()->hasVerifiedEmail())
+                            @unless($canCreate)
                                 <div class="mx-auto max-w-2xl rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center text-amber-950">
                                     <span class="mx-auto grid size-11 place-items-center rounded-full bg-amber-100 text-amber-700"><i class="fa-solid fa-envelope-circle-check" aria-hidden="true"></i></span>
-                                    <p class="mt-3 font-black">فعّل بريدك أولًا حتى تتمكن من إنشاء الروابط وإدارتها.</p>
-                                    <a class="mt-4 inline-flex min-h-11 items-center rounded-xl bg-amber-600 px-5 font-black text-white transition hover:bg-amber-700" href="{{ route('verification.notice') }}">تفعيل البريد</a>
+                                    <p class="mt-3 font-black">إنشاء الروابط وإدارتها متاحان لحساب معلم أو مدير نشط.</p>
+                                    <a class="mt-4 inline-flex min-h-11 items-center rounded-xl bg-amber-600 px-5 font-black text-white transition hover:bg-amber-700" href="{{ route('profile.edit') }}">حسابي</a>
                                 </div>
                             @endunless
                         @endauth

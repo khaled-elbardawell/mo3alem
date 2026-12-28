@@ -6,7 +6,7 @@ Mo3alem is an Arabic, right-to-left teaching platform built with Laravel and Bla
 
 - Seven classroom tools: name wheel, QR codes, certificates, short links, smart board, typing trainer, and a browser-based screen recorder/editor.
 - Teacher workspaces for classrooms, students, CSV/XLSX imports, saved resources, and typing challenges.
-- Administration for accounts, invitations, templates, advertising, operational analytics, homepage FAQs, an editable privacy policy, SEO, footer links, and API clients.
+- Administration for accounts, passwords, templates, advertising, operational analytics, homepage FAQs, an editable privacy policy, SEO, footer links, and API clients.
 - Fortify authentication, Google sign-in through Socialite, and a versioned Sanctum-protected account provisioning API.
 
 The interface and user-facing messages remain Arabic. Source documentation and comments are written in English.
@@ -122,6 +122,7 @@ Existing public URLs and route names, including `user.competitions.*` and `user.
 | Change | Start here |
 | --- | --- |
 | Public page or classroom tool | [Site controllers](app/Http/Controllers/Site), [site views](resources/views/site), corresponding `resources/js` module |
+| Homepage tool cards | [Homepage](resources/views/site/home.blade.php), [card component](resources/views/components/site/tool-card.blade.php), [decorative previews](resources/views/components/site/tool-card-preview.blade.php) |
 | Teacher dashboard | [DashboardController](app/Http/Controllers/Teacher/DashboardController.php), [DashboardService](app/Services/Teacher/DashboardService.php) |
 | Saved-resource API | [Teacher controllers](app/Http/Controllers/Teacher), [Teacher requests](app/Http/Requests/Teacher), [Teacher services](app/Services/Teacher) |
 | Classroom roster/import | `Teacher/Classrooms/RosterController`, `ClassroomRosterService`, `StudentImportService` |
@@ -133,6 +134,14 @@ Existing public URLs and route names, including `user.competitions.*` and `user.
 | Tool login handoff | [ToolAuthRedirectController](app/Http/Controllers/Site/ToolAuthRedirectController.php), [tool configuration](config/site/tools.php) |
 
 Keep controllers responsible for HTTP orchestration, Form Requests for input validation, policies for access control, and services/actions for application operations. Use dependency injection and reuse existing services and Blade components. Extract actual duplication; avoid adding interfaces or repository wrappers without a concrete boundary that needs them.
+
+The homepage directory starts with `صفوفي` for guests and signed-in visitors. Its existing protected classroom URL sends guests through login and restores the classroom destination afterward. Signed-in teachers and administrators enter their personal classroom workspace directly. This entry is included in directory search, the productivity filter, and the eight-tool count.
+
+Administrators can switch between `لوحة الإدارة` and `لوحة المعلم` from desktop/mobile navigation and the workspace sidebars. Their personal classrooms, students, challenges, and saved works remain scoped to their account, with the same account-state checks and quotas as teachers. Administration remains restricted to Admin accounts, and the default administrator login destination remains `/admin`. Use `User::canUseTeacherWorkspace()` for teaching access and exact `isTeacher()`/`isAdmin()` checks for account-role identity.
+
+Each classroom allows at most 60 active students, including manual additions, attached students, CSV/XLSX imports, and restored students. At capacity, the classroom page displays a notice and disables addition/import controls until a place is available. The limit applies equally to teachers and administrators.
+
+Administrators create teachers with a password and confirmation, and can set a replacement password from account editing. No invitation or email confirmation is required for new or existing accounts. Leaving password fields blank keeps the current password; setting a new password ends existing sessions and invalidates old setup links. Email-based password recovery remains disabled.
 
 ## Verification
 

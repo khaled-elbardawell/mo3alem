@@ -13,6 +13,11 @@
         ['heading' => 'الحساب'],
         ['route' => 'profile.edit', 'active' => 'profile.edit', 'icon' => 'fa-user-gear', 'label' => 'حسابي'],
     ];
+
+    if (auth()->user()->isAdmin()) {
+        $navigation[] = ['heading' => 'الإدارة'];
+        $navigation[] = ['route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'icon' => 'fa-chart-pie', 'label' => 'لوحة الإدارة'];
+    }
 @endphp
 <nav class="grid gap-1" aria-label="أقسام لوحة المعلم">
     @foreach($navigation as $item)

@@ -23,9 +23,15 @@
             <label class="grid gap-2 text-sm font-bold text-slate-700">الصلاحية<select class="min-h-12 rounded-xl border border-slate-200 bg-white px-4 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100" name="role">@if($user->role->value === 'user')<option value="user" @selected(old('role', $user->role->value) === 'user')>حساب طالب قديم</option>@endif<option value="teacher" @selected(old('role', $user->role->value) === 'teacher')>معلم</option><option value="admin" @selected(old('role', $user->role->value) === 'admin')>مدير</option></select></label>
             <label class="grid gap-2 text-sm font-bold text-slate-700">الحالة<select class="min-h-12 rounded-xl border border-slate-200 bg-white px-4 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100" name="status"><option value="active" @selected(old('status', $user->status->value) === 'active')>نشط</option><option value="suspended" @selected(old('status', $user->status->value) === 'suspended')>معلّق</option></select></label>
         </div>
+        <fieldset class="grid gap-5 sm:grid-cols-2">
+            <legend class="mb-3 text-sm font-bold text-slate-700">تعيين كلمة مرور جديدة (اختياري)</legend>
+            <label class="grid gap-2 text-sm font-bold text-slate-700">كلمة المرور الجديدة<input class="min-h-12 rounded-xl border border-slate-200 px-4 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100" type="password" name="password" autocomplete="new-password" minlength="8"></label>
+            <label class="grid gap-2 text-sm font-bold text-slate-700">تأكيد كلمة المرور<input class="min-h-12 rounded-xl border border-slate-200 px-4 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100" type="password" name="password_confirmation" autocomplete="new-password" minlength="8"></label>
+            <p class="text-sm leading-7 text-slate-500 sm:col-span-2">اترك الحقلين فارغين للإبقاء على كلمة المرور الحالية. عند تغييرها، شارك كلمة المرور الجديدة مع صاحب الحساب مباشرة.</p>
+        </fieldset>
         <div class="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
             <i class="fa-solid fa-triangle-exclamation mt-1"></i>
-            <p>تغيير البريد يلغي التفعيل ويرسل رابط تفعيل جديد. تعليق الحساب ينهي كل جلساته فورًا.</p>
+            <p>لا يُطلب تأكيد البريد الإلكتروني. تغيير كلمة المرور أو تعليق الحساب ينهي جلساته الحالية.</p>
         </div>
         <div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row">
             <a class="min-h-12 rounded-xl border border-slate-200 px-6 py-3 text-center font-bold text-slate-600 hover:bg-slate-50" href="{{ route('admin.users.index', ['tab' => $user->isAdmin() ? 'admins' : 'teachers']) }}">إلغاء</a>

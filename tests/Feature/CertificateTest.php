@@ -66,7 +66,7 @@ test('a verified user can save update and delete an encrypted certificate design
     $this->assertSoftDeleted($certificate);
 });
 
-test('certificate writes require a verified owner', function () {
+test('certificate writes do not require email verification and enforce ownership', function () {
     $unverified = User::factory()->unverified()->create();
     $owner = User::factory()->create();
     $intruder = User::factory()->create();
@@ -74,7 +74,7 @@ test('certificate writes require a verified owner', function () {
 
     $this->actingAs($unverified)
         ->postJson(route('certificates.store'), certificatePayload())
-        ->assertForbidden();
+        ->assertCreated();
 
     $this->actingAs($intruder)
         ->getJson(route('certificates.show', $certificate))

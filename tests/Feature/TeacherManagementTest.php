@@ -6,11 +6,47 @@ use App\Models\Classroom;
 use App\Models\Competition;
 use App\Models\Student;
 use App\Models\User;
-use App\Notifications\General\TeacherInvitation;
 use Illuminate\Database\QueryException;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Password;
+
+test('classroom addition controls follow the sixty student capacity regardless of search results', function (UserRole $role) {
+    $teacher = User::factory()->create(['role' => $role]);
+    $classroom = Classroom::factory()->for($teacher, 'teacher')->create();
+    $students = Student::factory()->count(59)->for($teacher, 'teacher')->create();
+    $classroom->students()->attach($students->modelKeys(), ['teacher_id' => $teacher->id]);
+    $this->actingAs($teacher);
+
+    $assertAdditionControls = function (bool $full) use ($classroom): void {
+        $response = $this->get(route('teacher.classrooms.show', [$classroom, 'search' => 'No matching students']))
+            ->assertSuccessful()
+            ->assertViewHas('students', fn (LengthAwarePaginator $students): bool => $students->total() === 0)
+            ->assertSee(($full ? '60' : '59').' طالبًا من أصل 60');
+        $notice = 'وصل الصف إلى الحد الأقصى (60 طالبًا).';
+        if ($full) {
+            $response->assertSee($notice);
+        } else {
+            $response->assertDontSee($notice);
+        }
+
+        $document = new DOMDocument;
+        @$document->loadHTML('<?xml encoding="UTF-8">'.$response->getContent());
+        $xpath = new DOMXPath($document);
+        $controls = $xpath->query('//*[@id="student-name" or @id="students-file"] | //form[.//*[@id="student-name" or @id="students-file"]]/button');
+        expect($controls)->toHaveCount(4);
+        foreach ($controls as $control) {
+            expect($control->hasAttribute('disabled'))->toBe($full);
+        }
+    };
+
+    $assertAdditionControls(false);
+    $studentId = $this->postJson(route('teacher.classrooms.students.store', $classroom), ['name' => 'الطالب الستون'])
+        ->assertCreated()->json('data.id');
+    $assertAdditionControls(true);
+    $this->deleteJson(route('teacher.classrooms.students.destroy', [$classroom, $studentId]))->assertSuccessful();
+    $assertAdditionControls(false);
+})->with([UserRole::Teacher, UserRole::Admin]);
 
 test('legacy user accounts become teachers without changing their identity or saved content', function () {
     $user = User::factory()->studentAccount()->create();
@@ -50,21 +86,23 @@ test('public registration creates teachers even when a different role is submitt
     expect(User::where('email', 'teacher2@example.com')->firstOrFail()->role)->toBe(UserRole::Teacher);
 });
 
-test('admin creates and reinvites a teacher and may suspend their account', function () {
+test('admin creates a teacher without invitations and may suspend their account', function () {
     Notification::fake();
     $admin = User::factory()->create(['role' => UserRole::Admin]);
 
     $this->actingAs($admin)->post(route('admin.teachers.store'), [
         'name' => 'معلم',
         'email' => 'invite@example.com',
+        'password' => 'TeacherPassword123',
+        'password_confirmation' => 'TeacherPassword123',
     ])->assertRedirect(route('admin.users.index', ['tab' => 'teachers']));
 
     $teacher = User::where('email', 'invite@example.com')->firstOrFail();
     expect($teacher->role)->toBe(UserRole::Teacher);
-    Notification::assertSentTo($teacher, TeacherInvitation::class, fn (TeacherInvitation $notification): bool => Password::broker()->tokenExists($teacher, $notification->token));
+    Notification::assertNothingSent();
 
-    $this->actingAs($admin)->post(route('admin.users.invite', $teacher))->assertRedirect();
-    Notification::assertSentToTimes($teacher, TeacherInvitation::class, 2);
+    $this->actingAs($admin)->post(route('admin.users.invite', $teacher))->assertRedirectToRoute('admin.users.edit', $teacher);
+    Notification::assertNothingSent();
 
     DB::table(config('session.table', 'sessions'))->insert([
         'id' => 'teacher-session', 'user_id' => $teacher->id, 'ip_address' => '127.0.0.1',

@@ -60,7 +60,7 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390], 
                 const navigation = width >= 1024 ? page.locator("aside nav") : page.locator("[data-admin-menu] nav");
                 if (width < 1024) await page.locator("[data-admin-menu] summary").click();
                 assert.equal(await navigation.locator('[aria-current="page"]').count(), 1, url);
-                assert.equal(await navigation.locator("a").count(), 13);
+                assert.equal(await navigation.locator("a").count(), 14);
                 if (width < 1024) await page.locator("[data-admin-menu] summary").click();
                 if ([390, 1366].includes(width) && ["/admin", "/admin/users", "/admin/analytics"].includes(url)) {
                     await page.screenshot({ path: path.join(artifacts, `${url.split("/").at(-1)}-${width}.png`), fullPage: true });
@@ -176,5 +176,48 @@ test("the footer opens the seeded privacy policy on mobile", async () => {
         await page.screenshot({ path: path.join(artifacts, "privacy-policy-mobile.png"), fullPage: true });
     } finally { await page.close(); }
 });
+
+for (const [width, height] of [[390, 844], [1366, 900]]) {
+    test(`administrators switch teaching and administration workspaces at ${width}px`, async () => {
+        const page = await context.newPage();
+        await page.setViewportSize({ width, height });
+        try {
+            await page.goto("http://localhost/");
+            const mobile = width < 1024;
+            if (mobile) await page.locator("#mobileMenuBtn").click();
+            else await page.locator("header details summary").click();
+            const menu = page.locator(mobile ? "#mobileDrawer" : "header details");
+            assert.equal(await menu.locator('a[href$="/admin"]').isVisible(), true);
+            assert.equal(await menu.locator('a[href$="/dashboard"]').isVisible(), true);
+            await page.screenshot({ path: path.join(artifacts, `workspace-menu-${width}.png`), fullPage: false });
+            await menu.locator('a[href$="/dashboard"]').click();
+            await page.waitForURL("**/dashboard");
+            await page.locator("#teacher-content").waitFor();
+            assert.equal(await page.locator("#admin-content").count(), 0);
+            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+            await page.screenshot({ path: path.join(artifacts, `admin-teacher-dashboard-${width}.png`), fullPage: true });
+
+            if (mobile) await page.locator("[data-teacher-menu] summary").click();
+            let navigation = page.locator(mobile ? "[data-teacher-menu] nav" : "aside nav");
+            await navigation.locator('a[href$="/teacher/classrooms"]').click();
+            await page.waitForURL("**/teacher/classrooms");
+            await page.locator("#teacher-content").waitFor();
+            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+            await page.screenshot({ path: path.join(artifacts, `admin-classrooms-${width}.png`), fullPage: true });
+
+            if (mobile) await page.locator("[data-teacher-menu] summary").click();
+            navigation = page.locator(mobile ? "[data-teacher-menu] nav" : "aside nav");
+            await navigation.locator('a[href$="/admin"]').click();
+            await page.waitForURL("**/admin");
+            await page.locator("#admin-content").waitFor();
+            assert.equal(await page.locator("#teacher-content").count(), 0);
+            if (mobile) await page.locator("[data-admin-menu] summary").click();
+            navigation = page.locator(mobile ? "[data-admin-menu] nav" : "aside nav");
+            await navigation.locator('a[href$="/dashboard"]').click();
+            await page.waitForURL("**/dashboard");
+            await page.locator("#teacher-content").waitFor();
+        } finally { await page.close(); }
+    });
+}
 
 test("admin and public pages have no JavaScript errors", () => { assert.deepEqual(errors, []); });

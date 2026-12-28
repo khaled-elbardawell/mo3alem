@@ -222,7 +222,7 @@ test("native sharing sends the current link and handles cancellation and failure
   } finally { await page.close(); }
 });
 
-test("fullscreen includes dialogs and the unverified page still initializes its toolbar", async () => {
+test("fullscreen includes dialogs and unverified accounts can create links", async () => {
   const { page, errors } = await openEditor();
   try {
     await createLink(page);
@@ -237,7 +237,7 @@ test("fullscreen includes dialogs and the unverified page still initializes its 
   } finally { await page.close(); }
   const unverified = await openEditor(320, 568, "unverified");
   try {
-    assert.equal(await unverified.page.locator("[data-short-link-create]").count(), 0);
+    assert.equal(await unverified.page.locator("[data-short-link-create]").count(), 1);
     assert.equal(await unverified.page.locator("#shortLinkStudio i:not([data-board-icon])").count(), 0);
     assert.deepEqual(unverified.errors, []);
   } finally { await unverified.page.close(); }

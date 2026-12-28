@@ -4,6 +4,7 @@
     $panelTitle = 'لوحة الإدارة';
     $panelNavigation = [
         ['route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'icon' => 'fa-chart-pie', 'label' => 'نظرة عامة'],
+        ['route' => 'dashboard', 'active' => 'dashboard', 'icon' => 'fa-chalkboard-user', 'label' => 'لوحة المعلم'],
         ['heading' => 'إدارة المنصة'],
         ['route' => 'admin.users.index', 'active' => ['admin.users.*', 'admin.teachers.*'], 'icon' => 'fa-users', 'label' => 'إدارة الحسابات'],
         [

@@ -34,6 +34,7 @@ test('an administrator can render every administration screen', function () {
         route('admin.dashboard'),
         route('admin.users.index'),
         route('admin.users.create'),
+        route('admin.teachers.create'),
         route('admin.users.edit', $user),
         route('admin.ad-campaigns.index'),
         route('admin.ad-campaigns.create'),
@@ -69,13 +70,15 @@ test('an administrator can render every administration screen', function () {
 
     if (getenv('ADMIN_BROWSER_FIXTURES')) {
         $fixtures['/'] = $this->get(route('home'))->assertSuccessful()->getContent();
+        $fixtures['/dashboard'] = $this->get(route('dashboard'))->assertSuccessful()->getContent();
+        $fixtures['/teacher/classrooms'] = $this->get(route('teacher.classrooms.index'))->assertSuccessful()->getContent();
         $fixtures['/privacy-policy'] = $this->get(route('privacy-policy'))->assertSuccessful()->getContent();
         File::ensureDirectoryExists(storage_path('framework/testing/admin-panel'));
         File::put(storage_path('framework/testing/admin-panel/pages.json'), json_encode($fixtures, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
     }
 });
 
-test('an administrator may create a verified user account', function () {
+test('an administrator may create an account without requiring email verification', function () {
     $admin = User::factory()->create(['role' => UserRole::Admin]);
 
     $this->actingAs($admin)
@@ -95,7 +98,7 @@ test('an administrator may create a verified user account', function () {
     expect($user->name)->toBe('مستخدم جديد')
         ->and($user->role)->toBe(UserRole::User)
         ->and($user->status)->toBe(UserStatus::Active)
-        ->and($user->email_verified_at)->not->toBeNull()
+        ->and($user->email_verified_at)->toBeNull()
         ->and(Hash::check('SecurePass123', $user->password))->toBeTrue()
         ->and(AdminAuditLog::query()->where('action', 'user.created')->where('subject_id', $user->id)->exists())->toBeTrue()
         ->and((int) DailyMetric::query()->whereDate('date', today())->value('registrations'))->toBe(1);

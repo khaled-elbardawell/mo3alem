@@ -45,18 +45,18 @@ All PHP paths above are relative to `app/`; view paths are relative to `resource
 
 ## Authentication and authorization
 
-- `User` implements `MustVerifyEmail` and uses soft deletes. Roles are `User`, `Teacher`, and `Admin`; statuses are `Active` and `Suspended`. New accounts default to `Teacher`. The legacy `User` enum case is not the default.
-- Fortify enables registration, email verification, profile updates, and password changes. Public password reset, 2FA, and passkeys are not enabled merely because supporting views or settings exist.
-- Direct registration marks the new teacher's email verified. Invitation and externally provisioned account flows have their own verification/password requirements; inspect their actions before changing them.
+- `User` uses soft deletes and does not implement `MustVerifyEmail`. Roles are `User`, `Teacher`, and `Admin`; statuses are `Active` and `Suspended`. New accounts default to `Teacher`. The legacy `User` enum case is not the default.
+- Fortify enables registration, profile updates, and password changes. Email verification and public email-based password reset are disabled because mail delivery is unavailable. 2FA and passkeys are not enabled merely because supporting views or settings exist.
+- Public registration and administrator-created accounts work immediately without verifying email. Existing null email verification timestamps do not block classroom access or saved-tool writes. Preserve historical/provider verification metadata; do not populate timestamps merely to bypass access checks. Externally provisioned temporary-password accounts still require their password change.
 - Profile editing changes the name only. Submitting a different email is rejected; the existing email and verification timestamp are preserved. A request may omit the email or send the current one.
 - Google is the configured social provider. OAuth handling is in `Http/Controllers/General/Auth` and `Actions/General/AuthenticateSocialUser`.
-- Admin invitations use `Services/General/TeacherInvitationService`, the `General/Auth/TeacherInvitationController`, and `Notifications/General/TeacherInvitation`. The invitation uses the password broker and is distinct from an enabled public forgot-password feature.
-- `active`, `password.changed`, `teacher`, and `admin` middleware aliases retain their existing behavior. Teacher resources also use policies; role checks alone are insufficient.
+- Administrators create teachers with a confirmed password through `Admin/TeacherController`; no invitation is sent. Account editing supports an optional confirmed replacement password, invalidates existing sessions/remember tokens and password setup tokens, and sends no mail. Blank password fields preserve the existing password. The legacy invitation-send endpoint redirects to account editing; previously issued valid setup links still work without a verification email.
+- `User::canUseTeacherWorkspace()` grants the Teacher and Admin roles access to the personal teaching workspace. `isTeacher()` remains an exact role check for account administration and legacy setup links. The `teacher` middleware and resource policies use the workspace capability; `admin` remains administrator-only. Active-account, password-change, ownership, and quota checks still apply. Email verification is not an authorization condition.
 - Tool login/signup handoffs share `Site/ToolAuthRedirectController`. `config/site/tools.php` maps supported tool URL segments to named destinations. The destination comes from the route default, never a user-supplied redirect URL. Both successful login and registration consume the intended destination through General response classes.
 
 ## Teacher workspace and classrooms
 
-The teacher dashboard opens on `overview`. It shows classroom/student counts, saved-resource counts across six types, the three most recently updated classrooms, and six recent works ordered across those resource types. Queries exclude other owners and soft-deleted records. An empty or unsupported section falls back to the teacher overview, or competitions for an administrator.
+The teacher dashboard opens on `overview` for both teachers and administrators. It shows classroom/student counts, saved-resource counts across six types, the three most recently updated classrooms, and six recent works ordered across those resource types. Queries exclude other owners and soft-deleted records. An empty or unsupported section falls back to the overview. Administrators retain their Admin role and default login destination at `admin.dashboard`; explicit intended destinations such as classrooms take precedence. Navigation exposes both workspaces to administrators, and personal dashboard/resource pages consistently use the teacher layout.
 
 Resource sections are `competitions`, `links`, `qr`, `certificates`, and `boards`, with search, sorting, and twelve items per page. Typing challenges use their own `teacher.typing.*` pages. `config/teacher/dashboard.php` owns these presentation sizes. Query assembly belongs to `Services/Teacher/DashboardService`.
 
@@ -65,7 +65,7 @@ Saved resources open through tool query parameters: `competition`, `qr`, `certif
 - A teacher owns classrooms and students. `classroom_student` is a many-to-many association that also carries `teacher_id`; a student may belong to multiple classrooms owned by the same teacher.
 - Removing a classroom association does not delete the student. Restoring and attaching records must respect ownership and classroom limits.
 - `StudentImportService` imports the first column of CSV or the first XLSX sheet, recognizes the optional name header, checks UTF-8 and name length, and rejects spreadsheet formulas. It creates students and associations transactionally; names are not used to merge existing students.
-- Imports accept CSV/XLSX up to 2048 KiB and cannot exceed the classroom's total capacity. Classroom detail pages paginate students in groups of 30.
+- Imports accept CSV/XLSX up to 2048 KiB and cannot exceed 60 active students per classroom, including existing students. Manual additions, attachments, and student restoration enforce the same capacity for teachers and administrators. At capacity, classroom pages explain the limit and disable manual-add/import controls; removing a student makes room again. Classroom detail pages paginate students in groups of 30.
 - `ClassroomRosterService` authorizes access and orders names by name then ID. The existing roster endpoint is `teacher.classrooms.roster`.
 - The shared workspace drawer uses `components.site.teacher-workspace-drawer` and `resources/js/common/teacher-workspace.js`. Preserve `workspace:classroom-selected` and `workspace:works-opened` events when changing either side.
 
@@ -85,7 +85,7 @@ QR resources support static/dynamic modes and URL/text/Wi-Fi content. Shared pay
 
 `POST /tools/qr/render` provides public previews. Dynamic scans use `/q/{public_code}` with status, expiry, and scan statistics. A previously selected template remains recoverable even if inactive or soft-deleted. The QR browser draft key is `muallem-qr-draft-v1`.
 
-`Services/Teacher/ShortLinkService` owns destinations, slugs, expiry, status, QR design, and version conflicts. `/short/{slug}` is the public redirect; `/dashboard/links/{shortLink}` is the owner's detail page. Creation, updates, and QR operations require verified email. Daily stats and total/unique visits are separate from global operational metrics.
+`Services/Teacher/ShortLinkService` owns destinations, slugs, expiry, status, QR design, and version conflicts. `/short/{slug}` is the public redirect; `/dashboard/links/{shortLink}` is the owner's detail page. Creation, updates, and QR operations require an active teacher/administrator account and ownership where applicable. Daily stats and total/unique visits are separate from global operational metrics.
 
 ### Certificates
 
@@ -145,7 +145,7 @@ A previous database inspection found a `typing_passages` table without a matchin
 
 ## Administration, SEO, metrics, and integrations
 
-Admin pages cover users/teachers, invitations, advertisements, QR/certificate templates, typing curriculum, API clients, operational analytics, homepage FAQs, the privacy policy, footer links, SEO, and audit history. `Services/Admin/AdminAuditService` records actions and before/after context.
+Admin pages cover users/teachers, password management, advertisements, QR/certificate templates, typing curriculum, API clients, operational analytics, homepage FAQs, the privacy policy, footer links, SEO, and audit history. `Services/Admin/AdminAuditService` records actions and before/after context.
 
 Homepage FAQs live in `faqs`. The schema and data migrations import all 14 original questions without changing their Arabic text. Admin CRUD validates question/answer lengths, display order, and visibility and records changes through `AdminAuditService`. The public homepage reads active rows ordered by `sort_order`, then ID, without a content cache; answers are escaped plain text with preserved line breaks. Deleting a question is permanent, and an empty table shows an empty state without repopulating defaults. The optional `FaqSeeder` only initializes an empty table when explicitly run.
 
@@ -167,6 +167,10 @@ The external API is `POST /api/v1/users`, protected by Sanctum, trusted-client m
 
 `components/site` contains the shared header/footer, tool branding, tool header, advertisements, workspace drawer, certificate recipients/dialogs, and typing hand guide. Teacher names/navigation are in `components/teacher`; generic panel navigation and social authentication are in `components/general`.
 
+The homepage uses `components/site/tool-card` for eight directory entries, with decorative previews in `tool-card-preview` and inline SVG icons in `tool-card-icon`. `صفوفي` is the first entry for guests and signed-in visitors, participates in search and the productivity filter, and links to `teacher.classrooms.index`. The existing authentication middleware saves that intended destination for guests, so successful login returns them to their classrooms; signed-in teachers and administrators open their personal workspace directly. Existing account and ownership checks still apply. The wheel, QR, and certificate previews reuse existing public artwork; the other previews are static HTML/SVG. Cards use local RB fonts as a fallback and keep their accessible titles, named destinations, and directory search/filter hooks. Preview content is hidden from assistive technology and has no independent controls; hover motion respects reduced-motion preferences.
+
+Tool configurations expose policy-based `canSave` to their JavaScript clients. The legacy `verified` flag remains informational; it must not gate saving. Legacy verification URLs in tool configuration are null.
+
 `resources/js/app.js` loads modules conditionally from DOM IDs/data attributes. Preserve these hooks when moving views. CSS remains in `resources/css`; JavaScript remains organized by tool. Local RB fonts and SVG icons are used in workspaces; shared templates also include existing external font/icon/analytics assets. Edit sources, then rebuild with Vite; `public/build` contains generated assets.
 
 ## Verification and operations
@@ -178,8 +182,9 @@ See README for normal commands. `phpunit.xml` isolates tests with SQLite `:memor
 | Architecture/configuration | `ApplicationStructureTest`, `RateLimitingTest`, `ToolAuthenticationRedirectTest` |
 | Home/shared layouts/tools | `HomePageTest`, `AdminFaqTest`, `PrivacyPolicyTest`, `ToolPageHeaderTest`, relevant `*ToolExperienceTest` |
 | Teacher workspace/wheel | `DashboardTest`, `CompetitionTest`, `UserResourceDetailsTest`, `WheelDataNormalizationTest`, `RetiredNameListsTest` |
+| Administrator teaching access | `AdminTeacherWorkspaceTest`, `DashboardTest` |
 | Classrooms/imports | `TeacherManagementTest`, `TeacherImportTest`, `PhaseOneWorkspaceTest` |
-| Accounts | `AuthenticationTest`, `SocialAuthenticationTest`, `TeacherInvitationTest`, `WheelAuthenticationTest`, `SmartBoardAuthenticationTest` |
+| Accounts | `EmailIndependentAccountsTest`, `AuthenticationTest`, `SocialAuthenticationTest`, `TeacherInvitationTest`, `WheelAuthenticationTest`, `SmartBoardAuthenticationTest` |
 | Saved tools | `QrCodeTest`, `CertificateTest`, `ShortLinkTest`, `SmartBoardTest`, `SmartBoardSessionTest` |
 | Typing | `TypingChallengeTest`, `TypingCourseMigrationTest`, `AdminTypingLessonTest` |
 | Admin/API/SEO | `Admin*Test`, `AdvertisingSeoTest`, `TrustedUserApiTest`, `SearchEngineIndexingTest` |
@@ -196,6 +201,7 @@ Build Vite before generating HTML browser fixtures from Feature tests:
 | `certificate-browser.test.js` | `CertificateToolExperienceTest` | `CERTIFICATE_BROWSER_FIXTURES=1` |
 | `short-link-browser.test.js` | `ShortUrlToolExperienceTest` | `SHORT_LINK_BROWSER_FIXTURES=1` |
 | `admin-panel-browser.test.js` | `AdminTest` | `ADMIN_BROWSER_FIXTURES=1` |
+| `email-independent-accounts-browser.test.js` | `EmailIndependentAccountsTest`, `AdminTest`, `ShortUrlToolExperienceTest` | `EMAIL_INDEPENDENT_BROWSER_FIXTURES=1`, `ADMIN_BROWSER_FIXTURES=1`, `SHORT_LINK_BROWSER_FIXTURES=1` |
 
 Run scripts with `node --test tests/js/<script>`. Typing and teacher-panel browser scripts start isolated PHP servers/SQLite fixtures themselves. Recorder browser tests use synthetic capture tracks instead of user devices. Outputs belong under `storage/framework/testing`. HTML-fixture browser tests may mock API responses; Feature tests exercise the real server behavior. Do not describe historical browser checks as tests run for a new change.
 

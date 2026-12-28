@@ -130,15 +130,15 @@ test('a saved qr can be reopened in the editor by its owner', function () {
         ->and($response->viewData('qrConfig')['usage']['savedQrCodes'])->toBe(1);
 });
 
-test('an unverified user sees the dynamic qr verification requirement', function () {
+test('an unverified teacher can save dynamic qr codes', function () {
     $user = User::factory()->unverified()->create();
 
     $this->actingAs($user)
         ->get(route('tools.qr'))
         ->assertSuccessful()
-        ->assertSee('id="qrDynamicVerificationPrompt"', false)
-        ->assertSee('فعّل بريدك لتتمكن من حفظ الرابط الديناميكي وتفعيله.')
-        ->assertSee(route('verification.notice'), false)
+        ->assertDontSee('id="qrDynamicAccessPrompt"', false)
+        ->assertDontSee('فعّل بريدك')
+        ->assertViewHas('qrConfig', fn (array $config): bool => $config['canSave'] && $config['routes']['verification'] === null)
         ->assertDontSee('id="qrDynamicAccountPrompt"', false);
 });
 
@@ -195,7 +195,7 @@ test('the qr client keeps the draft through registration and supports both downl
         ->toContain('showDynamicLockedPreview')
         ->toContain('data-qr-register-link')
         ->toContain('سجّل الدخول لإنشاء الرمز')
-        ->toContain('فعّل بريدك للمتابعة')
+        ->not->toContain('فعّل بريدك للمتابعة')
         ->toContain('احفظ وفعّل الرمز')
         ->not->toContain('افتح النشاط');
 });

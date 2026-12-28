@@ -214,12 +214,12 @@ if (qrForm) {
   function updatePrimaryAction() {
     const dynamic = currentMode() === "dynamic";
     const requiresAccount = dynamic && !config.authenticated;
-    const requiresVerification = dynamic && config.authenticated && !config.verified;
-    const requiresSave = dynamic && config.verified && dynamicChangesNeedSave();
+    const requiresSaveAccess = dynamic && config.authenticated && !config.canSave;
+    const requiresSave = dynamic && config.canSave && dynamicChangesNeedSave();
     const action = requiresAccount
       ? { full: "سجّل الدخول لإنشاء الرمز", short: "دخول للتفعيل", icon: "fa-right-to-bracket" }
-      : requiresVerification
-        ? { full: "فعّل بريدك للمتابعة", short: "تفعيل البريد", icon: "fa-envelope-circle-check" }
+      : requiresSaveAccess
+        ? { full: "الحفظ غير متاح لهذا الحساب", short: "الحفظ غير متاح", icon: "fa-lock" }
         : requiresSave
           ? { full: "احفظ وفعّل الرمز", short: "حفظ وتفعيل", icon: "fa-floppy-disk" }
           : { full: "تنزيل ومشاركة", short: "تنزيل", icon: "fa-download" };
@@ -235,7 +235,7 @@ if (qrForm) {
       button.setAttribute("aria-label", action.full);
     });
 
-    const hideSaveButton = requiresAccount || requiresVerification;
+    const hideSaveButton = requiresAccount || requiresSaveAccess;
     saveButton.classList.toggle("hidden", hideSaveButton);
     saveButton.classList.toggle("inline-flex", !hideSaveButton);
   }
@@ -650,7 +650,7 @@ if (qrForm) {
     window.clearTimeout(renderTimer);
     if (currentMode() === "dynamic" && !currentQrCode) {
       showDynamicLockedPreview();
-      setStatus(config.authenticated && config.verified
+      setStatus(config.authenticated && config.canSave
         ? "احفظ الرمز لتفعيل رابطه الديناميكي ثم تنزيله."
         : "يلزم حساب مجاني لتفعيل QR الديناميكي.");
       return;
@@ -800,9 +800,9 @@ if (qrForm) {
       return;
     }
 
-    if (!config.verified) {
-      persistDraft(true);
-      window.location.href = config.routes.verification;
+    if (!config.canSave) {
+      persistDraft();
+      setStatus("الحفظ متاح لحساب معلم أو مدير نشط.", "error");
       return;
     }
 
@@ -826,9 +826,9 @@ if (qrForm) {
       return;
     }
 
-    if (state.mode === "dynamic" && !config.verified) {
-      persistDraft(true);
-      window.location.href = config.routes.verification;
+    if (state.mode === "dynamic" && !config.canSave) {
+      persistDraft();
+      setStatus("الحفظ متاح لحساب معلم أو مدير نشط.", "error");
       return;
     }
 
@@ -988,7 +988,7 @@ if (qrForm) {
       showEmptyPreview();
     }
 
-    if (draft?.pendingSave && config.authenticated && config.verified && !currentQrCode) {
+    if (draft?.pendingSave && config.authenticated && config.canSave && !currentQrCode) {
       if (qrCodeLimitReached()) {
         setStatus(qrCodeLimitMessage(), "error");
       } else {

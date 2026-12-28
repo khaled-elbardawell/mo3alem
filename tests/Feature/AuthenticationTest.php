@@ -21,7 +21,7 @@ test('a guest may register without email verification', function () {
 
     $response->assertRedirect(route('dashboard'));
     $this->assertAuthenticatedAs($user);
-    expect($user->hasVerifiedEmail())->toBeTrue();
+    expect($user->hasVerifiedEmail())->toBeFalse();
     Notification::assertNotSentTo($user, VerifyEmail::class);
 });
 

@@ -44,6 +44,7 @@ class CertificateToolController extends Controller
             'draftScope' => $request->user()?->id ?? 'guest',
             'authenticated' => (bool) $request->user(),
             'verified' => $request->user()?->hasVerifiedEmail() ?? false,
+            'canSave' => Gate::allows('create', Certificate::class),
             'limits' => [
                 'savedCertificates' => (int) config('teacher.resource_limits.certificates', 5),
             ],
@@ -61,7 +62,7 @@ class CertificateToolController extends Controller
                 'login' => route('tools.certificates.auth', 'login'),
                 'register' => route('tools.certificates.auth', 'register'),
                 'dashboard' => $request->user() ? route('dashboard', ['section' => 'certificates']) : null,
-                'verification' => $request->user() ? route('verification.notice') : null,
+                'verification' => null,
                 'classrooms' => $canImportClassroom ? route('teacher.classrooms.index') : null,
                 'classroomRoster' => $canImportClassroom ? route('teacher.classrooms.roster', ['classroom' => '__CLASSROOM__']) : null,
             ],

@@ -1,4 +1,4 @@
-@extends(auth()->user()->isAdmin() ? 'admin.layouts.admin' : 'teacher.layouts.teacher')
+@extends('teacher.layouts.teacher')
 
 @section('title', $competition->title)
 

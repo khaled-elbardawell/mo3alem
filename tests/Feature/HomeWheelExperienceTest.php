@@ -154,12 +154,12 @@ test('guest saving explains local drafts before offering account sign in', funct
         ->assertSee('متابعة بدون حساب');
 });
 
-test('teachers without verified email can use the wheel and see how to enable saving', function () {
+test('teachers without verified email can save wheel competitions', function () {
     $this->actingAs(User::factory()->unverified()->create())
         ->get(route('tools.wheel'))->assertSuccessful()
-        ->assertSee('فعّل بريدك لحفظ المسابقات')
-        ->assertSee(route('verification.notice'), false)
-        ->assertSee('id="saveCurrentSessionBtn" disabled', false)
+        ->assertDontSee('فعّل بريدك لحفظ المسابقات')
+        ->assertViewHas('wheelConfig', fn (array $config): bool => $config['canSave'] && ! $config['verified'])
+        ->assertDontSee('id="saveCurrentSessionBtn" disabled', false)
         ->assertSee('id="quickNameInput"', false)
         ->assertDontSee('id="guestSaveDialog"', false);
 });

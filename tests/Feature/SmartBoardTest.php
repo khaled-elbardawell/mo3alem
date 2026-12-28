@@ -71,14 +71,14 @@ test('stale updates return the latest board for conflict recovery', function () 
         ->assertJsonPath('data.version', 3)->assertJsonPath('data.state.schemaVersion', 1);
 });
 
-test('smart boards enforce ownership verification and state limits', function () {
+test('smart boards allow unverified owners and enforce ownership and state limits', function () {
     $owner = User::factory()->create();
     $intruder = User::factory()->create();
     $board = SmartBoard::factory()->for($owner)->create();
 
     $this->actingAs($intruder)->getJson(route('smart-boards.show', $board))->assertForbidden();
     $this->actingAs(User::factory()->unverified()->create())
-        ->postJson(route('smart-boards.store'), smartBoardPayload())->assertForbidden();
+        ->postJson(route('smart-boards.store'), smartBoardPayload())->assertCreated();
 
     $invalid = smartBoardPayload();
     $invalid['state']['widgets'] = array_fill(0, 41, $invalid['state']['widgets'][0]);

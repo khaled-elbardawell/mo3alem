@@ -21,6 +21,8 @@ Read `PROJECT_CONTEXT.md` before project work and `README.md` for setup and the 
 - Use `teacher.resource_limits.*` for saved-resource quotas and `general.rate_limits.*` for request budgets. Keep corresponding UI configuration and tests consistent.
 - Use the shared `Site/ToolAuthRedirectController` and `site.tools.auth_redirects` for tool authentication handoffs.
 - Never make private QR logos, certificate backgrounds, or smart-board assets public to simplify a view.
+- Teachers and administrators share personal teaching capabilities through `User::canUseTeacherWorkspace()`. Keep `isTeacher()` as an exact role check for account management/legacy setup links. Administrator teaching access must still enforce ownership, account state, and resource quotas; never add a blanket administrator bypass to teacher resource policies. Personal resource pages use the teacher layout, while administration remains separate.
+- Email verification and invitation delivery are disabled. New teacher accounts use an administrator-supplied confirmed password; existing accounts with unverified email remain usable. Use policies and the tool configuration `canSave` flag for save authorization, never the informational email verification flag. Preserve ownership, suspension, and temporary-password requirements.
 - Write source comments, PHPDoc, and developer documentation in English. Keep Arabic product copy, validation messages, and RTL behavior unchanged unless requested.
 
 ## Verification and documentation

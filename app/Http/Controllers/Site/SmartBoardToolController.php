@@ -28,6 +28,7 @@ class SmartBoardToolController extends Controller
         $smartBoardConfig = [
             'authenticated' => (bool) $request->user(),
             'verified' => $request->user()?->hasVerifiedEmail() ?? false,
+            'canSave' => Gate::allows('create', SmartBoard::class),
             'board' => $smartBoard?->only(['id', 'title', 'state', 'version']),
             'limits' => [
                 'boards' => (int) config('teacher.resource_limits.smart_boards', 20),

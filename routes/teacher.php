@@ -41,21 +41,17 @@ Route::middleware(['auth', 'active', 'password.changed'])->group(function (): vo
         ->only(['index', 'show', 'update', 'destroy']);
 
     Route::post('/short-links', [ShortLinkController::class, 'store'])
-        ->middleware(['verified', 'throttle:short-link-creation'])
+        ->middleware('throttle:short-link-creation')
         ->name('short-links.store');
     Route::get('/short-links/{shortLink}/qr', ShortLinkQrController::class)
-        ->middleware('verified')
         ->name('short-links.qr');
     Route::patch('/short-links/{shortLink}/qr-design', ShortLinkQrDesignController::class)
-        ->middleware('verified')
         ->name('short-links.qr-design.update');
     Route::patch('/short-links/{shortLink}/slug', [ShortLinkController::class, 'updateSlug'])
-        ->middleware('verified')
         ->name('short-links.slug.update');
     Route::resource('short-links', ShortLinkController::class)
         ->parameters(['short-links' => 'shortLink'])
-        ->only(['update', 'destroy'])
-        ->middleware('verified');
+        ->only(['update', 'destroy']);
 
     Route::post('/certificates', [CertificateController::class, 'store'])
         ->middleware('throttle:certificate-creation')

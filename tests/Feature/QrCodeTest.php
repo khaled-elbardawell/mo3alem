@@ -119,7 +119,7 @@ test('a verified user can save update and delete an encrypted qr design', functi
     $this->assertSoftDeleted($qrCode);
 });
 
-test('qr writes require a verified owner', function () {
+test('qr writes do not require email verification and enforce ownership', function () {
     $unverified = User::factory()->unverified()->create();
     $owner = User::factory()->create();
     $intruder = User::factory()->create();
@@ -127,7 +127,7 @@ test('qr writes require a verified owner', function () {
 
     $this->actingAs($unverified)
         ->postJson(route('qr-codes.store'), qrPayload())
-        ->assertForbidden();
+        ->assertCreated();
 
     $this->actingAs($intruder)
         ->getJson(route('qr-codes.show', $qrCode))

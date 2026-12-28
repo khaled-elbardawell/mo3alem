@@ -164,14 +164,14 @@
                                         </div>
                                     </div>
                                 @else
-                                    @unless (auth()->user()->hasVerifiedEmail())
+                                    @unless ($qrConfig['canSave'])
                                         <div class="grid gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3"
-                                            id="qrDynamicVerificationPrompt">
+                                            id="qrDynamicAccessPrompt">
                                             <p class="text-xs font-black leading-5 text-amber-900"><i
                                                     class="fa-solid fa-envelope-circle-check ml-1" aria-hidden="true"></i>
-                                                فعّل بريدك لتتمكن من حفظ الرابط الديناميكي وتفعيله.</p>
+                                                حفظ الرابط الديناميكي متاح لحساب معلم أو مدير نشط.</p>
                                             <a class="inline-flex min-h-10 items-center justify-center rounded-xl bg-amber-700 px-3 text-sm font-black text-white hover:bg-amber-800"
-                                                href="{{ route('verification.notice') }}">تفعيل البريد للمتابعة</a>
+                                                href="{{ route('profile.edit') }}">حسابي</a>
                                         </div>
                                     @endunless
                                 @endguest
@@ -408,7 +408,7 @@
                                                 الدخول</a>
                                         </div>
                                     @else
-                                        @if (auth()->user()->hasVerifiedEmail())
+                                        @if ($qrConfig['canSave'])
                                             <div class="grid gap-2">
                                                 <h3 class="text-xl font-black text-slate-900">احفظ الرمز لتفعيل رابطه</h3>
                                                 <p class="text-sm font-bold leading-6 text-slate-600">بعد الحفظ ستظهر
@@ -420,12 +420,11 @@
                                                     aria-hidden="true"></i> حفظ وتفعيل الرمز</button>
                                         @else
                                             <div class="grid gap-2">
-                                                <h3 class="text-xl font-black text-slate-900">فعّل بريدك للمتابعة</h3>
-                                                <p class="text-sm font-bold leading-6 text-slate-600">يجب تفعيل البريد قبل
-                                                    حفظ الرابط الديناميكي.</p>
+                                                <h3 class="text-xl font-black text-slate-900">الحفظ غير متاح لهذا الحساب</h3>
+                                                <p class="text-sm font-bold leading-6 text-slate-600">حفظ الرابط الديناميكي متاح لحساب معلم أو مدير نشط.</p>
                                             </div>
                                             <a class="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-amber-700 px-4 text-sm font-black text-white hover:bg-amber-800"
-                                                href="{{ route('verification.notice') }}">تفعيل البريد</a>
+                                                href="{{ route('profile.edit') }}">حسابي</a>
                                         @endif
                                     @endguest
                                 </div>

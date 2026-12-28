@@ -459,7 +459,7 @@ async function setupBoard(root) {
       }
     }, 350);
 
-    if (config.authenticated && config.verified && boardId) {
+    if (config.authenticated && config.canSave && boardId) {
       clearTimeout(saveTimer);
       saveTimer = window.setTimeout(saveBoard, 1500);
     }
@@ -1194,7 +1194,7 @@ async function setupBoard(root) {
       elements.libraryContent.innerHTML = `<div class="smart-board-auth-prompt"><i class="fa-solid fa-cloud"></i><h3>احفظ سبورتك على كل أجهزتك</h3><p>المسودة محفوظة على هذا الجهاز. سجّل الدخول لحفظها في حسابك.</p><a href="${escapeHtml(config.routes.login)}">تسجيل الدخول</a><a class="secondary" href="${escapeHtml(config.routes.register)}">إنشاء حساب</a></div>`;
       return elements.libraryDialog.showModal();
     }
-    if (!config.verified) return notify("فعّل بريدك الإلكتروني قبل الحفظ السحابي.", true);
+    if (!config.canSave) return notify("الحفظ متاح لحساب معلم أو مدير نشط.", true);
     clearTimeout(saveTimer);
     elements.status.textContent = "جارٍ الحفظ على حسابك…";
 

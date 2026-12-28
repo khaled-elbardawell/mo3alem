@@ -41,6 +41,7 @@ class QrToolController extends Controller
         $qrConfig = [
             'authenticated' => (bool) $request->user(),
             'verified' => $request->user()?->hasVerifiedEmail() ?? false,
+            'canSave' => Gate::allows('create', QrCode::class),
             'limits' => [
                 'savedQrCodes' => (int) config('teacher.resource_limits.qr_codes', 5),
             ],
@@ -59,7 +60,7 @@ class QrToolController extends Controller
                 'login' => route('tools.qr.auth', 'login'),
                 'register' => route('tools.qr.auth', 'register'),
                 'dashboard' => $request->user() ? route('dashboard', ['section' => 'qr']) : null,
-                'verification' => $request->user() ? route('verification.notice') : null,
+                'verification' => null,
             ],
             'csrfToken' => csrf_token(),
         ];

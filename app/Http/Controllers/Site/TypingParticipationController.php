@@ -66,7 +66,7 @@ class TypingParticipationController extends Controller
 
     private function available(TypingChallenge $challenge): TypingChallenge
     {
-        abort_unless($challenge->teacher?->isActive() && $challenge->teacher?->isTeacher(), 404);
+        abort_unless($challenge->teacher?->isActive() && $challenge->teacher?->canUseTeacherWorkspace(), 404);
 
         return $this->challenges->synchronize($challenge);
     }

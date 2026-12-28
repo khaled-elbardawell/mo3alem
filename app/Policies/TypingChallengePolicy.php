@@ -9,12 +9,12 @@ class TypingChallengePolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->isTeacher() && $user->isActive();
+        return $user->canUseTeacherWorkspace() && $user->isActive();
     }
 
     public function create(User $user): bool
     {
-        return $this->viewAny($user) && $user->hasVerifiedEmail();
+        return $this->viewAny($user);
     }
 
     public function view(User $user, TypingChallenge $typingChallenge): bool

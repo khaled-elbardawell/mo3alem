@@ -12,7 +12,7 @@ class ClassroomPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->isTeacher() && $user->isActive();
+        return $user->canUseTeacherWorkspace() && $user->isActive();
     }
 
     /**
@@ -28,7 +28,7 @@ class ClassroomPolicy
      */
     public function create(User $user): bool
     {
-        return $this->viewAny($user) && $user->hasVerifiedEmail();
+        return $this->viewAny($user);
     }
 
     /**

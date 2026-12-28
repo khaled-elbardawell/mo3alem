@@ -13,8 +13,8 @@
                 <details class="group relative">
                     <summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl border border-violet-200 bg-white px-4 font-black text-violet-800 [&::-webkit-details-marker]:hidden"><i class="fa-regular fa-user" aria-hidden="true"></i><span class="max-w-36 truncate">{{ auth()->user()->name }}</span><i class="fa-solid fa-chevron-down text-xs group-open:rotate-180" aria-hidden="true"></i></summary>
                     <div class="absolute top-[calc(100%+8px)] left-0 grid min-w-52 gap-1 rounded-xl border border-violet-100 bg-white p-2 text-sm font-bold shadow-xl">
-                        @if(auth()->user()->isTeacher())<a class="rounded-lg px-3 py-2 hover:bg-violet-50" href="{{ route('dashboard') }}">لوحة المعلم</a><a class="rounded-lg px-3 py-2 hover:bg-violet-50" href="{{ route('teacher.classrooms.index') }}">صفوفي وطلابي</a>@endif
-                        @if(auth()->user()->isAdmin())<a class="rounded-lg px-3 py-2 hover:bg-violet-50" href="{{ route('admin.dashboard') }}">إدارة الموقع</a>@endif
+                        @if(auth()->user()->canUseTeacherWorkspace())<a class="rounded-lg px-3 py-2 hover:bg-violet-50" href="{{ route('dashboard') }}">لوحة المعلم</a><a class="rounded-lg px-3 py-2 hover:bg-violet-50" href="{{ route('teacher.classrooms.index') }}">صفوفي وطلابي</a>@endif
+                        @if(auth()->user()->isAdmin())<a class="rounded-lg px-3 py-2 hover:bg-violet-50" href="{{ route('admin.dashboard') }}">لوحة الإدارة</a>@endif
                         <a class="rounded-lg px-3 py-2 hover:bg-violet-50" href="{{ route('profile.edit') }}">حسابي</a>
                         <form method="POST" action="{{ route('logout') }}">@csrf<button class="w-full rounded-lg px-3 py-2 text-right text-red-700 hover:bg-red-50" type="submit">تسجيل الخروج</button></form>
                     </div>
@@ -32,8 +32,8 @@
         <a class="rounded-xl px-4 py-3 font-black hover:bg-violet-50" href="{{ route('home') }}#faq">الأسئلة الشائعة</a>
         <div class="mt-2 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 text-center text-sm font-black">
             @auth
-                @if(auth()->user()->isTeacher())<a class="rounded-xl bg-violet-700 px-3 py-3 text-white" href="{{ route('dashboard') }}">لوحة المعلم</a>@endif
-                @if(auth()->user()->isAdmin())<a class="rounded-xl bg-violet-700 px-3 py-3 text-white" href="{{ route('admin.dashboard') }}">إدارة الموقع</a>@endif
+                @if(auth()->user()->canUseTeacherWorkspace())<a class="rounded-xl bg-violet-700 px-3 py-3 text-white" href="{{ route('dashboard') }}">لوحة المعلم</a>@endif
+                @if(auth()->user()->isAdmin())<a class="rounded-xl bg-violet-700 px-3 py-3 text-white" href="{{ route('admin.dashboard') }}">لوحة الإدارة</a>@endif
                 <a class="rounded-xl border border-violet-200 px-3 py-3 text-violet-800" href="{{ route('profile.edit') }}">حسابي</a>
                 <form class="col-span-2" method="POST" action="{{ route('logout') }}">@csrf<button class="min-h-11 w-full rounded-xl bg-red-50 px-3 py-2 text-red-700" type="submit">تسجيل الخروج</button></form>
             @else

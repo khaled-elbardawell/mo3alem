@@ -7,6 +7,7 @@ use App\Enums\General\UserStatus;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class UserUpdateRequest extends FormRequest
 {
@@ -27,6 +28,7 @@ class UserUpdateRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'password' => ['nullable', 'string', Password::default(), 'confirmed'],
             'email' => [
                 'required',
                 'email',

@@ -992,9 +992,9 @@ if (certificateConfigElement) {
       guestDialog.showModal();
       return;
     }
-    if (!config.verified) {
-      persistDraft(true);
-      window.location.href = config.routes.verification;
+    if (!config.canSave) {
+      persistDraft();
+      setSaveIndicator("الحفظ متاح لحساب معلم أو مدير نشط.", "error");
       return;
     }
 
@@ -1330,7 +1330,7 @@ if (certificateConfigElement) {
     if (currentCertificate && !useDraft) setSaveIndicator("تم تحميل النسخة المحفوظة", "success");
     else if (useDraft) setSaveIndicator("تم استرجاع مسودتك الأخيرة", "success");
 
-    if (certificateDraft?.pendingSave && config.authenticated && config.verified && !currentCertificate) {
+    if (certificateDraft?.pendingSave && config.authenticated && config.canSave && !currentCertificate) {
       if (certificateLimitReached()) {
         setSaveIndicator(certificateLimitMessage(), "error");
       } else {

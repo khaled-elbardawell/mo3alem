@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\General\UserRole;
 use App\Models\Classroom;
 use App\Models\Student;
 use App\Models\TypingAttempt;
@@ -22,9 +23,9 @@ function courseDevice(TypingParticipant $participant): void
     session()->put('typing_participants.'.$participant->typing_challenge_id, $participant->id);
     $participant->update(['session_hash' => hash('sha256', session()->getId())]);
 }
-function courseClass(int $count = 1): Classroom
+function courseClass(int $count = 1, UserRole $role = UserRole::Teacher): Classroom
 {
-    $classroom = Classroom::factory()->create();
+    $classroom = Classroom::factory()->for(User::factory()->state(['role' => $role]), 'teacher')->create();
     $students = Student::factory()->count($count)->create(['teacher_id' => $classroom->teacher_id]);
     $classroom->students()->attach($students->modelKeys(), ['teacher_id' => $classroom->teacher_id]);
 
@@ -232,8 +233,8 @@ test('student passwords and sessions are invalidated when a password is reissued
     $this->postJson(route('typing.play.join', $challenge->public_code), ['participant_id' => $participant->id, 'password' => $old])->assertUnprocessable();
 });
 
-test('classroom capacity is enforced for manual adds attachment imports and restore', function () {
-    $classroom = courseClass(59);
+test('classroom capacity is enforced for manual adds attachment imports and restore', function (UserRole $role) {
+    $classroom = courseClass(59, $role);
     $teacher = $classroom->teacher;
     $this->actingAs($teacher);
     $this->post(route('teacher.classrooms.students.store', $classroom), ['name' => 'الطالب الستون'])->assertRedirect();
@@ -247,16 +248,16 @@ test('classroom capacity is enforced for manual adds attachment imports and rest
     $this->post(route('teacher.classrooms.students.store', $classroom), ['name' => 'بديل'])->assertRedirect();
     $this->patchJson(route('teacher.students.restore', $student))->assertUnprocessable();
     expect($classroom->students()->count())->toBe(60)->and($student->fresh()->trashed())->toBeTrue();
-});
+})->with([UserRole::Teacher, UserRole::Admin]);
 
-test('imports are atomic when remaining classroom places are insufficient', function () {
-    $classroom = courseClass(59);
+test('imports are atomic when remaining classroom places are insufficient', function (UserRole $role) {
+    $classroom = courseClass(59, $role);
     $this->actingAs($classroom->teacher);
     $this->postJson(route('teacher.classrooms.import', $classroom), ['file' => UploadedFile::fake()->createWithContent('students.csv', "name\nOne\nTwo\n")])->assertUnprocessable();
     expect($classroom->students()->count())->toBe(59)->and($classroom->teacher->students()->count())->toBe(59);
     $this->post(route('teacher.classrooms.import', $classroom), ['file' => UploadedFile::fake()->createWithContent('students.csv', "name\nOne\n")])->assertRedirect();
     expect($classroom->students()->count())->toBe(60);
-});
+})->with([UserRole::Teacher, UserRole::Admin]);
 
 test('retired realtime routes and schema no longer exist', function () {
     expect(Schema::hasTable('typing_join_requests'))->toBeFalse();

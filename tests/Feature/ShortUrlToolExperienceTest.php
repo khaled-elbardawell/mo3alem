@@ -105,13 +105,14 @@ test('a verified user sees the creation form and its latest result', function ()
         ->assertDontSee('تفعيل الرابط فورًا');
 });
 
-test('unverified accounts see a focused verification prompt without a creation form', function () {
+test('unverified teachers can create short links without a verification prompt', function () {
     $this->actingAs(User::factory()->unverified()->create())
         ->get(route('tools.short-url'))
         ->assertSuccessful()
         ->assertSee('data-tool-brand', false)
-        ->assertSee(route('verification.notice'), false)
-        ->assertDontSee('data-short-link-create', false);
+        ->assertDontSee('فعّل بريدك')
+        ->assertSee('data-short-link-create', false)
+        ->assertSee('data-can-create="true"', false);
 });
 
 test('the focused short link tool only opens links belonging to the current user', function () {

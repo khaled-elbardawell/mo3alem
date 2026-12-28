@@ -4,7 +4,6 @@ if (directory) {
   const search = directory.querySelector("[data-tool-search]");
   const filters = [...directory.querySelectorAll("[data-tool-filter]")];
   const cards = [...directory.querySelectorAll("[data-tool-card]")];
-  const classroomCard = directory.querySelector("[data-classroom-card]");
   const count = directory.querySelector("[data-tool-count]");
   const empty = directory.querySelector("[data-tool-empty]");
   let category = "all";
@@ -28,7 +27,6 @@ if (directory) {
       if (matches) visible += 1;
     });
 
-    if (classroomCard) classroomCard.style.display = category === "all" && !query ? "" : "none";
     count.textContent = visible === 1
       ? "أداة واحدة متاحة"
       : visible === 2
