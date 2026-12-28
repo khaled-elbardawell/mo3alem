@@ -77,6 +77,12 @@ Route::prefix('admin')
             ->only(['index', 'create', 'store', 'edit', 'update']);
 
         Route::get('/analytics', Admin\AnalyticsController::class)->name('analytics');
+        Route::resource('faqs', Admin\FaqController::class)->except(['show']);
+        Route::get('/privacy-policy', [Admin\PrivacyPolicyController::class, 'edit'])->name('privacy-policy.edit');
+        Route::put('/privacy-policy', [Admin\PrivacyPolicyController::class, 'update'])->name('privacy-policy.update');
+        Route::post('/privacy-policy/preview', [Admin\PrivacyPolicyController::class, 'preview'])
+            ->middleware('throttle:60,1')
+            ->name('privacy-policy.preview');
         Route::get('/settings', [Admin\SiteSettingController::class, 'edit'])->name('settings.edit');
         Route::put('/settings/footer-links', [Admin\SiteSettingController::class, 'updateFooterLinks'])
             ->name('settings.footer-links.update');

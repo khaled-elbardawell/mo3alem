@@ -5,6 +5,7 @@ use App\Http\Controllers\Site\AdClickController;
 use App\Http\Controllers\Site\AdImpressionController;
 use App\Http\Controllers\Site\CertificateToolController;
 use App\Http\Controllers\Site\HomeController;
+use App\Http\Controllers\Site\PrivacyPolicyController;
 use App\Http\Controllers\Site\QrPreviewController;
 use App\Http\Controllers\Site\QrRedirectController;
 use App\Http\Controllers\Site\QrToolController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\Site\WheelController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/privacy-policy', PrivacyPolicyController::class)->name('privacy-policy');
 Route::get('/tools/wheel', WheelController::class)->name('tools.wheel');
 Route::get('/q/{qrCode:public_code}', QrRedirectController::class)
     ->withTrashed()

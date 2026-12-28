@@ -37,6 +37,7 @@
                     <a class="hover:text-white" href="{{ route('home') }}#tools">الأدوات</a>
                     <a class="hover:text-white" href="{{ route('home') }}#platforms">منصاتنا</a>
                     <a class="hover:text-white" href="{{ route('home') }}#faq">الأسئلة الشائعة</a>
+                    <a class="hover:text-white" href="{{ route('privacy-policy') }}">سياسة الخصوصية</a>
                     <a class="hover:text-white" href="https://cmp-tch.com" target="_blank"
                         rel="noopener noreferrer">معلم الحاسب</a>
                 </div>

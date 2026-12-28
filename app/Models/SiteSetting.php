@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['key', 'footer_links'])]
+#[Fillable(['key', 'footer_links', 'privacy_policy', 'privacy_policy_updated_at'])]
 class SiteSetting extends Model
 {
     /** @use HasFactory<SiteSettingFactory> */
@@ -23,6 +23,7 @@ class SiteSetting extends Model
     {
         return [
             'footer_links' => 'array',
+            'privacy_policy_updated_at' => 'datetime',
         ];
     }
 }

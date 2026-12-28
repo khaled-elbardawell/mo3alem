@@ -59,7 +59,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-D1cAvK02.css",
+    "file": "assets/app-BEY0m9oP.css",
     "name": "app",
     "names": [
       "app.css"
@@ -80,12 +80,13 @@
     "src": "resources/fonts/rb/RB-Regular.ttf"
   },
   "resources/js/app.js": {
-    "file": "assets/app-Sv7HXmvd.js",
+    "file": "assets/app-CLK_nUQB.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "dynamicImports": [
       "resources/js/teacher-panel.js",
+      "resources/js/common/markdown-editor.js",
       "resources/js/qr-tool.js",
       "resources/js/certificate-tool.js",
       "resources/js/short-links.js",
@@ -110,6 +111,12 @@
       "_classrooms-BUShYLrm.js",
       "_icons-BBPfmyxz.js"
     ]
+  },
+  "resources/js/common/markdown-editor.js": {
+    "file": "assets/markdown-editor-BWbJM-7v.js",
+    "name": "markdown-editor",
+    "src": "resources/js/common/markdown-editor.js",
+    "isDynamicEntry": true
   },
   "resources/js/common/teacher-workspace.js": {
     "file": "assets/teacher-workspace-Bh4rLxAL.js",
@@ -145,7 +152,7 @@
     ]
   },
   "resources/js/screen-recorder/index.js": {
-    "file": "assets/screen-recorder-CMRF8Z2a.js",
+    "file": "assets/screen-recorder-cuTrQUCY.js",
     "name": "screen-recorder",
     "src": "resources/js/screen-recorder/index.js",
     "isDynamicEntry": true,

@@ -44,7 +44,7 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390], 
         const page = await context.newPage();
         await page.setViewportSize({ width, height });
         try {
-            const paths = [320, 1366].includes(width) ? Object.keys(pages).filter(url => url !== "/") : ["/admin", "/admin/users", "/admin/analytics"];
+            const paths = [320, 1366].includes(width) ? Object.keys(pages).filter(url => url.startsWith("/admin")) : ["/admin", "/admin/users", "/admin/analytics"];
             for (const url of paths) {
                 await page.goto("http://localhost" + url);
                 await page.locator(".site-header").waitFor();
@@ -60,7 +60,7 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390], 
                 const navigation = width >= 1024 ? page.locator("aside nav") : page.locator("[data-admin-menu] nav");
                 if (width < 1024) await page.locator("[data-admin-menu] summary").click();
                 assert.equal(await navigation.locator('[aria-current="page"]').count(), 1, url);
-                assert.equal(await navigation.locator("a").count(), 11);
+                assert.equal(await navigation.locator("a").count(), 13);
                 if (width < 1024) await page.locator("[data-admin-menu] summary").click();
                 if ([390, 1366].includes(width) && ["/admin", "/admin/users", "/admin/analytics"].includes(url)) {
                     await page.screenshot({ path: path.join(artifacts, `${url.split("/").at(-1)}-${width}.png`), fullPage: true });
@@ -109,4 +109,72 @@ test("daily activity remains compact on mobile and expands on demand", async () 
     } finally { await page.close(); }
 });
 
-test("admin and FAQ pages have no JavaScript errors", () => { assert.deepEqual(errors, []); });
+test("privacy policy editor formats previews and submits the current content", async () => {
+    const page = await context.newPage();
+    await page.setViewportSize({ width: 390, height: 844 });
+    try {
+        await page.goto("http://localhost/admin/privacy-policy");
+        const editor = page.locator('[name="content"]');
+        await page.locator('[data-editor-action="bold"]').waitFor({ state: "visible" });
+        await editor.fill("بيانات الحساب");
+        await editor.evaluate(element => { element.focus(); element.setSelectionRange(7, 13); });
+        await page.locator('[data-editor-action="bold"]').click();
+        assert.equal(await editor.inputValue(), "بيانات **الحساب**");
+
+        let previewPayload;
+        await page.route("**/admin/privacy-policy/preview", async route => {
+            previewPayload = route.request().postDataJSON();
+            assert.ok(route.request().headers()["x-csrf-token"]);
+            await route.fulfill({ contentType: "application/json", body: JSON.stringify({ html: "<p>بيانات <strong>الحساب</strong></p>" }) });
+        });
+        await page.locator("[data-editor-preview-button]").click();
+        await page.locator("[data-editor-preview-panel]").waitFor({ state: "visible" });
+        assert.equal(previewPayload.content, "بيانات **الحساب**");
+        assert.equal(await page.locator("[data-editor-preview] strong").textContent(), "الحساب");
+        await page.screenshot({ path: path.join(artifacts, "privacy-editor-mobile.png"), fullPage: true });
+
+        await editor.fill("سياسة جديدة محفوظة");
+        assert.equal(await page.locator("[data-editor-preview-panel]").isVisible(), false);
+        const [saveRequest] = await Promise.all([
+            page.waitForRequest(request => request.method() === "POST" && new URL(request.url()).pathname === "/admin/privacy-policy"),
+            page.locator('[data-markdown-editor] button[type="submit"]').click(),
+        ]);
+        const saved = new URLSearchParams(saveRequest.postData());
+        assert.equal(saved.get("_method"), "PUT");
+        assert.equal(saved.get("content"), "سياسة جديدة محفوظة");
+    } finally { await page.close(); }
+});
+
+test("privacy preview errors preserve the unsaved text", async () => {
+    const page = await context.newPage();
+    try {
+        await page.goto("http://localhost/admin/privacy-policy");
+        await page.locator("[data-editor-preview-button]").waitFor({ state: "visible" });
+        await page.locator('[name="content"]').fill("نص لم يُحفظ بعد");
+        await page.route("**/admin/privacy-policy/preview", route => route.fulfill({
+            status: 422, contentType: "application/json",
+            body: JSON.stringify({ errors: { content: ["تحقق من محتوى السياسة."] } }),
+        }));
+        await page.locator("[data-editor-preview-button]").click();
+        await page.locator('[data-editor-status]').filter({ hasText: "تحقق من محتوى السياسة." }).waitFor();
+        assert.equal(await page.locator('[name="content"]').inputValue(), "نص لم يُحفظ بعد");
+        assert.equal(await page.locator("[data-editor-preview-panel]").isVisible(), false);
+        assert.equal(await page.locator('[data-markdown-editor] button[type="submit"]').isEnabled(), true);
+    } finally { await page.close(); }
+});
+
+test("the footer opens the seeded privacy policy on mobile", async () => {
+    const page = await context.newPage();
+    await page.setViewportSize({ width: 390, height: 844 });
+    try {
+        await page.goto("http://localhost/");
+        await page.locator('#footer a[href$="/privacy-policy"]').click();
+        await page.waitForURL("**/privacy-policy");
+        assert.equal(await page.locator("h1").textContent(), "سياسة الخصوصية");
+        assert.ok((await page.locator("[data-privacy-policy-content]").textContent()).includes("بيانات الحساب"));
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        await page.screenshot({ path: path.join(artifacts, "privacy-policy-mobile.png"), fullPage: true });
+    } finally { await page.close(); }
+});
+
+test("admin and public pages have no JavaScript errors", () => { assert.deepEqual(errors, []); });

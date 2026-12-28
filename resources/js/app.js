@@ -1,5 +1,6 @@
 import "./campaigns/tracking.js";
 if (document.querySelector(".teacher-panel")) import("./teacher-panel.js");
+if (document.querySelector("[data-markdown-editor]")) import("./common/markdown-editor.js");
 if (document.getElementById("qrForm")) import("./qr-tool.js");
 if (document.getElementById("certificateAppConfig")) import("./certificate-tool.js");
 if (document.querySelector("#shortLinkStudio, [data-short-link-create], [data-short-link-tools]")) import("./short-links.js");

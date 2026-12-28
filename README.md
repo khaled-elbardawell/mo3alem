@@ -6,7 +6,7 @@ Mo3alem is an Arabic, right-to-left teaching platform built with Laravel and Bla
 
 - Seven classroom tools: name wheel, QR codes, certificates, short links, smart board, typing trainer, and a browser-based screen recorder/editor.
 - Teacher workspaces for classrooms, students, CSV/XLSX imports, saved resources, and typing challenges.
-- Administration for accounts, invitations, templates, advertising, operational analytics, SEO, footer links, and API clients.
+- Administration for accounts, invitations, templates, advertising, operational analytics, homepage FAQs, an editable privacy policy, SEO, footer links, and API clients.
 - Fortify authentication, Google sign-in through Socialite, and a versioned Sanctum-protected account provisioning API.
 
 The interface and user-facing messages remain Arabic. Source documentation and comments are written in English.
@@ -40,6 +40,7 @@ Set `APP_NAME`, `APP_URL`, database credentials, and mail settings for your envi
 ```sh
 php artisan key:generate --no-interaction
 php artisan migrate --no-interaction
+php artisan db:seed --class=PrivacyPolicySeeder --no-interaction
 php artisan storage:link --no-interaction
 npm run build
 composer run dev
@@ -125,6 +126,8 @@ Existing public URLs and route names, including `user.competitions.*` and `user.
 | Saved-resource API | [Teacher controllers](app/Http/Controllers/Teacher), [Teacher requests](app/Http/Requests/Teacher), [Teacher services](app/Services/Teacher) |
 | Classroom roster/import | `Teacher/Classrooms/RosterController`, `ClassroomRosterService`, `StudentImportService` |
 | Administration | [Admin controllers](app/Http/Controllers/Admin), [admin views](resources/views/admin) |
+| Homepage FAQs | [FaqController](app/Http/Controllers/Admin/FaqController.php), [Faq](app/Models/Faq.php), [FAQ views](resources/views/admin/faqs) |
+| Privacy policy | [Admin controller](app/Http/Controllers/Admin/PrivacyPolicyController.php), [public controller](app/Http/Controllers/Site/PrivacyPolicyController.php), [PrivacyPolicySeeder](database/seeders/PrivacyPolicySeeder.php) |
 | Login, signup, profile | [General actions](app/Actions/General), [FortifyServiceProvider](app/Providers/FortifyServiceProvider.php), [general views](resources/views/general) |
 | Request throttling | [RateLimitServiceProvider](app/Providers/RateLimitServiceProvider.php), [rate limit configuration](config/general/rate_limits.php) |
 | Tool login handoff | [ToolAuthRedirectController](app/Http/Controllers/Site/ToolAuthRedirectController.php), [tool configuration](config/site/tools.php) |
@@ -135,6 +138,7 @@ Keep controllers responsible for HTTP orchestration, Form Requests for input val
 
 ```sh
 php artisan test --compact tests/Feature/DashboardTest.php
+php artisan test --compact tests/Feature/PrivacyPolicyTest.php
 php artisan test --compact
 npm run test:js
 npm run build
@@ -152,6 +156,8 @@ Optional Chromium checks are in `tests/js/*-browser.test.js`. They use an availa
 - Serve the `public` directory, set `APP_ENV=production` and `APP_DEBUG=false`, and configure a correct canonical `APP_URL` in production.
 - Rebuild optimized autoloading after moving PHP classes: `composer dump-autoload --no-interaction`. Clear stale config, route, and compiled view caches before rebuilding deployment caches.
 - Run migrations through the deployment process, build Vite assets, and use `config:cache`, `route:cache`, and `view:cache` for production. Restart long-lived workers after deploying PHP changes.
+- The FAQ migrations preserve the 14 original homepage questions in the database. Administrators manage them under `/admin/faqs`; published questions appear in ascending display order, then ID. Edits take effect on the next homepage request. Deletion is permanent and confirmed in the interface. `FaqSeeder` is optional and only initializes an empty FAQ table; normal page requests never restore deleted questions.
+- After applying the privacy policy migration, run `php artisan db:seed --class=PrivacyPolicySeeder --no-interaction`. This initializes Arabic policy content without replacing an existing policy or footer settings. The public page is `/privacy-policy`; administrators edit its Markdown content with formatting buttons and a server-rendered preview at `/admin/privacy-policy`. A dedicated publication timestamp changes only when the policy content changes.
 - Run Laravel's scheduler every minute. It expires typing challenges and prunes transient metrics, tokens, and smart-board sessions. Multi-server scheduling requires an appropriate shared cache.
 - Uploaded QR logos, certificate backgrounds, and smart-board assets are private and served through authorized controllers. Public campaign/template assets use the public disk.
 - Browser drafts and recordings live on the current device. Screen recordings are not uploaded or synchronized to an account.

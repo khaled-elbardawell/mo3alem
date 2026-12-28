@@ -7,8 +7,10 @@ use App\Models\AdminAuditLog;
 use App\Models\ApiClient;
 use App\Models\CertificateTemplate;
 use App\Models\DailyMetric;
+use App\Models\Faq;
 use App\Models\QrTemplate;
 use App\Models\User;
+use Database\Seeders\PrivacyPolicySeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
@@ -20,6 +22,7 @@ test('non administrators cannot open the admin panel', function () {
 });
 
 test('an administrator can render every administration screen', function () {
+    $this->seed(PrivacyPolicySeeder::class);
     $admin = User::factory()->create(['role' => UserRole::Admin]);
     $user = User::factory()->create();
     $campaign = AdCampaign::factory()->create();
@@ -45,7 +48,11 @@ test('an administrator can render every administration screen', function () {
         route('admin.api-clients.create'),
         route('admin.api-clients.edit', $apiClient),
         route('admin.analytics'),
+        route('admin.faqs.index'),
+        route('admin.faqs.create'),
+        route('admin.faqs.edit', Faq::query()->firstOrFail()),
         route('admin.settings.edit'),
+        route('admin.privacy-policy.edit'),
         route('admin.seo.edit'),
         route('admin.audit-logs'),
     ];
@@ -62,6 +69,7 @@ test('an administrator can render every administration screen', function () {
 
     if (getenv('ADMIN_BROWSER_FIXTURES')) {
         $fixtures['/'] = $this->get(route('home'))->assertSuccessful()->getContent();
+        $fixtures['/privacy-policy'] = $this->get(route('privacy-policy'))->assertSuccessful()->getContent();
         File::ensureDirectoryExists(storage_path('framework/testing/admin-panel'));
         File::put(storage_path('framework/testing/admin-panel/pages.json'), json_encode($fixtures, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
     }

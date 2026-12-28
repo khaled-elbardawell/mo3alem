@@ -5,6 +5,7 @@ namespace App\Enums\Site;
 enum SeoPage: string
 {
     case Home = 'home';
+    case PrivacyPolicy = 'privacy_policy';
     case Wheel = 'wheel';
     case Qr = 'qr';
     case ShortUrl = 'short_url';
@@ -17,6 +18,7 @@ enum SeoPage: string
     {
         return match ($this) {
             self::Home => 'الصفحة الرئيسية',
+            self::PrivacyPolicy => 'سياسة الخصوصية',
             self::Wheel => 'عجلة الأسماء',
             self::Qr => 'إنشاء رمز QR',
             self::ShortUrl => 'اختصار الروابط',
@@ -31,6 +33,7 @@ enum SeoPage: string
     {
         return match ($this) {
             self::Home => 'واجهة المنصة ونقطة الدخول الرئيسية للزوار.',
+            self::PrivacyPolicy => 'معلومات الخصوصية والتعامل مع بيانات مستخدمي المنصة.',
             self::Wheel => 'أداة الاختيار العشوائي وعجلة الأسماء.',
             self::Qr => 'أداة إنشاء وتصميم رموز QR.',
             self::ShortUrl => 'أداة اختصار الروابط وإنشاء QR وتتبع الزيارات.',
@@ -45,6 +48,7 @@ enum SeoPage: string
     {
         return match ($this) {
             self::Home => 'fa-house',
+            self::PrivacyPolicy => 'fa-user-shield',
             self::Wheel => 'fa-dharmachakra',
             self::Qr => 'fa-qrcode',
             self::ShortUrl => 'fa-link',
@@ -59,6 +63,7 @@ enum SeoPage: string
     {
         return match ($this) {
             self::Home => 'home',
+            self::PrivacyPolicy => 'privacy-policy',
             self::Wheel => 'tools.wheel',
             self::Qr => 'tools.qr',
             self::ShortUrl => 'tools.short-url',
@@ -81,8 +86,12 @@ enum SeoPage: string
             'allow_indexing' => true,
             'allow_following' => true,
             'include_in_sitemap' => true,
-            'sitemap_change_frequency' => 'weekly',
-            'sitemap_priority' => $this === self::Home ? 1.0 : 0.9,
+            'sitemap_change_frequency' => $this === self::PrivacyPolicy ? 'monthly' : 'weekly',
+            'sitemap_priority' => match ($this) {
+                self::Home => 1.0,
+                self::PrivacyPolicy => 0.3,
+                default => 0.9,
+            },
             'twitter_card' => 'summary_large_image',
         ];
     }
@@ -91,6 +100,7 @@ enum SeoPage: string
     {
         return match ($this) {
             self::Home => 'معلم | أدوات ذكية لكل معلم',
+            self::PrivacyPolicy => 'سياسة الخصوصية | معلم',
             self::Wheel => 'عجلة الأسماء العشوائية | معلم',
             self::Qr => 'إنشاء رمز QR احترافي | معلم',
             self::ShortUrl => 'اختصار الروابط وإنشاء QR | معلم',
@@ -105,6 +115,7 @@ enum SeoPage: string
     {
         return match ($this) {
             self::Home => 'منصة أدوات تعليمية عربية تساعد المعلم على إنشاء الأنشطة ورموز QR والشهادات بسهولة واحترافية.',
+            self::PrivacyPolicy => 'تعرّف على كيفية التعامل مع بيانات الحساب والصفوف والموارد التعليمية والتخزين المحلي وخدمات الطرف الثالث في منصة معلم.',
             self::Wheel => 'أضف الأسماء وأدر عجلة الأسماء العشوائية لاختيار اسم بسرعة ووضوح داخل الصف.',
             self::Qr => 'أنشئ رمز QR احترافياً وخصص تصميمه ثم نزّله أو احفظه في حسابك بسهولة.',
             self::ShortUrl => 'اختصر روابطك بمقطع مخصص، أنشئ رمز QR، وتابع الزيارات بإحصائيات تحافظ على الخصوصية.',
@@ -119,6 +130,7 @@ enum SeoPage: string
     {
         return match ($this) {
             self::Home => 'أدوات المعلم، عجلة الأسماء، إنشاء QR، إنشاء شهادات، معلم',
+            self::PrivacyPolicy => 'سياسة الخصوصية، بيانات المعلم، بيانات الطلاب، معلم',
             self::Wheel => 'عجلة الأسماء، اختيار عشوائي، عجلة الحظ، أدوات المعلم',
             self::Qr => 'إنشاء QR، رمز QR، باركود، مولد QR',
             self::ShortUrl => 'اختصار الروابط، رابط قصير، إنشاء QR للرابط، إحصائيات الروابط',

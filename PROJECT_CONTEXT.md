@@ -1,6 +1,6 @@
 # Mo3alem project context
 
-Last reviewed: **2026-12-27**. This document describes the application and its maintenance boundaries. Confirm behavior against current code and tests before editing. Setup and directory examples live in [README.md](README.md); contribution rules live in [AGENTS.md](AGENTS.md) and [.ai/guidelines/project-architecture.md](.ai/guidelines/project-architecture.md).
+Last reviewed: **2026-12-28**. This document describes the application and its maintenance boundaries. Confirm behavior against current code and tests before editing. Setup and directory examples live in [README.md](README.md); contribution rules live in [AGENTS.md](AGENTS.md) and [.ai/guidelines/project-architecture.md](.ai/guidelines/project-architecture.md).
 
 ## Architecture
 
@@ -40,6 +40,8 @@ All PHP paths above are relative to `app/`; view paths are relative to `resource
 | Classrooms and students | `/teacher/classrooms` / `teacher.classrooms.*` | `Http/Controllers/Teacher`, `Services/Teacher/ClassroomRosterService`, `teacher/classrooms` |
 | Profile | `/profile` / `profile.edit` | `general/profile/edit.blade.php`, `Actions/General/Fortify/UpdateUserProfileInformation` |
 | Administration | `/admin` / `admin.*` | `Http/Controllers/Admin`, `resources/views/admin` |
+| Homepage FAQs | `/admin/faqs` / `admin.faqs.*` | `Admin/FaqController`, `Models/Faq`, `admin/faqs`, `Site/HomeController` |
+| Privacy policy | `/privacy-policy`, `/admin/privacy-policy` | `Site/PrivacyPolicyController`, `Admin/PrivacyPolicyController`, `Models/SiteSetting`, `PrivacyPolicySeeder` |
 
 ## Authentication and authorization
 
@@ -143,13 +145,17 @@ A previous database inspection found a `typing_passages` table without a matchin
 
 ## Administration, SEO, metrics, and integrations
 
-Admin pages cover users/teachers, invitations, advertisements, QR/certificate templates, typing curriculum, API clients, operational analytics, footer links, SEO, and audit history. `Services/Admin/AdminAuditService` records actions and before/after context.
+Admin pages cover users/teachers, invitations, advertisements, QR/certificate templates, typing curriculum, API clients, operational analytics, homepage FAQs, the privacy policy, footer links, SEO, and audit history. `Services/Admin/AdminAuditService` records actions and before/after context.
+
+Homepage FAQs live in `faqs`. The schema and data migrations import all 14 original questions without changing their Arabic text. Admin CRUD validates question/answer lengths, display order, and visibility and records changes through `AdminAuditService`. The public homepage reads active rows ordered by `sort_order`, then ID, without a content cache; answers are escaped plain text with preserved line breaks. Deleting a question is permanent, and an empty table shows an empty state without repopulating defaults. The optional `FaqSeeder` only initializes an empty table when explicitly run.
+
+The footer links to the public privacy policy. Its Markdown source and dedicated publication date live in `site_settings.privacy_policy` and `privacy_policy_updated_at`. The admin editor supplies formatting buttons, preserves ordinary textarea submission without JavaScript, and previews through an authorized endpoint without persisting drafts. `Services/General/MarkdownRenderer` disables raw HTML and unsafe links for both public display and preview. Policy updates are audited, leave footer links intact, and are visible on the next public request. `PrivacyPolicySeeder` is registered in `DatabaseSeeder` and initializes only a missing or empty policy; run it explicitly after the migration on existing installations.
 
 The admin overview counts live accounts, classrooms, students, and resource types, with five recent accounts. It does not query daily site visits. Local `site_visits` collection was retired; the historical column remains. The analytics page reports operational tool events. Google Analytics configuration and per-resource ad/QR/link statistics are separate concerns.
 
 `Services/Site/AdCampaignSelector` filters active campaigns by placement/time and then selects by weight. `Services/General/MetricService` and `VisitorIdentity` track operational events and deduplicate unique events. Footer settings use `Services/Site/SiteSettingsManager` and the `View/Composers/Site/FooterComposer`; updates must invalidate the appropriate cache.
 
-`Enums/Site/SeoPage` defines the eight indexable public pages. `Services/Site/SeoManager` caches settings for 300 seconds. Indexing is allowed only in production, subject to each page's setting. Other environments, account/admin/teacher/participation pages, JSON, errors, and saved-resource query URLs send `noindex,nofollow`.
+`Enums/Site/SeoPage` defines the nine indexable public pages, including the privacy policy. `Services/Site/SeoManager` caches settings for 300 seconds. Indexing is allowed only in production, subject to each page's setting. Other environments, account/admin/teacher/participation pages, JSON, errors, and saved-resource query URLs send `noindex,nofollow`.
 
 `robots.txt` is a controller response, not a static public file. Sitemap is unavailable outside production. Canonical/sitemap URLs use the configured `APP_URL` and named routes rather than request hosts/query strings. Do not invent `lastmod` dates or reintroduce a static robots file that bypasses Laravel. Static assets served directly by the web server require their own environment policy.
 
@@ -170,7 +176,7 @@ See README for normal commands. `phpunit.xml` isolates tests with SQLite `:memor
 | Area | Start with Feature tests |
 | --- | --- |
 | Architecture/configuration | `ApplicationStructureTest`, `RateLimitingTest`, `ToolAuthenticationRedirectTest` |
-| Home/shared layouts/tools | `HomePageTest`, `ToolPageHeaderTest`, relevant `*ToolExperienceTest` |
+| Home/shared layouts/tools | `HomePageTest`, `AdminFaqTest`, `PrivacyPolicyTest`, `ToolPageHeaderTest`, relevant `*ToolExperienceTest` |
 | Teacher workspace/wheel | `DashboardTest`, `CompetitionTest`, `UserResourceDetailsTest`, `WheelDataNormalizationTest`, `RetiredNameListsTest` |
 | Classrooms/imports | `TeacherManagementTest`, `TeacherImportTest`, `PhaseOneWorkspaceTest` |
 | Accounts | `AuthenticationTest`, `SocialAuthenticationTest`, `TeacherInvitationTest`, `WheelAuthenticationTest`, `SmartBoardAuthenticationTest` |

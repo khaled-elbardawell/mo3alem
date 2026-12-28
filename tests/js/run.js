@@ -6,3 +6,4 @@ import "./wheel-selection.test.js";
 import "./certificate-data.test.js";
 
 import "./typing-challenge.test.js";
+import "./markdown-formatting.test.js";

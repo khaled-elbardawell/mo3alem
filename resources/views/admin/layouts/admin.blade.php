@@ -33,6 +33,18 @@
         ],
         ['heading' => 'الإعدادات والمتابعة'],
         [
+            'route' => 'admin.privacy-policy.edit',
+            'active' => 'admin.privacy-policy.*',
+            'icon' => 'fa-user-shield',
+            'label' => 'سياسة الخصوصية',
+        ],
+        [
+            'route' => 'admin.faqs.index',
+            'active' => 'admin.faqs.*',
+            'icon' => 'fa-circle-question',
+            'label' => 'الأسئلة الشائعة',
+        ],
+        [
             'route' => 'admin.api-clients.index',
             'active' => 'admin.api-clients.*',
             'icon' => 'fa-shield-halved',
