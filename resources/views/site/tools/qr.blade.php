@@ -137,6 +137,7 @@
                                         </h3>
                                         <p class="mt-1 text-xs font-bold leading-5 text-emerald-800">يجب حفظ الرمز في
                                             حسابك قبل تنزيله. بعد ذلك يمكنك تغيير الوجهة دون إعادة الطباعة.</p>
+                                        <p class="mt-1 text-xs font-bold leading-5 text-emerald-800">يمكنك حفظ حتى {{ $qrConfig['limits']['savedDynamicQrCodes'] }} رموز QR ديناميكية في حسابك.</p>
                                     </div>
                                 </div>
                                 @guest

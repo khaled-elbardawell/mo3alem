@@ -22,7 +22,8 @@ async function openEditor(width = 1366, height = 900, saved = false) {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.route("**/activity-metrics", (route) => route.fulfill({ status: 204 }));
   if (saved) {
-    const html = await readFile(`${artifactDirectory}/saved.html`, "utf8");
+    const fixture = typeof saved === "string" ? saved : "saved";
+    const html = await readFile(`${artifactDirectory}/${fixture}.html`, "utf8");
     await page.route(baseUrl, (route) => route.fulfill({ contentType: "text/html", body: html }));
   }
   await page.goto(baseUrl, { waitUntil: "networkidle" });
@@ -225,3 +226,28 @@ test("saved QR opens with its title and account actions on mobile", async () => 
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });
+
+for (const [fixture, fullMode, availableMode, message] of [
+  ["static-limit", "static", "dynamic", "5 رموز QR ثابتة محفوظة"],
+  ["dynamic-limit", "dynamic", "static", "10 رموز QR ديناميكية محفوظة"],
+]) {
+  test(`QR saving enforces the selected mode quota with ${fixture}`, async () => {
+    const { page, errors } = await openEditor(1366, 900, fixture);
+    try {
+      await page.route("**/tools/qr/render", (route) => route.fulfill({ json: {
+        svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100"/></svg>',
+      } }));
+      await page.locator("#qrUrl").fill("https://example.com/quota");
+      await page.locator(`[name="mode"][value="${fullMode}"]`).locator("..").click();
+      await page.locator("#saveQrBtn").click();
+      await page.waitForFunction((text) => document.querySelector("#qrFormStatus").textContent.includes(text), message);
+      assert.equal(await page.locator("#saveQrDialog").evaluate((dialog) => dialog.open), false);
+
+      await page.locator(`[name="mode"][value="${availableMode}"]`).locator("..").click();
+      await page.locator("#saveQrBtn").click();
+      await page.locator("#saveQrDialog[open]").waitFor();
+      assert.equal(await page.locator("#confirmSaveQrBtn").isEnabled(), true);
+      assert.deepEqual(errors, []);
+    } finally { await page.close(); }
+  });
+}

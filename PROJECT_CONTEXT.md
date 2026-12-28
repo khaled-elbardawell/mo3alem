@@ -83,6 +83,8 @@ Saved name lists are retired. Their old routes return 404; do not restore their 
 
 QR resources support static/dynamic modes and URL/text/Wi-Fi content. Shared payload building, resolution, SVG rendering, and QR eye geometry live in `Services/General`; saved QR operations belong to `Services/Teacher/QrCodeService`.
 
+Saved QR quotas are independent per owner and mode: five static codes and ten dynamic codes, for both teachers and administrators using their personal workspace. Inactive and expired dynamic codes still count; soft-deleted codes do not. Creation checks the selected mode inside the existing user-row transaction lock, while updates remain allowed at capacity and cannot change a saved code's mode. The editor receives `limits.savedDynamicQrCodes` and `usage.savedDynamicQrCodes` alongside the existing total `usage.savedQrCodes`; `limits.savedQrCodes` applies to static saves. Static preview and download remain independent of saved-code quotas.
+
 `POST /tools/qr/render` provides public previews. Dynamic scans use `/q/{public_code}` with status, expiry, and scan statistics. A previously selected template remains recoverable even if inactive or soft-deleted. The QR browser draft key is `muallem-qr-draft-v1`.
 
 `Services/Teacher/ShortLinkService` owns destinations, slugs, expiry, status, QR design, and version conflicts. `/short/{slug}` is the public redirect; `/dashboard/links/{shortLink}` is the owner's detail page. Creation, updates, and QR operations require an active teacher/administrator account and ownership where applicable. Daily stats and total/unique visits are separate from global operational metrics.
@@ -130,7 +132,8 @@ Database resources, private uploaded files, and local browser drafts are three d
 | Resource | Current limit | Configuration/owner |
 | --- | --- | --- |
 | Students per classroom | 60 | `teacher.resource_limits.students_per_classroom` |
-| Saved QR codes | 5 | `teacher.resource_limits.qr_codes` |
+| Saved static QR codes | 5 | `teacher.resource_limits.qr_codes` |
+| Saved dynamic QR codes | 10 | `teacher.resource_limits.dynamic_qr_codes` |
 | Short links | 100 | `teacher.resource_limits.short_links` |
 | Saved certificates | 5 | `teacher.resource_limits.certificates` |
 | Saved smart boards | 20 | `teacher.resource_limits.smart_boards` |

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Site;
 
+use App\Enums\General\QrCodeMode;
 use App\Enums\Site\SeoPage;
 use App\Http\Controllers\General\Controller;
 use App\Http\Resources\Teacher\QrCodeResource;
@@ -44,9 +45,11 @@ class QrToolController extends Controller
             'canSave' => Gate::allows('create', QrCode::class),
             'limits' => [
                 'savedQrCodes' => (int) config('teacher.resource_limits.qr_codes', 5),
+                'savedDynamicQrCodes' => (int) config('teacher.resource_limits.dynamic_qr_codes', 10),
             ],
             'usage' => [
                 'savedQrCodes' => $request->user()?->qrCodes()->count() ?? 0,
+                'savedDynamicQrCodes' => $request->user()?->qrCodes()->where('mode', QrCodeMode::Dynamic)->count() ?? 0,
             ],
             'savedQrCode' => $loadedQrCode
                 ? QrCodeResource::make($loadedQrCode)->resolve($request)

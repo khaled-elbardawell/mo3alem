@@ -26,11 +26,15 @@ class QrCodeService
             return DB::transaction(function () use ($user, $data, $logoPath): QrCode {
                 $lockedUser = User::query()->whereKey($user)->lockForUpdate()->firstOrFail();
 
-                $maximumQrCodes = (int) config('teacher.resource_limits.qr_codes', 5);
+                $isDynamic = $data['mode'] === QrCodeMode::Dynamic->value;
+                $maximumQrCodes = $isDynamic
+                    ? (int) config('teacher.resource_limits.dynamic_qr_codes', 10)
+                    : (int) config('teacher.resource_limits.qr_codes', 5);
+                $modeLabel = $isDynamic ? 'ديناميكية' : 'ثابتة';
 
-                if ($lockedUser->qrCodes()->count() >= $maximumQrCodes) {
+                if ($lockedUser->qrCodes()->where('mode', $data['mode'])->count() >= $maximumQrCodes) {
                     throw ValidationException::withMessages([
-                        'title' => "وصلت إلى الحد الأقصى وهو {$maximumQrCodes} رموز QR محفوظة.",
+                        'title' => "وصلت إلى الحد الأقصى وهو {$maximumQrCodes} رموز QR {$modeLabel} محفوظة.",
                     ]);
                 }
 

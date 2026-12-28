@@ -115,6 +115,8 @@ Models and policies remain in Laravel's standard directories. They serve multipl
 
 Framework configuration such as `auth.php`, `database.php`, `fortify.php`, and `services.php` stays at the config root because Laravel and packages consume those keys. Application settings use native nested configuration, for example `config('teacher.resource_limits.qr_codes')` and `config('general.rate_limits.qr-code-creation.minute')`.
 
+Each teacher or administrator can save up to ten dynamic QR codes and five static QR codes independently. The limits use `teacher.resource_limits.dynamic_qr_codes` and `teacher.resource_limits.qr_codes`. Inactive and expired codes count toward their quota; deleting a code frees a slot, and existing codes remain editable at capacity. Static preview and download do not consume a saved-code slot.
+
 Existing public URLs and route names, including `user.competitions.*` and `user.short-links.*`, remain stable. These route names describe an existing browser contract even though their controllers now live in `Teacher/Workspace`.
 
 ## Finding the right file

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\General\UserRole;
 use App\Models\DailyMetric;
 use App\Models\QrCode;
 use App\Models\QrCodeDailyStat;
@@ -149,10 +150,15 @@ test('stale qr updates return the latest server copy', function () {
         ->assertJsonPath('data.version', 3);
 });
 
-test('a user cannot save more than five qr codes but may update an existing one', function () {
+test('static qr saves have an independent five code quota and remain editable at capacity', function () {
     $user = User::factory()->create();
     $maximumQrCodes = (int) config('teacher.resource_limits.qr_codes');
-    $qrCodes = QrCode::factory()->count($maximumQrCodes)->for($user)->create();
+    $qrCodes = QrCode::factory()->count($maximumQrCodes - 1)->for($user)->create();
+    QrCode::factory()->dynamic()->count(10)->for($user)->create();
+
+    $this->actingAs($user)
+        ->postJson(route('qr-codes.store'), qrPayload(['title' => 'الرمز الثابت الخامس']))
+        ->assertCreated();
 
     $this->actingAs($user)
         ->postJson(route('qr-codes.store'), qrPayload(['title' => 'رمز إضافي']))
@@ -166,6 +172,75 @@ test('a user cannot save more than five qr codes but may update an existing one'
         ])
         ->assertSuccessful()
         ->assertJsonPath('data.title', 'رمز معدل');
+});
+
+test('a teacher workspace allows ten dynamic qr codes independently of static saves', function (UserRole $role) {
+    $user = User::factory()->create(['role' => $role]);
+    $otherUser = User::factory()->create();
+    $staticQrCode = QrCode::factory()->count(5)->for($user)->create()->first();
+    QrCode::factory()->dynamic()->count(9)->for($user)->create();
+    QrCode::factory()->dynamic()->count(10)->for($otherUser)->create();
+
+    expect(config('teacher.resource_limits.dynamic_qr_codes'))->toBe(10);
+
+    $created = $this->actingAs($user)
+        ->postJson(route('qr-codes.store'), qrPayload(['mode' => 'dynamic']))
+        ->assertCreated()
+        ->assertJsonPath('data.mode', 'dynamic')
+        ->json('data');
+
+    $this->postJson(route('qr-codes.store'), qrPayload(['mode' => 'dynamic']))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('title')
+        ->assertJsonPath('errors.title.0', 'وصلت إلى الحد الأقصى وهو 10 رموز QR ديناميكية محفوظة.');
+
+    $this->patchJson(route('qr-codes.update', $created['id']), [
+        ...qrPayload(['mode' => 'dynamic', 'payload' => ['url' => 'https://example.com/updated']]),
+        'version' => $created['version'],
+    ])->assertSuccessful()->assertJsonPath('data.payload.url', 'https://example.com/updated');
+
+    $this->patchJson(route('qr-codes.update', $staticQrCode), [
+        ...qrPayload(['mode' => 'dynamic']),
+        'version' => 1,
+    ])->assertUnprocessable()->assertJsonValidationErrors('mode');
+
+    expect($user->qrCodes()->where('mode', 'dynamic')->count())->toBe(10)
+        ->and($user->qrCodes()->where('mode', 'static')->count())->toBe(5);
+})->with([
+    'teacher' => [UserRole::Teacher],
+    'administrator' => [UserRole::Admin],
+]);
+
+test('inactive and expired dynamic qr codes count until a code is deleted', function () {
+    $user = User::factory()->create();
+    QrCode::factory()->dynamic()->count(8)->for($user)->create();
+    QrCode::factory()->dynamic()->for($user)->create(['is_active' => false]);
+    $expiredQrCode = QrCode::factory()->dynamic()->for($user)->create(['expires_at' => now()->subDay()]);
+
+    $this->actingAs($user)
+        ->postJson(route('qr-codes.store'), qrPayload(['mode' => 'dynamic']))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('title');
+
+    $this->deleteJson(route('qr-codes.destroy', $expiredQrCode))->assertNoContent();
+    $this->assertSoftDeleted($expiredQrCode);
+
+    $this->postJson(route('qr-codes.store'), qrPayload(['mode' => 'dynamic']))->assertCreated();
+
+    expect($user->qrCodes()->where('mode', 'dynamic')->count())->toBe(10);
+});
+
+test('dynamic qr creation respects its configured quota', function () {
+    config(['teacher.resource_limits.dynamic_qr_codes' => 2]);
+    $user = User::factory()->create();
+    QrCode::factory()->dynamic()->count(2)->for($user)->create();
+
+    $this->actingAs($user)
+        ->postJson(route('qr-codes.store'), qrPayload(['mode' => 'dynamic']))
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.title.0', 'وصلت إلى الحد الأقصى وهو 2 رموز QR ديناميكية محفوظة.');
+
+    expect($user->qrCodes()->count())->toBe(2);
 });
 
 test('logos are validated stored privately and authorized', function () {

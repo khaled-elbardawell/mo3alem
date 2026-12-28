@@ -68,12 +68,14 @@ if (qrForm) {
   const templateLayouts = new Map((config.templates || []).map((template) => [template.key, template]));
   const templateDataUrls = new Map();
   const maximumSavedQrCodes = Number(config.limits?.savedQrCodes) || 5;
+  const maximumSavedDynamicQrCodes = Number(config.limits?.savedDynamicQrCodes) || 10;
   let baseQrSvg = "";
   let previewUrl = "";
   let logoDataUrl = null;
   let logoFile = null;
   let currentQrCode = config.savedQrCode || null;
   let savedQrCodesCount = Number(config.usage?.savedQrCodes) || 0;
+  let savedDynamicQrCodesCount = Number(config.usage?.savedDynamicQrCodes) || 0;
   let renderTimer = null;
   let renderSequence = 0;
   let renderController = null;
@@ -119,11 +121,17 @@ if (qrForm) {
   }
 
   function qrCodeLimitMessage() {
-    return `وصلت إلى الحد الأقصى وهو ${maximumSavedQrCodes} رموز QR محفوظة. احذف رمزًا قبل حفظ رمز جديد.`;
+    const dynamic = currentMode() === "dynamic";
+    const maximum = dynamic ? maximumSavedDynamicQrCodes : maximumSavedQrCodes;
+    const modeLabel = dynamic ? "ديناميكية" : "ثابتة";
+    return `وصلت إلى الحد الأقصى وهو ${maximum} رموز QR ${modeLabel} محفوظة. احذف رمزًا ${dynamic ? "ديناميكيًا" : "ثابتًا"} قبل حفظ رمز جديد.`;
   }
 
   function qrCodeLimitReached() {
-    return !currentQrCode && savedQrCodesCount >= maximumSavedQrCodes;
+    if (currentQrCode) return false;
+    return currentMode() === "dynamic"
+      ? savedDynamicQrCodesCount >= maximumSavedDynamicQrCodes
+      : savedQrCodesCount - savedDynamicQrCodesCount >= maximumSavedQrCodes;
   }
 
   function activateSidebarPanel(panelName, { scroll = false } = {}) {
@@ -756,7 +764,10 @@ if (qrForm) {
       const body = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(Object.values(body.errors || {}).flat()[0] || body.message || "تعذر حفظ الرمز.");
       currentQrCode = body.data;
-      if (isCreatingQrCode) savedQrCodesCount += 1;
+      if (isCreatingQrCode) {
+        savedQrCodesCount += 1;
+        if (currentQrCode.mode === "dynamic") savedDynamicQrCodesCount += 1;
+      }
       logoFile = null;
       saveTitleInput.value = currentQrCode.title;
       syncQrTitleUi();

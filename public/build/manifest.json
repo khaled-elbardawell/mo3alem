@@ -80,7 +80,7 @@
     "src": "resources/fonts/rb/RB-Regular.ttf"
   },
   "resources/js/app.js": {
-    "file": "assets/app-D_1B8XWe.js",
+    "file": "assets/app-DCcwpLac.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -125,13 +125,13 @@
     "isDynamicEntry": true
   },
   "resources/js/home/index.js": {
-    "file": "assets/home-nORJyF6S.js",
+    "file": "assets/home-Bom-k84F.js",
     "name": "home",
     "src": "resources/js/home/index.js",
     "isDynamicEntry": true
   },
   "resources/js/qr-tool.js": {
-    "file": "assets/qr-tool-813i5kVs.js",
+    "file": "assets/qr-tool-DLrY4JMr.js",
     "name": "qr-tool",
     "src": "resources/js/qr-tool.js",
     "isDynamicEntry": true,
@@ -152,7 +152,7 @@
     ]
   },
   "resources/js/screen-recorder/index.js": {
-    "file": "assets/screen-recorder-q3e7RQoy.js",
+    "file": "assets/screen-recorder-C8ri3-7E.js",
     "name": "screen-recorder",
     "src": "resources/js/screen-recorder/index.js",
     "isDynamicEntry": true,

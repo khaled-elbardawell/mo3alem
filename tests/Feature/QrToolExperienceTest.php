@@ -127,8 +127,36 @@ test('a saved qr can be reopened in the editor by its owner', function () {
             'payload' => ['url' => 'https://example.com/saved'],
         ])
         ->and($response->viewData('qrConfig')['limits']['savedQrCodes'])->toBe(5)
-        ->and($response->viewData('qrConfig')['usage']['savedQrCodes'])->toBe(1);
+        ->and($response->viewData('qrConfig')['limits']['savedDynamicQrCodes'])->toBe(10)
+        ->and($response->viewData('qrConfig')['usage']['savedQrCodes'])->toBe(1)
+        ->and($response->viewData('qrConfig')['usage']['savedDynamicQrCodes'])->toBe(0);
 });
+
+test('the qr editor exposes separate quotas and owner scoped usage', function (int $staticCount, int $dynamicCount, string $fixture) {
+    $user = User::factory()->create();
+    QrCode::factory()->count($staticCount)->for($user)->create();
+    QrCode::factory()->dynamic()->count($dynamicCount)->for($user)->create();
+    QrCode::factory()->dynamic()->for($user)->create(['deleted_at' => now()]);
+    QrCode::factory()->dynamic()->for(User::factory())->create();
+
+    $response = $this->actingAs($user)->get(route('tools.qr'))->assertSuccessful()
+        ->assertSee('يمكنك حفظ حتى 10 رموز QR ديناميكية في حسابك.');
+    $config = $response->viewData('qrConfig');
+
+    expect($config['limits'])->toMatchArray(['savedQrCodes' => 5, 'savedDynamicQrCodes' => 10])
+        ->and($config['usage'])->toMatchArray([
+            'savedQrCodes' => $staticCount + $dynamicCount,
+            'savedDynamicQrCodes' => $dynamicCount,
+        ]);
+
+    if (getenv('QR_BROWSER_FIXTURES')) {
+        File::ensureDirectoryExists(storage_path('framework/testing/qr'));
+        File::put(storage_path('framework/testing/qr/'.$fixture.'.html'), $response->getContent());
+    }
+})->with([
+    'static quota full' => [5, 9, 'static-limit'],
+    'dynamic quota full' => [4, 10, 'dynamic-limit'],
+]);
 
 test('an unverified teacher can save dynamic qr codes', function () {
     $user = User::factory()->unverified()->create();

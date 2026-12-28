@@ -47,6 +47,7 @@ if (directory) {
       item.classList.toggle("border-violet-200", !active);
       item.classList.toggle("bg-white", !active);
       item.classList.toggle("text-slate-700", !active);
+      item.classList.toggle("hover:bg-violet-50", !active);
     });
     render();
   }));
