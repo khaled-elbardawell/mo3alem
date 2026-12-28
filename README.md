@@ -137,6 +137,8 @@ Keep controllers responsible for HTTP orchestration, Form Requests for input val
 
 The homepage directory starts with `صفوفي` for guests and signed-in visitors. Its existing protected classroom URL sends guests through login and restores the classroom destination afterward. Signed-in teachers and administrators enter their personal classroom workspace directly. This entry is included in directory search, the productivity filter, and the eight-tool count.
 
+The shared footer has a compact dark-navy layout with four links to tools, platforms, FAQs, and the privacy policy. Social links remain managed through the existing administrator settings and disappear when none are visible. The footer centers and wraps its content on mobile.
+
 Administrators can switch between `لوحة الإدارة` and `لوحة المعلم` from desktop/mobile navigation and the workspace sidebars. Their personal classrooms, students, challenges, and saved works remain scoped to their account, with the same account-state checks and quotas as teachers. Administration remains restricted to Admin accounts, and the default administrator login destination remains `/admin`. Use `User::canUseTeacherWorkspace()` for teaching access and exact `isTeacher()`/`isAdmin()` checks for account-role identity.
 
 Each classroom allows at most 60 active students, including manual additions, attached students, CSV/XLSX imports, and restored students. At capacity, the classroom page displays a notice and disables addition/import controls until a place is available. The limit applies equally to teachers and administrators.
