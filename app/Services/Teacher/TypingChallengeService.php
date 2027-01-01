@@ -91,8 +91,8 @@ class TypingChallengeService
 
     public function assertOpen(TypingChallenge $challenge): void
     {
-        abort_if($challenge->status !== 'published' || $challenge->closes_at?->lessThanOrEqualTo(now()), 409, 'انتهى التحدّي.');
-        abort_if($challenge->opens_at?->greaterThan(now()), 409, 'لم يحن موعد بداية التحدّي بعد.');
+        abort_if($challenge->status !== 'published' || $challenge->closes_at?->lessThanOrEqualTo(now()), 409, 'انتهى التحدي.');
+        abort_if($challenge->opens_at?->greaterThan(now()), 409, 'لم يحن موعد بداية التحدي بعد.');
     }
 
     public function participant(Request $request, TypingChallenge $challenge): ?TypingParticipant

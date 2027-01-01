@@ -157,7 +157,7 @@ test('guest saving explains local drafts before offering account sign in', funct
 test('teachers without verified email can save wheel competitions', function () {
     $this->actingAs(User::factory()->unverified()->create())
         ->get(route('tools.wheel'))->assertSuccessful()
-        ->assertDontSee('فعّل بريدك لحفظ المسابقات')
+        ->assertDontSee('فعل بريدك لحفظ المسابقات')
         ->assertViewHas('wheelConfig', fn (array $config): bool => $config['canSave'] && ! $config['verified'])
         ->assertDontSee('id="saveCurrentSessionBtn" disabled', false)
         ->assertSee('id="quickNameInput"', false)

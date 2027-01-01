@@ -2,7 +2,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <h2 class="text-base font-black text-slate-900" id="certificateRecipientsTitle">لكل طالب، لحظة يستحقها</h2>
-            <p class="mt-1 text-xs leading-5 text-slate-500">تصميم واحد، وأسماء تتغيّر تلقائيًا. ابدأ بالطلاب ثم أضف لمستك.</p>
+            <p class="mt-1 text-xs leading-5 text-slate-500">تصميم واحد، وأسماء تتغير تلقائيًا. ابدأ بالطلاب ثم أضف لمستك.</p>
         </div>
         <div class="flex rounded-xl bg-slate-100 p-1" aria-label="نوع الشهادة">
             <button class="certificate-mode" type="button" data-certificate-mode="single" aria-pressed="true">شهادة فردية</button>
@@ -13,13 +13,13 @@
         <label class="grid min-w-0 flex-1 gap-1 text-xs font-bold text-slate-600" for="certificateStudentName">اسم الطالب/ـة
             <input class="certificate-field w-full" id="certificateStudentName" type="text" maxlength="150" placeholder="اكتب الاسم ليظهر على الشهادة" autocomplete="off">
         </label>
-        <button class="certificate-secondary" type="button" data-insert-student-variable>إضافة متغيّر اسم الطالب</button>
+        <button class="certificate-secondary" type="button" data-insert-student-variable>إضافة متغير اسم الطالب</button>
     </div>
     <div id="certificateBatchFields" hidden>
         <div class="mt-3 flex flex-wrap items-center gap-2">
             <button class="certificate-primary" id="certificateImportClassroomBtn" type="button"><i class="fa-solid fa-users" aria-hidden="true"></i> استيراد صف</button>
             <button class="certificate-secondary" id="certificatePasteNamesBtn" type="button">كتابة أو لصق أسماء</button>
-            <button class="certificate-secondary" type="button" data-insert-student-variable>إضافة متغيّر اسم الطالب</button>
+            <button class="certificate-secondary" type="button" data-insert-student-variable>إضافة متغير اسم الطالب</button>
             <span class="text-xs font-bold text-slate-500" id="certificateRosterSummary" role="status">لم تُضف طلابًا بعد</span>
         </div>
         <details class="mt-3 rounded-xl border border-slate-200 p-3" id="certificateRosterDetails" hidden>
@@ -40,6 +40,6 @@
         <button class="certificate-icon-button" id="certificateNextStudentBtn" type="button" aria-label="الطالب التالي">←</button>
         <button class="certificate-primary" id="certificateBatchExportBtn" type="button">تصدير الشهادات</button>
     </div>
-    <p class="mt-2 text-xs font-bold text-amber-800" id="certificateVariableWarning" role="status" hidden>التصميم لا يحتوي متغيّر اسم الطالب. أضفه ليظهر اسم مختلف على كل شهادة.</p>
+    <p class="mt-2 text-xs font-bold text-amber-800" id="certificateVariableWarning" role="status" hidden>التصميم لا يحتوي متغير اسم الطالب. أضفه ليظهر اسم مختلف على كل شهادة.</p>
 </section>
 

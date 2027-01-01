@@ -205,7 +205,7 @@ async function convertToMp4(file, fileHandle, fileName, dimensions, preset, opti
       showWarnings: false
     });
 
-    if (!conversion.isValid) throw new Error("لا يدعم هذا الجهاز ترميز MP4 المطلوب. جرّب WebM.");
+    if (!conversion.isValid) throw new Error("لا يدعم هذا الجهاز ترميز MP4 المطلوب. جرب WebM.");
     conversion.onProgress = (progress) => options.onProgress?.(progress);
     options.signal?.addEventListener("abort", abortHandler, { once: true });
     options.signal?.throwIfAborted();

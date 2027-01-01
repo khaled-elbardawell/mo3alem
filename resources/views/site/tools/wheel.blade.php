@@ -39,7 +39,7 @@
             @else
                 <dialog class="fixed inset-0 m-auto w-[min(420px,calc(100vw_-_32px))] rounded-2xl border-0 p-6 text-right shadow-2xl backdrop:bg-slate-950/45" id="guestSaveDialog" aria-labelledby="guestSaveTitle">
                     <h2 class="text-xl font-black text-slate-900" id="guestSaveTitle">احفظ المسابقة في حسابك</h2>
-                    <p class="mt-3 text-sm leading-7 text-slate-600">يمكنك استخدام العجلة دون حساب. تُحفظ مسودتك تلقائيًا في هذا المتصفح؛ وللوصول إلى مسابقاتك من أي جهاز، سجّل الدخول.</p>
+                    <p class="mt-3 text-sm leading-7 text-slate-600">يمكنك استخدام العجلة دون حساب. تُحفظ مسودتك تلقائيًا في هذا المتصفح؛ وللوصول إلى مسابقاتك من أي جهاز، سجل الدخول.</p>
                     <div class="mt-5 grid gap-2">
                         <a class="flex min-h-11 items-center justify-center rounded-xl bg-violet-700 px-4 font-black text-white" href="{{ route('tools.wheel.auth', ['action' => 'login']) }}">تسجيل الدخول للحفظ</a>
                         <form method="dialog"><button class="min-h-11 w-full rounded-xl border border-slate-200 px-4 font-bold text-slate-700">متابعة بدون حساب</button></form>
@@ -47,7 +47,7 @@
                 </dialog>
                 <dialog class="fixed inset-0 m-auto w-[min(420px,calc(100vw_-_32px))] rounded-2xl border-0 p-6 text-right shadow-2xl backdrop:bg-slate-950/45" id="guestClassroomDialog" aria-labelledby="guestClassroomTitle">
                     <h2 class="m-0 text-xl font-black text-slate-900" id="guestClassroomTitle">استدعاء صف محفوظ</h2>
-                    <p class="mt-3 text-sm leading-7 text-slate-600">استخدم العجلة الآن دون حساب. لاستدعاء صفوفك المحفوظة، سجّل الدخول. ستبقى الأسماء الحالية في هذا المتصفح.</p>
+                    <p class="mt-3 text-sm leading-7 text-slate-600">استخدم العجلة الآن دون حساب. لاستدعاء صفوفك المحفوظة، سجل الدخول. ستبقى الأسماء الحالية في هذا المتصفح.</p>
                     <div class="mt-5 flex gap-2">
                         <button class="min-h-11 rounded-xl border border-slate-200 px-4 font-bold text-slate-700" type="button" id="closeGuestClassroomDialog">متابعة بدون حساب</button>
                         <a class="inline-flex min-h-11 items-center rounded-xl bg-violet-700 px-4 font-black text-white" href="{{ route('tools.wheel.auth', ['action' => 'login']) }}">تسجيل الدخول</a>
@@ -221,7 +221,7 @@
                                         <i class="fa-solid fa-trophy" aria-hidden="true"></i>
                                     </span>
                                     <strong class="text-sm font-black text-slate-800">لا توجد مسابقات مطابقة</strong>
-                                    <span class="text-xs font-bold">ابدأ مسابقة جديدة أو غيّر عبارة البحث.</span>
+                                    <span class="text-xs font-bold">ابدأ مسابقة جديدة أو غير عبارة البحث.</span>
                                 </div>
                             </div>
                             <div class="hidden items-center justify-center gap-2 py-3 text-sm font-black text-violet-700"
@@ -259,7 +259,7 @@
 
                                 <div class="hidden rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
                                     id="saveConflict">
-                                    عُدّلت المسابقة من جهاز آخر.
+                                    عُدلت المسابقة من جهاز آخر.
                                     <div class="mt-2 flex gap-3">
                                         <button class="font-black underline" id="reloadConflictBtn" type="button">تحميل نسخة
                                             الخادم</button>
@@ -410,7 +410,7 @@
                     </section>
                     <div class="wheel-session-tip mt-auto rounded-xl border border-violet-100 bg-violet-50/60 p-3 text-xs leading-6 text-slate-500">
                         <strong class="block font-black text-violet-800">جاهزة لحصتك</strong>
-                        أضف الأسماء، اختر المشاركين، ثم حرّك العجلة. ستجد كل اختياراتك هنا.
+                        أضف الأسماء، اختر المشاركين، ثم حرك العجلة. ستجد كل اختياراتك هنا.
                     </div>
                 </aside>
             </section>

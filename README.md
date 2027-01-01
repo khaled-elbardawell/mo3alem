@@ -6,7 +6,7 @@ Mo3alem is an Arabic, right-to-left teaching platform built with Laravel and Bla
 
 - Seven classroom tools: name wheel, QR codes, certificates, short links, smart board, typing trainer, and a browser-based screen recorder/editor.
 - Teacher workspaces for classrooms, students, CSV/XLSX imports, saved resources, and typing challenges.
-- Administration for accounts, passwords, templates, advertising, operational analytics, homepage FAQs, an editable privacy policy, SEO, footer links, and API clients.
+- Administration for accounts, passwords, templates, advertising, operational analytics, FAQs, an editable privacy policy, SEO, footer links, and API clients.
 - Fortify authentication, Google sign-in through Socialite, and a versioned Sanctum-protected account provisioning API.
 
 The interface and user-facing messages remain Arabic. Source documentation and comments are written in English.
@@ -129,7 +129,7 @@ Existing public URLs and route names, including `user.competitions.*` and `user.
 | Saved-resource API | [Teacher controllers](app/Http/Controllers/Teacher), [Teacher requests](app/Http/Requests/Teacher), [Teacher services](app/Services/Teacher) |
 | Classroom roster/import | `Teacher/Classrooms/RosterController`, `ClassroomRosterService`, `StudentImportService` |
 | Administration | [Admin controllers](app/Http/Controllers/Admin), [admin views](resources/views/admin) |
-| Homepage FAQs | [FaqController](app/Http/Controllers/Admin/FaqController.php), [Faq](app/Models/Faq.php), [FAQ views](resources/views/admin/faqs) |
+| FAQs | [FaqController](app/Http/Controllers/Admin/FaqController.php), [Faq](app/Models/Faq.php), [public FAQ page](resources/views/site/faqs.blade.php), [FAQ administration](resources/views/admin/faqs) |
 | Privacy policy | [Admin controller](app/Http/Controllers/Admin/PrivacyPolicyController.php), [public controller](app/Http/Controllers/Site/PrivacyPolicyController.php), [PrivacyPolicySeeder](database/seeders/PrivacyPolicySeeder.php) |
 | Login, signup, profile | [General actions](app/Actions/General), [FortifyServiceProvider](app/Providers/FortifyServiceProvider.php), [general views](resources/views/general) |
 | Request throttling | [RateLimitServiceProvider](app/Providers/RateLimitServiceProvider.php), [rate limit configuration](config/general/rate_limits.php) |
@@ -137,15 +137,17 @@ Existing public URLs and route names, including `user.competitions.*` and `user.
 
 Keep controllers responsible for HTTP orchestration, Form Requests for input validation, policies for access control, and services/actions for application operations. Use dependency injection and reuse existing services and Blade components. Extract actual duplication; avoid adding interfaces or repository wrappers without a concrete boundary that needs them.
 
-The homepage directory starts with `صفوفي` for guests and signed-in visitors. Its existing protected classroom URL sends guests through login and restores the classroom destination afterward. Signed-in teachers and administrators enter their personal classroom workspace directly. This entry is included in directory search, the productivity filter, and the eight-tool count.
+The homepage directory starts with `صفوفي` for guests and signed-in visitors. Its existing protected classroom URL sends guests through login and restores the classroom destination afterward. Signed-in teachers and administrators enter their personal classroom workspace directly. The visible `أدوات المعلم` heading and introductory sentence appear above all eight directory cards, without a search bar, category filters, or tool count.
 
-The shared footer has a compact dark-navy layout with four links to tools, platforms, FAQs, and the privacy policy. Social links remain managed through the existing administrator settings and disappear when none are visible. The footer centers and wraps its content on mobile.
+The shared header links to Home, Tools, About (`/about`), and FAQs (`/faqs`). The compact dark-navy footer links to About, FAQs, and the privacy policy. Footer icons follow the saved visibility and order under Site Settings; administrators can hide or show each link without deleting it. The footer centers and wraps its content on mobile. The homepage platform cards use RTL order: Enjazzy, Mahak, Computer Teacher.
 
-Administrators can switch between `لوحة الإدارة` and `لوحة المعلم` from desktop/mobile navigation and the workspace sidebars. Their personal classrooms, students, challenges, and saved works remain scoped to their account, with the same account-state checks and quotas as teachers. Administration remains restricted to Admin accounts, and the default administrator login destination remains `/admin`. Use `User::canUseTeacherWorkspace()` for teaching access and exact `isTeacher()`/`isAdmin()` checks for account-role identity.
+Administrators can switch between `لوحة الإدارة` and `لوحة المعلم` from desktop/mobile navigation and the workspace sidebars. Both workspaces list navigation links directly without category headings. Their personal classrooms, students, challenges, and saved works remain scoped to their account, with the same account-state checks and quotas as teachers. Administration remains restricted to Admin accounts, and the default administrator login destination remains `/admin`. Use `User::canUseTeacherWorkspace()` for teaching access and exact `isTeacher()`/`isAdmin()` checks for account-role identity.
 
-Each classroom allows at most 60 active students, including manual additions, attached students, CSV/XLSX imports, and restored students. At capacity, the classroom page displays a notice and disables addition/import controls until a place is available. The limit applies equally to teachers and administrators.
+Each classroom allows at most 60 active students, including manual additions, attached students, CSV/XLSX imports, and restored students. At capacity, the classroom page displays a notice and disables addition/import controls until a place is available. The limit applies equally to teachers and administrators. Classroom and student tables show edit and delete/remove actions directly; destructive actions retain confirmation prompts. Removing a student from a classroom only detaches that association. Classroom detail pages omit the typing-challenge shortcut; challenges remain available from teacher navigation.
 
 Administrators create teachers with a password and confirmation, and can set a replacement password from account editing. No invitation or email confirmation is required for new or existing accounts. Leaving password fields blank keeps the current password; setting a new password ends existing sessions and invalidates old setup links. Email-based password recovery remains disabled.
+
+Password fields share `components/general/password-field.blade.php` and `resources/js/common/password-visibility.js`. Each field starts masked and has an accessible eye button to show or hide its value independently. This includes account forms, student challenge entry, and Wi-Fi passwords in the QR tool.
 
 ## Verification
 
@@ -169,7 +171,8 @@ Optional Chromium checks are in `tests/js/*-browser.test.js`. They use an availa
 - Serve the `public` directory, set `APP_ENV=production` and `APP_DEBUG=false`, and configure a correct canonical `APP_URL` in production.
 - Rebuild optimized autoloading after moving PHP classes: `composer dump-autoload --no-interaction`. Clear stale config, route, and compiled view caches before rebuilding deployment caches.
 - Run migrations through the deployment process, build Vite assets, and use `config:cache`, `route:cache`, and `view:cache` for production. Restart long-lived workers after deploying PHP changes.
-- The FAQ migrations preserve the 14 original homepage questions in the database. Administrators manage them under `/admin/faqs`; published questions appear in ascending display order, then ID. Edits take effect on the next homepage request. Deletion is permanent and confirmed in the interface. `FaqSeeder` is optional and only initializes an empty FAQ table; normal page requests never restore deleted questions.
+- The FAQ migrations preserve the 14 original homepage questions in the database. Administrators manage them under `/admin/faqs`; published questions appear on the standalone `/faqs` page in ascending display order, then ID. Edits take effect on the next FAQ page request. Deletion is permanent and confirmed in the interface. `FaqSeeder` is optional and only initializes an empty FAQ table; normal page requests never restore deleted questions.
+- The public-copy migration removes shadda from stored FAQ, privacy-policy, and SEO text while preserving other diacritics and user data. Interface source and seed copy also omit shadda. Run the normal deployment migrations to apply this text cleanup to an existing installation.
 - After applying the privacy policy migration, run `php artisan db:seed --class=PrivacyPolicySeeder --no-interaction`. This initializes Arabic policy content without replacing an existing policy or footer settings. The public page is `/privacy-policy`; administrators edit its Markdown content with formatting buttons and a server-rendered preview at `/admin/privacy-policy`. A dedicated publication timestamp changes only when the policy content changes.
 - Run Laravel's scheduler every minute. It expires typing challenges and prunes transient metrics, tokens, and smart-board sessions. Multi-server scheduling requires an appropriate shared cache.
 - Uploaded QR logos, certificate backgrounds, and smart-board assets are private and served through authorized controllers. Public campaign/template assets use the public disk.

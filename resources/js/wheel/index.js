@@ -1672,7 +1672,7 @@ async function importNamesFromFile(file) {
   }
 
   if (file.size > maximumImportFileSize) {
-    alert("حجم الملف أكبر من 20 ميجابايت. قسّم الملف ثم حاول مجددًا.");
+    alert("حجم الملف أكبر من 20 ميجابايت. قسم الملف ثم حاول مجددًا.");
     return;
   }
 
@@ -1776,7 +1776,7 @@ async function toggleFullscreen() {
     }
     else announceNamesPaste("ملء الشاشة غير متاح في هذا المتصفح.");
   } catch {
-    announceNamesPaste("تعذّر فتح ملء الشاشة. يمكنك متابعة استخدام العجلة هنا.");
+    announceNamesPaste("تعذر فتح ملء الشاشة. يمكنك متابعة استخدام العجلة هنا.");
   }
 }
 

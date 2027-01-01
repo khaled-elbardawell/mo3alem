@@ -1,6 +1,6 @@
 # Mo3alem project context
 
-Last reviewed: **2026-12-28**. This document describes the application and its maintenance boundaries. Confirm behavior against current code and tests before editing. Setup and directory examples live in [README.md](README.md); contribution rules live in [AGENTS.md](AGENTS.md) and [.ai/guidelines/project-architecture.md](.ai/guidelines/project-architecture.md).
+Last reviewed: **2026-12-31**. This document describes the application and its maintenance boundaries. Confirm behavior against current code and tests before editing. Setup and directory examples live in [README.md](README.md); contribution rules live in [AGENTS.md](AGENTS.md) and [.ai/guidelines/project-architecture.md](.ai/guidelines/project-architecture.md).
 
 ## Architecture
 
@@ -28,7 +28,7 @@ All PHP paths above are relative to `app/`; view paths are relative to `resource
 
 | Feature | URL / route name | Main files |
 | --- | --- | --- |
-| Tool directory | `/` / `home` | `Site/HomeController`, `site/home.blade.php`, `resources/js/home/index.js` |
+| Tool directory | `/` / `home` | `Site/HomeController`, `site/home.blade.php` |
 | Name wheel | `/tools/wheel` / `tools.wheel` | `Site/WheelController`, `site/tools/wheel.blade.php`, `resources/js/wheel` |
 | QR codes | `/tools/qr` / `tools.qr` | `Site/QrToolController`, `Teacher/QrCodeController`, `resources/js/qr-tool.js` |
 | Certificates | `/tools/certificates` / `tools.certificates` | `Site/CertificateToolController`, `Teacher/CertificateController`, `resources/js/certificate-*.js` |
@@ -40,7 +40,8 @@ All PHP paths above are relative to `app/`; view paths are relative to `resource
 | Classrooms and students | `/teacher/classrooms` / `teacher.classrooms.*` | `Http/Controllers/Teacher`, `Services/Teacher/ClassroomRosterService`, `teacher/classrooms` |
 | Profile | `/profile` / `profile.edit` | `general/profile/edit.blade.php`, `Actions/General/Fortify/UpdateUserProfileInformation` |
 | Administration | `/admin` / `admin.*` | `Http/Controllers/Admin`, `resources/views/admin` |
-| Homepage FAQs | `/admin/faqs` / `admin.faqs.*` | `Admin/FaqController`, `Models/Faq`, `admin/faqs`, `Site/HomeController` |
+| FAQs | `/faqs` / `faqs.index`, `/admin/faqs` / `admin.faqs.*` | `Site/FaqController`, `Admin/FaqController`, `Models/Faq`, `site/faqs`, `admin/faqs` |
+| About | `/about` / `about` | `Site/AboutController`, `site/about.blade.php` |
 | Privacy policy | `/privacy-policy`, `/admin/privacy-policy` | `Site/PrivacyPolicyController`, `Admin/PrivacyPolicyController`, `Models/SiteSetting`, `PrivacyPolicySeeder` |
 
 ## Authentication and authorization
@@ -53,6 +54,7 @@ All PHP paths above are relative to `app/`; view paths are relative to `resource
 - Administrators create teachers with a confirmed password through `Admin/TeacherController`; no invitation is sent. Account editing supports an optional confirmed replacement password, invalidates existing sessions/remember tokens and password setup tokens, and sends no mail. Blank password fields preserve the existing password. The legacy invitation-send endpoint redirects to account editing; previously issued valid setup links still work without a verification email.
 - `User::canUseTeacherWorkspace()` grants the Teacher and Admin roles access to the personal teaching workspace. `isTeacher()` remains an exact role check for account administration and legacy setup links. The `teacher` middleware and resource policies use the workspace capability; `admin` remains administrator-only. Active-account, password-change, ownership, and quota checks still apply. Email verification is not an authorization condition.
 - Tool login/signup handoffs share `Site/ToolAuthRedirectController`. `config/site/tools.php` maps supported tool URL segments to named destinations. The destination comes from the route default, never a user-supplied redirect URL. Both successful login and registration consume the intended destination through General response classes.
+- Password inputs use `components/general/password-field.blade.php` with `resources/js/common/password-visibility.js`, including student challenge entry and QR Wi-Fi passwords. Inputs start masked; each accessible eye button toggles only its own field without submitting the form. Native labels, validation attributes, and autocomplete remain intact; without JavaScript the input remains usable and the eye button stays hidden.
 
 ## Teacher workspace and classrooms
 
@@ -64,6 +66,7 @@ Saved resources open through tool query parameters: `competition`, `qr`, `certif
 
 - A teacher owns classrooms and students. `classroom_student` is a many-to-many association that also carries `teacher_id`; a student may belong to multiple classrooms owned by the same teacher.
 - Removing a classroom association does not delete the student. Restoring and attaching records must respect ownership and classroom limits.
+- Classroom and student tables expose edit and delete/remove actions directly, without an overflow menu. Classroom deletion and student removal retain confirmation prompts; student removal only detaches the classroom association.
 - `StudentImportService` imports the first column of CSV or the first XLSX sheet, recognizes the optional name header, checks UTF-8 and name length, and rejects spreadsheet formulas. It creates students and associations transactionally; names are not used to merge existing students.
 - Imports accept CSV/XLSX up to 2048 KiB and cannot exceed 60 active students per classroom, including existing students. Manual additions, attachments, and student restoration enforce the same capacity for teachers and administrators. At capacity, classroom pages explain the limit and disable manual-add/import controls; removing a student makes room again. Classroom detail pages paginate students in groups of 30.
 - `ClassroomRosterService` authorizes access and orders names by name then ID. The existing roster endpoint is `teacher.classrooms.roster`.
@@ -148,9 +151,9 @@ A previous database inspection found a `typing_passages` table without a matchin
 
 ## Administration, SEO, metrics, and integrations
 
-Admin pages cover users/teachers, password management, advertisements, QR/certificate templates, typing curriculum, API clients, operational analytics, homepage FAQs, the privacy policy, footer links, SEO, and audit history. `Services/Admin/AdminAuditService` records actions and before/after context.
+Admin pages cover users/teachers, password management, advertisements, QR/certificate templates, typing curriculum, API clients, operational analytics, FAQs, the privacy policy, footer links, SEO, and audit history. `Services/Admin/AdminAuditService` records actions and before/after context.
 
-Homepage FAQs live in `faqs`. The schema and data migrations import all 14 original questions without changing their Arabic text. Admin CRUD validates question/answer lengths, display order, and visibility and records changes through `AdminAuditService`. The public homepage reads active rows ordered by `sort_order`, then ID, without a content cache; answers are escaped plain text with preserved line breaks. Deleting a question is permanent, and an empty table shows an empty state without repopulating defaults. The optional `FaqSeeder` only initializes an empty table when explicitly run.
+FAQs live in `faqs`. The schema and data migrations import all 14 original questions; the public-copy migration removes shadda and updates the platform-section label. Admin CRUD validates question/answer lengths, display order, and visibility and records changes through `AdminAuditService`. The standalone `/faqs` page reads active rows ordered by `sort_order`, then ID, without a content cache; answers are escaped plain text with preserved line breaks. Deleting a question is permanent, and an empty table shows an empty state without repopulating defaults. The optional `FaqSeeder` only initializes an empty table when explicitly run.
 
 The footer links to the public privacy policy. Its Markdown source and dedicated publication date live in `site_settings.privacy_policy` and `privacy_policy_updated_at`. The admin editor supplies formatting buttons, preserves ordinary textarea submission without JavaScript, and previews through an authorized endpoint without persisting drafts. `Services/General/MarkdownRenderer` disables raw HTML and unsafe links for both public display and preview. Policy updates are audited, leave footer links intact, and are visible on the next public request. `PrivacyPolicySeeder` is registered in `DatabaseSeeder` and initializes only a missing or empty policy; run it explicitly after the migration on existing installations.
 
@@ -166,13 +169,15 @@ The external API is `POST /api/v1/users`, protected by Sanctum, trusted-client m
 
 ## Frontend contracts
 
-`general/layouts/app.blade.php` supplies RTL, SEO, Vite, and the shared site shell. `immersive=true` hides the general header/footer; `fullWidth=true` expands the tool workspace. All seven tools currently use immersive layouts. Admin and teacher layouts keep their respective navigation around shared elements.
+`general/layouts/app.blade.php` supplies RTL, SEO, Vite, and the shared site shell. `immersive=true` hides the general header/footer; `fullWidth=true` expands the tool workspace. All seven tools currently use immersive layouts. Admin and teacher layouts keep their respective navigation around shared elements. Their desktop sidebars and mobile menus list page links directly, without category headings.
 
-`components/site` contains the shared header/footer, tool branding, tool header, advertisements, workspace drawer, certificate recipients/dialogs, and typing hand guide. Teacher names/navigation are in `components/teacher`; generic panel navigation and social authentication are in `components/general`.
+`components/site` contains the shared header/footer, tool branding, tool header, advertisements, workspace drawer, certificate recipients/dialogs, and typing hand guide. Teacher names/navigation are in `components/teacher`; generic panel navigation and social authentication are in `components/general`. Classroom detail pages no longer show the typing-challenge creation shortcut; challenge management remains available from the teacher navigation.
 
-The shared footer uses a compact dark-navy layout with a white logo, a short tagline, and four navigation links: the homepage tools, platforms, FAQ sections, and privacy policy. It retains `id="footer"`, the current year, and administrator-managed social links with their ordering and new-tab settings; the social navigation is omitted when there are no visible links. Desktop branding and social links sit at opposite ends, while mobile content is centered and wraps. Individual tool and account links remain in the directory and header rather than separate footer columns.
+The public header links to Home, Tools, About, and FAQs in that order on desktop and mobile. About (`/about`) and FAQs (`/faqs`) are separate public pages with SEO defaults. The compact dark-navy footer links to About, FAQs, and the privacy policy, and retains `id="footer"` and the current year. Footer icons are rendered from the active saved footer links, in their configured order. Administrators control each icon through Site Settings; saving visibility changes clears the footer cache, and disabling every link hides the icon group without removing the saved links.
 
-The homepage uses `components/site/tool-card` for eight directory entries, with decorative previews in `tool-card-preview` and inline SVG icons in `tool-card-icon`. `صفوفي` is the first entry for guests and signed-in visitors, participates in search and the productivity filter, and links to `teacher.classrooms.index`. The existing authentication middleware saves that intended destination for guests, so successful login returns them to their classrooms; signed-in teachers and administrators open their personal workspace directly. Existing account and ownership checks still apply. The wheel, QR, and certificate previews reuse existing public artwork; the other previews are static HTML/SVG. Cards use local RB fonts as a fallback and keep their accessible titles, named destinations, and directory search/filter hooks. Preview content is hidden from assistive technology and has no independent controls; hover motion respects reduced-motion preferences.
+The homepage uses `components/site/tool-card` for eight directory entries, with decorative previews in `tool-card-preview` and inline SVG icons in `tool-card-icon`. `صفوفي` is the first entry for guests and signed-in visitors and links to `teacher.classrooms.index`. The existing authentication middleware saves that intended destination for guests, so successful login returns them to their classrooms; signed-in teachers and administrators open their personal workspace directly. Existing account and ownership checks still apply. The wheel, QR, and certificate previews reuse existing public artwork; the other previews are static HTML/SVG. Cards use local RB fonts as a fallback and keep their accessible titles, named destinations, and stable card hooks. The visible tool-directory heading and introductory sentence remain above all eight cards. The search, category filters, and tool count have been removed. Preview content is hidden from assistive technology and has no independent controls; hover motion respects reduced-motion preferences.
+
+The educational platforms appear in RTL order as Enjazzy, Mahak, and Computer Teacher, under `منصات تعليمية`. Arabic interface copy and seed data omit shadda while preserving other diacritics. The public-copy migration removes shadda from existing FAQ, privacy-policy, and SEO text, updates the old platform-section label in FAQs, and leaves account data, saved teacher resources, and footer-link settings intact.
 
 Tool configurations expose policy-based `canSave` to their JavaScript clients. The legacy `verified` flag remains informational; it must not gate saving. Legacy verification URLs in tool configuration are null.
 
@@ -185,7 +190,7 @@ See README for normal commands. `phpunit.xml` isolates tests with SQLite `:memor
 | Area | Start with Feature tests |
 | --- | --- |
 | Architecture/configuration | `ApplicationStructureTest`, `RateLimitingTest`, `ToolAuthenticationRedirectTest` |
-| Home/shared layouts/tools | `HomePageTest`, `AdminFaqTest`, `PrivacyPolicyTest`, `ToolPageHeaderTest`, relevant `*ToolExperienceTest` |
+| Home/shared layouts/tools | `HomePageTest`, `PublicSiteContentTest`, `AdminFaqTest`, `PrivacyPolicyTest`, `ToolPageHeaderTest`, relevant `*ToolExperienceTest` |
 | Teacher workspace/wheel | `DashboardTest`, `CompetitionTest`, `UserResourceDetailsTest`, `WheelDataNormalizationTest`, `RetiredNameListsTest` |
 | Administrator teaching access | `AdminTeacherWorkspaceTest`, `DashboardTest` |
 | Classrooms/imports | `TeacherManagementTest`, `TeacherImportTest`, `PhaseOneWorkspaceTest` |
@@ -207,6 +212,8 @@ Build Vite before generating HTML browser fixtures from Feature tests:
 | `short-link-browser.test.js` | `ShortUrlToolExperienceTest` | `SHORT_LINK_BROWSER_FIXTURES=1` |
 | `admin-panel-browser.test.js` | `AdminTest` | `ADMIN_BROWSER_FIXTURES=1` |
 | `email-independent-accounts-browser.test.js` | `EmailIndependentAccountsTest`, `AdminTest`, `ShortUrlToolExperienceTest` | `EMAIL_INDEPENDENT_BROWSER_FIXTURES=1`, `ADMIN_BROWSER_FIXTURES=1`, `SHORT_LINK_BROWSER_FIXTURES=1` |
+| `public-site-browser.test.js` | `PublicSiteContentTest` | `PUBLIC_SITE_BROWSER_FIXTURES=1` |
+| `password-visibility-browser.test.js` | `PasswordVisibilityTest` | `PASSWORD_VISIBILITY_BROWSER_FIXTURES=1` |
 
 Run scripts with `node --test tests/js/<script>`. Typing and teacher-panel browser scripts start isolated PHP servers/SQLite fixtures themselves. Recorder browser tests use synthetic capture tracks instead of user devices. Outputs belong under `storage/framework/testing`. HTML-fixture browser tests may mock API responses; Feature tests exercise the real server behavior. Do not describe historical browser checks as tests run for a new change.
 

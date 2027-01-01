@@ -1,10 +1,10 @@
 {
-  "_challenge-state-Cxy0Q3u1.js": {
-    "file": "assets/challenge-state-Cxy0Q3u1.js",
+  "_challenge-state-C348vdfR.js": {
+    "file": "assets/challenge-state-C348vdfR.js",
     "name": "challenge-state"
   },
-  "_classrooms-BUShYLrm.js": {
-    "file": "assets/classrooms-BUShYLrm.js",
+  "_classrooms-CKDaLxXr.js": {
+    "file": "assets/classrooms-CKDaLxXr.js",
     "name": "classrooms"
   },
   "_fonts-C9MNnjVw.css": {
@@ -43,8 +43,8 @@
     "file": "assets/qr-downloads-BBceOc_F.js",
     "name": "qr-downloads"
   },
-  "_renderer-B-YJ-G4B.js": {
-    "file": "assets/renderer-B-YJ-G4B.js",
+  "_renderer-BVeQMc42.js": {
+    "file": "assets/renderer-BVeQMc42.js",
     "name": "renderer"
   },
   "_rolldown-runtime-QTnfLwEv.js": {
@@ -59,7 +59,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-Nma_b745.css",
+    "file": "assets/app-DxQJ898z.css",
     "name": "app",
     "names": [
       "app.css"
@@ -80,17 +80,17 @@
     "src": "resources/fonts/rb/RB-Regular.ttf"
   },
   "resources/js/app.js": {
-    "file": "assets/app-DCcwpLac.js",
+    "file": "assets/app-DMb5B2Nf.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "dynamicImports": [
+      "resources/js/common/password-visibility.js",
       "resources/js/teacher-panel.js",
       "resources/js/common/markdown-editor.js",
       "resources/js/qr-tool.js",
       "resources/js/certificate-tool.js",
       "resources/js/short-links.js",
-      "resources/js/home/index.js",
       "resources/js/common/teacher-workspace.js",
       "resources/js/teacher-classrooms.js",
       "resources/js/typing-trainer/index.js",
@@ -103,35 +103,35 @@
     ]
   },
   "resources/js/certificate-tool.js": {
-    "file": "assets/certificate-tool-CHgAO66Z.js",
+    "file": "assets/certificate-tool-CqRLyMEL.js",
     "name": "certificate-tool",
     "src": "resources/js/certificate-tool.js",
     "isDynamicEntry": true,
     "imports": [
-      "_classrooms-BUShYLrm.js",
+      "_classrooms-CKDaLxXr.js",
       "_icons-BBPfmyxz.js"
     ]
   },
   "resources/js/common/markdown-editor.js": {
-    "file": "assets/markdown-editor-BWbJM-7v.js",
+    "file": "assets/markdown-editor-SLyCutDC.js",
     "name": "markdown-editor",
     "src": "resources/js/common/markdown-editor.js",
     "isDynamicEntry": true
   },
+  "resources/js/common/password-visibility.js": {
+    "file": "assets/password-visibility-D9kOBWPc.js",
+    "name": "password-visibility",
+    "src": "resources/js/common/password-visibility.js",
+    "isDynamicEntry": true
+  },
   "resources/js/common/teacher-workspace.js": {
-    "file": "assets/teacher-workspace-Bh4rLxAL.js",
+    "file": "assets/teacher-workspace-BN-t6c8Z.js",
     "name": "teacher-workspace",
     "src": "resources/js/common/teacher-workspace.js",
     "isDynamicEntry": true
   },
-  "resources/js/home/index.js": {
-    "file": "assets/home-Bom-k84F.js",
-    "name": "home",
-    "src": "resources/js/home/index.js",
-    "isDynamicEntry": true
-  },
   "resources/js/qr-tool.js": {
-    "file": "assets/qr-tool-DLrY4JMr.js",
+    "file": "assets/qr-tool-BYaxMoW1.js",
     "name": "qr-tool",
     "src": "resources/js/qr-tool.js",
     "isDynamicEntry": true,
@@ -141,25 +141,25 @@
     ]
   },
   "resources/js/screen-recorder/export.js": {
-    "file": "assets/export-B2DwjPX2.js",
+    "file": "assets/export-CiabJz21.js",
     "name": "export",
     "src": "resources/js/screen-recorder/export.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-QTnfLwEv.js",
       "_src-CsvjekXy.js",
-      "_renderer-B-YJ-G4B.js"
+      "_renderer-BVeQMc42.js"
     ]
   },
   "resources/js/screen-recorder/index.js": {
-    "file": "assets/screen-recorder-C8ri3-7E.js",
+    "file": "assets/screen-recorder-Bruflgb5.js",
     "name": "screen-recorder",
     "src": "resources/js/screen-recorder/index.js",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
       "_icons-BBPfmyxz.js",
-      "_renderer-B-YJ-G4B.js"
+      "_renderer-BVeQMc42.js"
     ],
     "dynamicImports": [
       "resources/js/screen-recorder/export.js",
@@ -167,7 +167,7 @@
     ]
   },
   "resources/js/short-links.js": {
-    "file": "assets/short-links-Azh5sthz.js",
+    "file": "assets/short-links-CbLW4CHp.js",
     "name": "short-links",
     "src": "resources/js/short-links.js",
     "isDynamicEntry": true,
@@ -177,12 +177,12 @@
     ]
   },
   "resources/js/smart-board/index.js": {
-    "file": "assets/smart-board-CdNYVZv1.js",
+    "file": "assets/smart-board-FqaAdCxz.js",
     "name": "smart-board",
     "src": "resources/js/smart-board/index.js",
     "isDynamicEntry": true,
     "imports": [
-      "_classrooms-BUShYLrm.js",
+      "_classrooms-CKDaLxXr.js",
       "_icons-BBPfmyxz.js"
     ]
   },
@@ -202,16 +202,16 @@
     ]
   },
   "resources/js/typing-trainer/challenge.js": {
-    "file": "assets/challenge-CsU-C6Ua.js",
+    "file": "assets/challenge-BDtKW4qi.js",
     "name": "challenge",
     "src": "resources/js/typing-trainer/challenge.js",
     "isDynamicEntry": true,
     "imports": [
-      "_challenge-state-Cxy0Q3u1.js"
+      "_challenge-state-C348vdfR.js"
     ]
   },
   "resources/js/typing-trainer/index.js": {
-    "file": "assets/typing-trainer-knS7efj9.js",
+    "file": "assets/typing-trainer-CLw16NhT.js",
     "name": "typing-trainer",
     "src": "resources/js/typing-trainer/index.js",
     "isDynamicEntry": true
@@ -226,16 +226,16 @@
     ]
   },
   "resources/js/typing-trainer/teacher.js": {
-    "file": "assets/teacher-Bvh2TuE1.js",
+    "file": "assets/teacher-a2x74N8I.js",
     "name": "teacher",
     "src": "resources/js/typing-trainer/teacher.js",
     "isDynamicEntry": true,
     "imports": [
-      "_challenge-state-Cxy0Q3u1.js"
+      "_challenge-state-C348vdfR.js"
     ]
   },
   "resources/js/wheel/index.js": {
-    "file": "assets/wheel-HZl50K3R.js",
+    "file": "assets/wheel-CKmjKpJ0.js",
     "name": "wheel",
     "src": "resources/js/wheel/index.js",
     "isDynamicEntry": true

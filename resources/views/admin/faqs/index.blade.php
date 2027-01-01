@@ -5,9 +5,9 @@
 @section('content')
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-            <p class="text-sm font-black text-violet-600">محتوى الصفحة الرئيسية</p>
+            <p class="text-sm font-black text-violet-600">محتوى صفحة الأسئلة الشائعة</p>
             <h1 class="mt-1 text-3xl font-black tracking-tight sm:text-4xl">الأسئلة الشائعة</h1>
-            <p class="mt-2 leading-7 text-slate-500">أضف الأسئلة وإجاباتها، وعدّل ترتيبها وحالة ظهورها للزوار.</p>
+            <p class="mt-2 leading-7 text-slate-500">أضف الأسئلة وإجاباتها، وعدل ترتيبها وحالة ظهورها للزوار.</p>
         </div>
         <a class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white hover:bg-violet-800" href="{{ route('admin.faqs.create') }}">
             <i class="fa-solid fa-plus" aria-hidden="true"></i> إضافة سؤال
@@ -39,7 +39,7 @@
         @empty
             <div class="rounded-3xl border border-dashed border-violet-200 bg-white p-10 text-center text-slate-500 lg:col-span-2">
                 <i class="fa-solid fa-circle-question text-4xl text-violet-300" aria-hidden="true"></i>
-                <p class="mt-3 font-bold">لا توجد أسئلة شائعة بعد. أضف السؤال الأول ليظهر في الصفحة الرئيسية.</p>
+                <p class="mt-3 font-bold">لا توجد أسئلة شائعة بعد. أضف السؤال الأول ليظهر في صفحة الأسئلة الشائعة.</p>
             </div>
         @endforelse
     </div>

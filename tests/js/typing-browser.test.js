@@ -56,7 +56,7 @@ async function enterCourse(ctx, mode="name", student=0) {
   await page.locator('[data-play-ready="true"]').waitFor();
   await page.locator('[name="participant_id"]').selectOption(String(room.students[student].id));
   if (mode==="password") await page.locator('[name="password"]').fill(room.students[student].code);
-  await page.locator("[data-play-join-form] button").click();
+  await page.locator("[data-play-join-form] button[type=submit]").click();
   await page.locator("[data-play-capture]:enabled").waitFor({state:"visible"});
   return page;
 }
@@ -217,7 +217,7 @@ test("course guide index and completion work across screen sizes without losing 
       await page.screenshot({path:path.join(artifacts,`course-guide-${width}.png`)});
     }
     await page.locator('[name="participant_id"]').selectOption(String(fixtures.rooms.name.students[2].id));
-    await page.locator('[data-play-join-form] button').click();
+    await page.locator('[data-play-join-form] button[type=submit]').click();
     const capture=page.locator('[data-play-capture]');
     await page.locator('[data-play-capture]:enabled').waitFor();
     await capture.pressSequentially('he');

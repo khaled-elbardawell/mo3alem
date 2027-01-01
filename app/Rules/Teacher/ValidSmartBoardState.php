@@ -54,7 +54,7 @@ class ValidSmartBoardState implements ValidationRule
             }
 
             if (in_array($widget['id'], $identifiers, true)) {
-                $fail('معرّفات أدوات السبورة يجب أن تكون فريدة.');
+                $fail('معرفات أدوات السبورة يجب أن تكون فريدة.');
 
                 return;
             }

@@ -32,7 +32,7 @@ export function setupClassroomPicker({ dialog, routes, onImport }) {
   async function request(url, controller) {
     const response = await fetch(url, { credentials: "same-origin", headers: { Accept: "application/json" }, signal: controller.signal });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(response.status === 401 ? "انتهت جلسة الدخول. سجّل الدخول ثم حاول مجددًا." : Object.values(payload.errors || {}).flat()[0] || payload.message || "تعذر تحميل الصفوف. حاول مجددًا.");
+    if (!response.ok) throw new Error(response.status === 401 ? "انتهت جلسة الدخول. سجل الدخول ثم حاول مجددًا." : Object.values(payload.errors || {}).flat()[0] || payload.message || "تعذر تحميل الصفوف. حاول مجددًا.");
     return payload;
   }
 
@@ -76,7 +76,7 @@ export function setupClassroomPicker({ dialog, routes, onImport }) {
       }
       nextPage = payload.next_page_url || null;
       more.hidden = !nextPage;
-      status.textContent = list.children.length ? "اختر صفًا لمعاينة طلابه." : search.value.trim() ? "لا توجد صفوف بهذا الاسم. جرّب بحثًا آخر." : "لا توجد صفوف بعد. أنشئ صفك من «إدارة صفوفي»، ثم أعد المحاولة.";
+      status.textContent = list.children.length ? "اختر صفًا لمعاينة طلابه." : search.value.trim() ? "لا توجد صفوف بهذا الاسم. جرب بحثًا آخر." : "لا توجد صفوف بعد. أنشئ صفك من «إدارة صفوفي»، ثم أعد المحاولة.";
       if (!list.children.length && !search.value.trim()) {
         retryAction = () => loadClassrooms();
         retry.hidden = false;

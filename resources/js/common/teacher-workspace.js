@@ -81,7 +81,7 @@ if (root) {
             method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: input.value.trim() })
           });
           student.name = body.data.name;
-          setStatus("حُدّث اسم الطالب.");
+          setStatus("حُدث اسم الطالب.");
         } catch (error) { setStatus(error.message, true); }
       });
       const remove = document.createElement("button");
@@ -247,7 +247,7 @@ if (root) {
       selected.name = body.data.name;
       root.querySelector("[data-workspace-classroom-title]").textContent = selected.name;
       await loadClassrooms(true);
-      setStatus("حُدّث اسم الصف.");
+      setStatus("حُدث اسم الصف.");
     } catch (error) { setStatus(error.message, true); }
   });
 

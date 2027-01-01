@@ -72,6 +72,8 @@ test('an administrator can render every administration screen', function () {
         $fixtures['/'] = $this->get(route('home'))->assertSuccessful()->getContent();
         $fixtures['/dashboard'] = $this->get(route('dashboard'))->assertSuccessful()->getContent();
         $fixtures['/teacher/classrooms'] = $this->get(route('teacher.classrooms.index'))->assertSuccessful()->getContent();
+        $fixtures['/faqs'] = $this->get(route('faqs.index'))->assertSuccessful()->getContent();
+        $fixtures['/about'] = $this->get(route('about'))->assertSuccessful()->getContent();
         $fixtures['/privacy-policy'] = $this->get(route('privacy-policy'))->assertSuccessful()->getContent();
         File::ensureDirectoryExists(storage_path('framework/testing/admin-panel'));
         File::put(storage_path('framework/testing/admin-panel/pages.json'), json_encode($fixtures, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
@@ -130,7 +132,7 @@ test('the admin header links back to the main site instead of the wheel', functi
         ->assertSuccessful()
         ->assertSee('aria-label="معلم - الصفحة الرئيسية"', false)
         ->assertSee('href="'.route('home').'#tools"', false)
-        ->assertSee('href="'.route('home').'#faq"', false)
+        ->assertSee('href="'.route('faqs.index').'"', false)
         ->assertSee('أقسام لوحة الإدارة')
         ->assertSee('href="#admin-content"', false)
         ->assertDontSee('العودة للعجلة');

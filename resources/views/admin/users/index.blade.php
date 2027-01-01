@@ -39,7 +39,7 @@
             <select class="min-h-12 rounded-xl border border-slate-200 bg-white px-4 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100" name="status">
                 <option value="">كل الحالات</option>
                 <option value="active" @selected(request('status') === 'active')>نشط</option>
-                <option value="suspended" @selected(request('status') === 'suspended')>معلّق</option>
+                <option value="suspended" @selected(request('status') === 'suspended')>معلق</option>
             </select>
         </label>
         <button class="min-h-12 rounded-xl bg-violet-700 px-7 font-black text-white hover:bg-violet-800" type="submit">بحث</button>
@@ -64,7 +64,7 @@
                                     'bg-red-100 text-red-700' => $user->trashed(),
                                     'bg-emerald-100 text-emerald-700' => ! $user->trashed() && $user->status->value === 'active',
                                     'bg-amber-100 text-amber-700' => ! $user->trashed() && $user->status->value === 'suspended',
-                                ])>{{ $user->trashed() ? 'محذوف' : ($user->status->value === 'active' ? 'نشط' : 'معلّق') }}</span>
+                                ])>{{ $user->trashed() ? 'محذوف' : ($user->status->value === 'active' ? 'نشط' : 'معلق') }}</span>
                             </td>
                             <td class="p-4 font-black">{{ number_format($user->classrooms_count) }}</td>
                             <td class="p-4">
@@ -99,7 +99,7 @@
                             'bg-red-100 text-red-700' => $user->trashed(),
                             'bg-emerald-100 text-emerald-700' => ! $user->trashed() && $user->status->value === 'active',
                             'bg-amber-100 text-amber-700' => ! $user->trashed() && $user->status->value === 'suspended',
-                        ])>{{ $user->trashed() ? 'محذوف' : ($user->status->value === 'active' ? 'نشط' : 'معلّق') }}</span>
+                        ])>{{ $user->trashed() ? 'محذوف' : ($user->status->value === 'active' ? 'نشط' : 'معلق') }}</span>
                     </div>
                     <div class="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3 text-sm">
                         <p><span class="block text-xs text-slate-500">نوع الحساب</span><strong>{{ $tab === 'teachers' ? 'معلم' : 'مدير' }}</strong></p>

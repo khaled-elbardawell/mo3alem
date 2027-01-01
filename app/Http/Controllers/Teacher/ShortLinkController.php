@@ -40,7 +40,7 @@ class ShortLinkController extends Controller
         if (! $updatedShortLink) {
             return back()
                 ->withInput()
-                ->withErrors(['version' => 'تم تعديل الرابط من جلسة أخرى. حدّث الصفحة ثم أعد المحاولة.']);
+                ->withErrors(['version' => 'تم تعديل الرابط من جلسة أخرى. حدث الصفحة ثم أعد المحاولة.']);
         }
 
         return redirect()
@@ -56,7 +56,7 @@ class ShortLinkController extends Controller
         $updatedShortLink = $service->updateSlug($shortLink, $request->validated());
 
         if (! $updatedShortLink) {
-            $message = 'تم تعديل الرابط من جلسة أخرى. حدّث الصفحة ثم أعد المحاولة.';
+            $message = 'تم تعديل الرابط من جلسة أخرى. حدث الصفحة ثم أعد المحاولة.';
 
             if ($request->expectsJson()) {
                 return response()->json(['message' => $message, 'errors' => ['version' => [$message]]], 409);

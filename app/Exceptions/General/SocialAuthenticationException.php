@@ -9,12 +9,12 @@ class SocialAuthenticationException extends RuntimeException implements Shouldnt
 {
     public static function missingIdentity(): self
     {
-        return new self('تعذر الحصول على معلومات الحساب المطلوبة من مزوّد تسجيل الدخول.');
+        return new self('تعذر الحصول على معلومات الحساب المطلوبة من مزود تسجيل الدخول.');
     }
 
     public static function providerAlreadyLinked(): self
     {
-        return new self('هذا الحساب مربوط مسبقًا بحساب آخر لدى مزوّد تسجيل الدخول نفسه.');
+        return new self('هذا الحساب مربوط مسبقًا بحساب آخر لدى مزود تسجيل الدخول نفسه.');
     }
 
     public static function unavailableAccount(): self

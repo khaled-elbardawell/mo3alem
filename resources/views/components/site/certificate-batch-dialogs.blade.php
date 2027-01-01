@@ -24,7 +24,7 @@
             <a class="certificate-secondary" href="{{ route('teacher.classrooms.index') }}" target="_blank" rel="noopener">إدارة صفوفي</a>
         </div>
     @else
-        <p class="my-5 text-sm leading-7 text-slate-600">{{ $config['authenticated'] ? 'استيراد الصفوف متاح لحسابات المعلمين.' : 'سجّل الدخول للوصول إلى صفوفك وطلابك.' }} يمكنك الآن إنشاء شهادات جماعية بكتابة الأسماء أو لصقها.</p>
+        <p class="my-5 text-sm leading-7 text-slate-600">{{ $config['authenticated'] ? 'استيراد الصفوف متاح لحسابات المعلمين.' : 'سجل الدخول للوصول إلى صفوفك وطلابك.' }} يمكنك الآن إنشاء شهادات جماعية بكتابة الأسماء أو لصقها.</p>
         @guest
             <a class="certificate-primary" id="certificateClassroomLoginLink" href="{{ $config['routes']['login'] }}">تسجيل الدخول واستيراد صف</a>
         @endguest
@@ -39,7 +39,7 @@
         <label class="certificate-export-choice"><input type="radio" name="certificate_export_format" value="pdf" checked><span><strong>PDF للطباعة</strong><small>صفحة A4 لكل طالب، بجودة 300 dpi</small></span><span class="certificate-format-badge">PDF</span></label>
         <label class="certificate-export-choice"><input type="radio" name="certificate_export_format" value="png"><span><strong>صور عالية الدقة</strong><small>صورة PNG مستقلة لكل طالب</small></span><span class="certificate-format-badge">PNG</span></label>
     </fieldset>
-    <p class="mt-3 text-xs leading-6 text-slate-500" id="certificateExportHint">تُجمع الشهادات الجماعية في ملف ZIP، وتُسمّى الملفات بأسماء الطلاب. حتى 200 شهادة في الدفعة.</p>
+    <p class="mt-3 text-xs leading-6 text-slate-500" id="certificateExportHint">تُجمع الشهادات الجماعية في ملف ZIP، وتُسمى الملفات بأسماء الطلاب. حتى 200 شهادة في الدفعة.</p>
     <progress class="mt-4 h-2 w-full accent-violet-600" id="certificateExportProgress" max="1" value="0" hidden></progress>
     <p class="mt-2 min-h-6 text-sm font-bold text-slate-600" id="certificateExportStatus" role="status" aria-live="polite"></p>
     <div class="mt-3 flex gap-2"><button class="certificate-primary flex-1" id="certificateStartExportBtn" type="button">تنزيل الشهادات</button><button class="certificate-secondary" id="certificateCancelExportBtn" type="button" hidden>إلغاء التصدير</button></div>

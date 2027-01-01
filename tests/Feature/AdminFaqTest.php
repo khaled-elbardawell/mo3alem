@@ -27,7 +27,7 @@ test('administrators can open FAQ management and its forms', function () {
         ->assertSee($faq->answer);
 });
 
-test('administrators can create update hide publish and delete homepage FAQs', function () {
+test('administrators can create update hide publish and delete FAQs', function () {
     $admin = User::factory()->create(['role' => UserRole::Admin]);
     $data = [
         'question' => 'كيف أبدأ باستخدام أدوات معلم الجديدة؟',
@@ -39,21 +39,21 @@ test('administrators can create update hide publish and delete homepage FAQs', f
     $this->actingAs($admin)->post(route('admin.faqs.store'), $data)
         ->assertRedirect(route('admin.faqs.index'))->assertSessionHas('status');
     $faq = Faq::query()->where('question', $data['question'])->firstOrFail();
-    $this->get(route('home'))->assertSuccessful()->assertSee($data['question'])->assertSee($data['answer']);
+    $this->get(route('faqs.index'))->assertSuccessful()->assertSee($data['question'])->assertSee($data['answer']);
 
     $updated = [...$data, 'question' => 'كيف أعود إلى أعمالي المحفوظة؟', 'answer' => "افتح لوحة المعلم.\nاختر قسم أعمالك.", 'sort_order' => 25];
     $this->put(route('admin.faqs.update', $faq), $updated)->assertRedirect(route('admin.faqs.index'));
     expect($faq->fresh())->question->toBe($updated['question'])->answer->toBe($updated['answer'])->sort_order->toBe(25);
-    $this->get(route('home'))->assertSee($updated['question'])->assertSee($updated['answer'])->assertDontSee($data['question']);
+    $this->get(route('faqs.index'))->assertSee($updated['question'])->assertSee($updated['answer'])->assertDontSee($data['question']);
 
     $this->put(route('admin.faqs.update', $faq), [...$updated, 'is_active' => '0'])->assertRedirect();
-    $this->get(route('home'))->assertDontSee($updated['question'])->assertDontSee($updated['answer']);
+    $this->get(route('faqs.index'))->assertDontSee($updated['question'])->assertDontSee($updated['answer']);
     $this->put(route('admin.faqs.update', $faq), $updated)->assertRedirect();
-    $this->get(route('home'))->assertSee($updated['question']);
+    $this->get(route('faqs.index'))->assertSee($updated['question']);
 
     $this->delete(route('admin.faqs.destroy', $faq))->assertRedirect(route('admin.faqs.index'));
     $this->assertModelMissing($faq);
-    $this->get(route('home'))->assertDontSee($updated['question']);
+    $this->get(route('faqs.index'))->assertDontSee($updated['question']);
     $this->get(route('admin.faqs.edit', $faq))->assertNotFound();
 
     $logs = AdminAuditLog::query()->where('subject_type', Faq::class)->where('subject_id', $faq->id)->orderBy('id')->get();
@@ -139,22 +139,22 @@ test('FAQ form retains submitted values after validation fails', function () {
         ->assertDontSee('value="1" checked', false);
 });
 
-test('the homepage shows only published FAQs in a stable order', function () {
+test('the FAQ page shows only published FAQs in a stable order', function () {
     Faq::query()->delete();
     $later = Faq::factory()->create(['sort_order' => 20]);
     $first = Faq::factory()->create(['sort_order' => 10]);
     $tie = Faq::factory()->create(['sort_order' => 10]);
     $hidden = Faq::factory()->hidden()->create(['sort_order' => 0]);
 
-    $response = $this->get(route('home'))->assertSuccessful()
+    $response = $this->get(route('faqs.index'))->assertSuccessful()
         ->assertSeeInOrder([$first->question, $tie->question, $later->question])
         ->assertDontSee($hidden->question)->assertDontSee($hidden->answer);
     expect($response->viewData('faqs')->pluck('question')->all())->toBe([$first->question, $tie->question, $later->question]);
 });
 
-test('FAQ text is escaped on the homepage and administration pages', function () {
+test('FAQ text is escaped on the FAQ page and administration pages', function () {
     $faq = Faq::factory()->create(['question' => '<script>alert("question")</script>', 'answer' => '<img src=x onerror=alert("answer")>']);
-    $this->get(route('home'))->assertSee($faq->question)->assertSee($faq->answer)
+    $this->get(route('faqs.index'))->assertSee($faq->question)->assertSee($faq->answer)
         ->assertDontSee($faq->question, false)->assertDontSee($faq->answer, false);
 
     $this->actingAs(User::factory()->create(['role' => UserRole::Admin]));
@@ -174,7 +174,7 @@ test('deleting all FAQs leaves an empty state without restoring the original que
     }
 
     $this->get(route('admin.faqs.index'))->assertSee('لا توجد أسئلة شائعة بعد.');
-    $this->get(route('home'))->assertSuccessful()->assertSee('id="faq"', false)
+    $this->get(route('faqs.index'))->assertSuccessful()->assertSee('id="faq"', false)
         ->assertSee('لا توجد أسئلة شائعة حاليًا.')->assertDontSee($originalQuestion)
         ->assertViewHas('faqs', fn ($faqs): bool => $faqs->isEmpty());
     expect(Faq::query()->count())->toBe(0);

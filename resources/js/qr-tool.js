@@ -85,7 +85,7 @@ if (qrForm) {
   const sidebarTabs = [...document.querySelectorAll("[data-qr-sidebar-tab]")];
   const panelDetails = {
     content: { kicker: "الخطوة الأساسية", title: "محتوى الرمز" },
-    appearance: { kicker: "خصّص التصميم", title: "مظهر الرمز" },
+    appearance: { kicker: "خصص التصميم", title: "مظهر الرمز" },
     center: { kicker: "أضف هويتك", title: "وسط الرمز" },
     frames: { kicker: "اختر قالبًا", title: "إطار الرمز" }
   };
@@ -225,11 +225,11 @@ if (qrForm) {
     const requiresSaveAccess = dynamic && config.authenticated && !config.canSave;
     const requiresSave = dynamic && config.canSave && dynamicChangesNeedSave();
     const action = requiresAccount
-      ? { full: "سجّل الدخول لإنشاء الرمز", short: "دخول للتفعيل", icon: "fa-right-to-bracket" }
+      ? { full: "سجل الدخول لإنشاء الرمز", short: "دخول للتفعيل", icon: "fa-right-to-bracket" }
       : requiresSaveAccess
         ? { full: "الحفظ غير متاح لهذا الحساب", short: "الحفظ غير متاح", icon: "fa-lock" }
         : requiresSave
-          ? { full: "احفظ وفعّل الرمز", short: "حفظ وتفعيل", icon: "fa-floppy-disk" }
+          ? { full: "احفظ وفعل الرمز", short: "حفظ وتفعيل", icon: "fa-floppy-disk" }
           : { full: "تنزيل ومشاركة", short: "تنزيل", icon: "fa-download" };
 
     primaryActionLabels.forEach((label) => {

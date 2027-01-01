@@ -52,7 +52,7 @@ class TypingChallengeController extends Controller
     {
         $challenge = $this->challenges->create($request->user(), $request->validated());
 
-        return redirect()->route('teacher.typing.show', $challenge)->with('status', 'تم إنشاء التحدّي. شارك الرابط مع طلابك.');
+        return redirect()->route('teacher.typing.show', $challenge)->with('status', 'تم إنشاء التحدي. شارك الرابط مع طلابك.');
     }
 
     public function show(TypingChallenge $typingChallenge, QrCodeRenderer $renderer): View
@@ -69,7 +69,7 @@ class TypingChallengeController extends Controller
     {
         $this->challenges->close($typingChallenge);
 
-        return back()->with('status', 'أُغلق التحدّي وحُفظت النتائج.');
+        return back()->with('status', 'أُغلق التحدي وحُفظت النتائج.');
     }
 
     public function rotate(TypingChallengeActionRequest $request, TypingChallenge $typingChallenge, TypingParticipant $typingParticipant): RedirectResponse
@@ -99,7 +99,7 @@ class TypingChallengeController extends Controller
             $book = new Spreadsheet;
             try {
                 $sheet = $book->getActiveSheet()->setTitle('الطلاب')->setRightToLeft(true);
-                $rows = [['رقم الطالب', 'اسم الطالب', 'كلمة المرور', 'رابط التحدّي']];
+                $rows = [['رقم الطالب', 'اسم الطالب', 'كلمة المرور', 'رابط التحدي']];
                 foreach ($participants as $participant) {
                     $rows[] = [(string) $participant->id, $participant->name_snapshot, $participant->access_code, $link];
                 }

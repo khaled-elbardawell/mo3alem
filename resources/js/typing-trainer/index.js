@@ -297,7 +297,7 @@ if (app) {
       state.errorAtPosition = true;
       const languageMismatch = state.language === "ar" ? /^[a-z]$/i.test(character) : /[\u0600-\u06ff]/.test(character);
       elements.status.textContent = languageMismatch
-        ? `حوّل لغة لوحة المفاتيح إلى ${state.language === "ar" ? "العربية" : "الإنجليزية"}.`
+        ? `حول لغة لوحة المفاتيح إلى ${state.language === "ar" ? "العربية" : "الإنجليزية"}.`
         : `الحرف المتوقع هو «${expected === " " ? "مسافة" : expected}». حاول مرة أخرى.`;
       flashWrongKey(code);
     }
@@ -330,7 +330,7 @@ if (app) {
       ? "ممتاز! حققت هدف السرعة بدقة عالية."
       : stars === 2
         ? "أداء جميل. أعد المحاولة لرفع السرعة والدقة."
-        : "بداية موفقة. ركّز على الدقة وستأتي السرعة تدريجيًا.";
+        : "بداية موفقة. ركز على الدقة وستأتي السرعة تدريجيًا.";
     elements.resultNext.hidden = !hasNextExercise();
 
     if (typeof elements.resultDialog.showModal === "function") {
@@ -408,7 +408,7 @@ if (app) {
     elements.lessonSubtitle.textContent = passage.title ? `${lesson.subtitle} · ${passage.title}` : lesson.subtitle;
     elements.lessonGoal.textContent = `${lesson.goalWpm} WPM`;
     elements.guideTitle.textContent = lesson.title;
-    elements.guideDescription.textContent = `في هذا الدرس ستتدرب على: ${lesson.subtitle}${passage.title ? `، ضمن فقرة ${passage.title}` : ""}. ثبّت وضعية يديك أولًا ثم ابدأ.`;
+    elements.guideDescription.textContent = `في هذا الدرس ستتدرب على: ${lesson.subtitle}${passage.title ? `، ضمن فقرة ${passage.title}` : ""}. ثبت وضعية يديك أولًا ثم ابدأ.`;
     elements.guideFocus.textContent = lesson.subtitle;
     elements.text.dir = state.language === "ar" ? "rtl" : "ltr";
     elements.text.lang = state.language;

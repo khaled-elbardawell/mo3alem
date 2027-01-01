@@ -96,7 +96,7 @@
                                                     class="inline-flex items-center gap-2"><i
                                                         class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
                                                     ديناميكي</span></span>
-                                            <span class="text-[11px] font-bold">غيّر الرابط بعد الطباعة</span>
+                                            <span class="text-[11px] font-bold">غير الرابط بعد الطباعة</span>
                                         </span>
                                     </label>
                                 </div>
@@ -148,7 +148,7 @@
                                                 class="grid size-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700"><i
                                                     class="fa-solid fa-lock" aria-hidden="true"></i></span>
                                             <div>
-                                                <h4 class="text-sm font-black text-slate-900">سجّل الدخول لتفعيل الرابط
+                                                <h4 class="text-sm font-black text-slate-900">سجل الدخول لتفعيل الرابط
                                                     الديناميكي</h4>
                                                 <p class="mt-1 text-xs font-bold leading-5 text-slate-600">سنحفظ الرابط
                                                     والتصميم، وبعدها يمكنك تغيير الوجهة ومتابعة عدد المسحات.</p>
@@ -223,12 +223,7 @@
                                             <option value="nopass">بدون كلمة مرور</option>
                                         </select>
                                     </label>
-                                    <label class="grid gap-2 text-sm font-black text-slate-700">كلمة المرور
-                                        <input
-                                            class="min-h-12 rounded-xl border border-slate-200 px-4 text-left outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
-                                            id="qrWifiPassword" type="text" dir="ltr" maxlength="100"
-                                            autocomplete="off">
-                                    </label>
+                                    <x-general.password-field label="كلمة المرور" field-class="grid gap-2 text-sm font-black text-slate-700" class="min-h-12 rounded-xl border border-slate-200 px-4 text-left outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100" id="qrWifiPassword" dir="ltr" maxlength="100" autocomplete="off" />
                                 </div>
                                 <label class="flex items-center gap-2 text-sm font-bold text-slate-600">
                                     <input class="size-4 accent-violet-700" id="qrWifiHidden" type="checkbox">
@@ -315,7 +310,7 @@
                                 <label class="text-sm font-black text-slate-700" for="qrCenterText">نص قصير</label>
                                 <input
                                     class="min-h-12 rounded-xl border border-slate-200 px-4 text-center text-lg font-black outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
-                                    id="qrCenterText" maxlength="15" placeholder="معلّم">
+                                    id="qrCenterText" maxlength="15" placeholder="معلم">
                             </div>
                         </fieldset>
 
@@ -395,9 +390,9 @@
                                             class="fa-solid fa-lock" aria-hidden="true"></i></span>
                                     @guest
                                         <div class="grid gap-2">
-                                            <h3 class="text-xl font-black text-slate-900">فعّل QR الديناميكي بحساب مجاني
+                                            <h3 class="text-xl font-black text-slate-900">فعل QR الديناميكي بحساب مجاني
                                             </h3>
-                                            <p class="text-sm font-bold leading-6 text-slate-600">سجّل الدخول لحفظ الرابط،
+                                            <p class="text-sm font-bold leading-6 text-slate-600">سجل الدخول لحفظ الرابط،
                                                 تغييره لاحقًا، ومتابعة المسحات.</p>
                                         </div>
                                         <div class="grid w-full gap-2 sm:grid-cols-2">
@@ -435,14 +430,14 @@
                                     id="qrPreviewLoader">
                                     <i class="fa-solid fa-circle-notch animate-spin text-3xl text-violet-600"
                                         aria-hidden="true"></i>
-                                    <span class="font-black">نجهّز المعاينة…</span>
+                                    <span class="font-black">نجهز المعاينة…</span>
                                 </div>
                             </div>
                         </div>
 
                         <div class="qr-preview-note">
                             <i class="fa-solid fa-mobile-screen" aria-hidden="true"></i>
-                            <p>جرّب مسح الرمز بكاميرا هاتفك قبل مشاركته أو طباعته.</p>
+                            <p>جرب مسح الرمز بكاميرا هاتفك قبل مشاركته أو طباعته.</p>
                         </div>
                         <p id="qrPreviewStatus" class="text-center text-xs font-bold text-slate-500" role="status" aria-live="polite"></p>
                         <p class="text-center text-xs font-bold text-slate-500" id="qrDraftIndicator">مسودة محفوظة على هذا الجهاز</p>
@@ -537,9 +532,9 @@
                 <h2 class="mt-4 text-2xl font-black text-[#111a35]" id="guestQrDialogTitle">احفظ تصميمك قبل أن يضيع</h2>
                 <ul class="mt-4 grid gap-2 text-sm font-bold text-slate-600">
                     <li class="flex gap-2"><i class="fa-solid fa-check mt-1 text-emerald-500" aria-hidden="true"></i>
-                        افتحه وعدّله من أي جهاز.</li>
+                        افتحه وعدله من أي جهاز.</li>
                     <li class="flex gap-2"><i class="fa-solid fa-check mt-1 text-emerald-500" aria-hidden="true"></i>
-                        حمّله مجددًا دون إعادة التصميم.</li>
+                        حمله مجددًا دون إعادة التصميم.</li>
                     <li class="flex gap-2"><i class="fa-solid fa-check mt-1 text-emerald-500" aria-hidden="true"></i>
                         مسودتك الحالية ستبقى بانتظارك.</li>
                 </ul>

@@ -72,7 +72,7 @@ class ClassroomController extends Controller
             return response()->json(['data' => ['id' => $classroom->id, 'name' => $classroom->name]]);
         }
 
-        return back()->with('status', 'حُدّث الصف.');
+        return back()->with('status', 'حُدث الصف.');
     }
 
     public function destroy(Classroom $classroom): RedirectResponse

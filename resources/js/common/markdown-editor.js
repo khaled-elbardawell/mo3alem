@@ -75,7 +75,7 @@ document.querySelectorAll("[data-markdown-editor]").forEach((form) => {
       if (!response.ok) {
         status.textContent = response.status === 422
           ? data.errors?.content?.[0] || "تحقق من محتوى السياسة."
-          : "تعذرت المعاينة. أعد المحاولة أو حدّث الصفحة.";
+          : "تعذرت المعاينة. أعد المحاولة أو حدث الصفحة.";
         return;
       }
       // The preview endpoint uses the same safe Markdown renderer as the public page.

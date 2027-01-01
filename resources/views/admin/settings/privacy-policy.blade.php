@@ -7,7 +7,7 @@
         <div>
             <p class="text-sm font-black text-violet-600">محتوى الموقع</p>
             <h1 class="mt-1 text-3xl font-black tracking-tight sm:text-4xl">سياسة الخصوصية</h1>
-            <p class="mt-2 leading-7 text-slate-500">عدّل السياسة ونسّق نصها، ثم احفظ لنشر التغييرات في الصفحة المرتبطة بالفوتر.</p>
+            <p class="mt-2 leading-7 text-slate-500">عدل السياسة ونسق نصها، ثم احفظ لنشر التغييرات في الصفحة المرتبطة بالفوتر.</p>
         </div>
         <a class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-violet-200 bg-white px-4 font-bold text-violet-700 hover:bg-violet-50" href="{{ route('privacy-policy') }}" target="_blank" rel="noopener noreferrer">
             <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> عرض الصفحة
@@ -20,7 +20,7 @@
 
         <div class="grid min-w-0 gap-3">
             <label class="font-black text-slate-800" for="privacyPolicyContent">محتوى سياسة الخصوصية</label>
-            <p class="text-sm leading-6 text-slate-500" id="privacyPolicyEditorHelp">حدّد النص واضغط زر التنسيق، أو اكتب مباشرة. استخدم «معاينة» لرؤية الشكل الذي سيظهر للزوار قبل الحفظ.</p>
+            <p class="text-sm leading-6 text-slate-500" id="privacyPolicyEditorHelp">حدد النص واضغط زر التنسيق، أو اكتب مباشرة. استخدم «معاينة» لرؤية الشكل الذي سيظهر للزوار قبل الحفظ.</p>
             <div class="flex flex-wrap gap-2 rounded-xl bg-slate-50 p-2 [&[hidden]]:hidden" role="group" aria-label="تنسيق محتوى السياسة" data-editor-toolbar hidden>
                 @foreach([
                     ['heading', 'عنوان', 'fa-heading'],

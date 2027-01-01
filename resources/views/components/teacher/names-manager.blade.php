@@ -136,7 +136,7 @@
                             <i class="fa-solid fa-magnifying-glass text-3xl text-slate-300" aria-hidden="true"></i>
                             <p class="mt-3 font-black text-slate-700">{{ $emptyMessage }}</p>
                             @if($nameSearch !== '')
-                                <p class="mt-1 text-sm">جرّب كلمة بحث أخرى أو امسح الفلتر.</p>
+                                <p class="mt-1 text-sm">جرب كلمة بحث أخرى أو امسح الفلتر.</p>
                             @endif
                         </td>
                     </tr>

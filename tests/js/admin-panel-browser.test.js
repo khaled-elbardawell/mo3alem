@@ -82,8 +82,8 @@ test("mobile admin navigation and public header open independently", async () =>
         await page.locator("#mobileMenuBtn").click();
         assert.equal(await page.locator("#mobileMenuBtn").getAttribute("aria-expanded"), "true");
         assert.equal(await page.locator("#mobileDrawer").isVisible(), true);
-        await page.locator('#mobileDrawer a[href$="#faq"]').click();
-        await page.waitForURL("**/#faq");
+        await page.locator('#mobileDrawer a[href$="/faqs"]').click();
+        await page.waitForURL("**/faqs");
         assert.equal(await page.locator("#faq details").count(), 14);
         const question = page.locator("#faq details").nth(9);
         await question.locator("summary").click();

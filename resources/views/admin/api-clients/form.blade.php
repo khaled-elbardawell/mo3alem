@@ -28,7 +28,7 @@
         <div class="grid gap-5 sm:grid-cols-2">
             <label class="grid gap-2 text-sm font-bold text-slate-700">مدة صلاحية التوكن بالأيام
                 <input class="min-h-12 rounded-xl border border-slate-200 px-4 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100" type="number" name="token_expiration_days" min="1" max="90" value="{{ old('token_expiration_days', $apiClient->token_expiration_days) }}" required>
-                <span class="text-xs font-medium leading-5 text-slate-500">بحد أقصى 90 يومًا. التغيير يطبّق عند توليد التوكن التالي.</span>
+                <span class="text-xs font-medium leading-5 text-slate-500">بحد أقصى 90 يومًا. التغيير يطبق عند توليد التوكن التالي.</span>
             </label>
             <label class="flex min-h-12 items-center gap-3 self-start rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 sm:mt-7">
                 <input type="hidden" name="is_active" value="0">
@@ -44,7 +44,7 @@
 
         <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-bold leading-6 text-amber-900">
             <i class="fa-solid fa-triangle-exclamation ms-2"></i>
-            {{ $apiClient->exists ? 'تعطيل العميل يلغي جميع توكناته فورًا. لإعادة الربط فعّله ثم ولّد توكنًا جديدًا.' : 'بعد الحفظ سيظهر التوكن مرة واحدة فقط؛ خزّنه في خادم الموقع وليس في المتصفح.' }}
+            {{ $apiClient->exists ? 'تعطيل العميل يلغي جميع توكناته فورًا. لإعادة الربط فعله ثم ولد توكنًا جديدًا.' : 'بعد الحفظ سيظهر التوكن مرة واحدة فقط؛ خزنه في خادم الموقع وليس في المتصفح.' }}
         </div>
 
         <div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row">

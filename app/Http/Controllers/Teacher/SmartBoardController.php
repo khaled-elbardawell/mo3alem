@@ -59,7 +59,7 @@ class SmartBoardController extends Controller
 
         if (! $updatedBoard) {
             return response()->json([
-                'message' => 'عُدّلت السبورة من جهاز آخر.',
+                'message' => 'عُدلت السبورة من جهاز آخر.',
                 'conflict' => true,
                 'data' => SmartBoardResource::make($smartBoard->fresh())->resolve($request),
             ], 409);

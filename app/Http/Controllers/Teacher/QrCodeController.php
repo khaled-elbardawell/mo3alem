@@ -70,7 +70,7 @@ class QrCodeController extends Controller
 
         if (! $updatedQrCode) {
             return response()->json([
-                'message' => 'تم تعديل الرمز من جلسة أخرى. حمّل أحدث نسخة ثم أعد المحاولة.',
+                'message' => 'تم تعديل الرمز من جلسة أخرى. حمل أحدث نسخة ثم أعد المحاولة.',
                 'conflict' => true,
                 'data' => QrCodeResource::make($qrCode->fresh())->resolve($request),
             ], 409);

@@ -21,7 +21,7 @@ class ShortLinkQrDesignController extends Controller
         $updatedShortLink = $service->updateQrDesign($shortLink, $request->validated());
 
         if (! $updatedShortLink) {
-            $message = 'تم تعديل الرابط من جلسة أخرى. حدّث الصفحة ثم أعد المحاولة.';
+            $message = 'تم تعديل الرابط من جلسة أخرى. حدث الصفحة ثم أعد المحاولة.';
 
             return response()->json([
                 'message' => $message,

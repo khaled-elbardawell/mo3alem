@@ -52,7 +52,7 @@
                     </div>
 
                     <form class="mt-3 hidden grid-cols-2 gap-3" id="certificatePropertiesForm">
-                        <button class="certificate-secondary col-span-2" type="button" id="certificateBindStudentBtn">اجعل هذا النص اسم الطالب المتغيّر</button>
+                        <button class="certificate-secondary col-span-2" type="button" id="certificateBindStudentBtn">اجعل هذا النص اسم الطالب المتغير</button>
                         <label class="col-span-2 grid gap-1.5 text-xs font-black text-slate-600" for="certificateTextContent">النص
                             <textarea class="min-h-20 resize-y rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-violet-400 focus:ring-3 focus:ring-violet-100" id="certificateTextContent" maxlength="1000"></textarea>
                         </label>
@@ -221,8 +221,8 @@
                 <span class="grid size-12 place-items-center rounded-2xl bg-violet-100 text-xl text-violet-700"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i></span>
                 <h2 class="mt-4 text-2xl font-black text-[#111a35]" id="guestCertificateDialogTitle">احفظ شهادتك قبل أن تضيع</h2>
                 <ul class="mt-4 grid gap-2 text-sm font-bold text-slate-600">
-                    <li class="flex gap-2"><i class="fa-solid fa-check mt-1 text-emerald-500" aria-hidden="true"></i> افتحها وعدّلها من أي جهاز.</li>
-                    <li class="flex gap-2"><i class="fa-solid fa-check mt-1 text-emerald-500" aria-hidden="true"></i> اطبعها أو نزّلها مجدداً في أي وقت.</li>
+                    <li class="flex gap-2"><i class="fa-solid fa-check mt-1 text-emerald-500" aria-hidden="true"></i> افتحها وعدلها من أي جهاز.</li>
+                    <li class="flex gap-2"><i class="fa-solid fa-check mt-1 text-emerald-500" aria-hidden="true"></i> اطبعها أو نزلها مجدداً في أي وقت.</li>
                     <li class="flex gap-2"><i class="fa-solid fa-check mt-1 text-emerald-500" aria-hidden="true"></i> ستعود إلى نفس المسودة بعد تسجيل الدخول.</li>
                 </ul>
                 <div class="mt-6 grid gap-2">

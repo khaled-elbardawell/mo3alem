@@ -14,7 +14,7 @@ class TypingChallengeFactory extends Factory
     public function definition(): array
     {
         return ['teacher_id' => User::factory(), 'classroom_id' => fn (array $attributes) => Classroom::factory()->create(['teacher_id' => $attributes['teacher_id']])->id,
-            'title' => 'تحدّي الطباعة', 'classroom_name' => 'الصف الخامس', 'public_code' => Str::upper(Str::random(8)),
+            'title' => 'تحدي الطباعة', 'classroom_name' => 'الصف الخامس', 'public_code' => Str::upper(Str::random(8)),
             'access_mode' => 'name', 'status' => 'published', 'language' => 'ar',
             'passages' => [['title' => 'الفقرة الأولى', 'text' => 'ت ن'], ['title' => 'الفقرة الثانية', 'text' => 'ن ت']],
             'opens_at' => null, 'closes_at' => null];

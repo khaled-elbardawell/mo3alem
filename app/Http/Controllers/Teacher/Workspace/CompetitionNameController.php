@@ -43,7 +43,7 @@ class CompetitionNameController extends Controller
     {
         if (! $competition) {
             return back()->withErrors([
-                'name' => 'عُدّلت المسابقة من جهاز آخر. حدّث الصفحة ثم أعد المحاولة.',
+                'name' => 'عُدلت المسابقة من جهاز آخر. حدث الصفحة ثم أعد المحاولة.',
             ]);
         }
 

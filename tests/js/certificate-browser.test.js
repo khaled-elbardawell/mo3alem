@@ -322,7 +322,7 @@ test("missing variable blocks bulk export and binding restores dynamic preview",
     await page.locator("#certificateTextContent").fill("نص ثابت");
     await page.locator("#printCertificateBtn").click();
     await page.locator("#certificateStartExportBtn").click();
-    assert.match(await page.locator("#certificateExportStatus").textContent(), /متغيّر اسم الطالب/);
+    assert.match(await page.locator("#certificateExportStatus").textContent(), /متغير اسم الطالب/);
     await page.locator("#certificateCloseExportBtn").click();
     await page.locator("#certificateBindStudentBtn").click();
     assert.match(await page.locator("#certificateCanvas").textContent(), /سارة أحمد/);

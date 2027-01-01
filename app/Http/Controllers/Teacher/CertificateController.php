@@ -65,7 +65,7 @@ class CertificateController extends Controller
 
         if (! $updatedCertificate) {
             return response()->json([
-                'message' => 'تم تعديل الشهادة من جلسة أخرى. حمّل أحدث نسخة ثم أعد المحاولة.',
+                'message' => 'تم تعديل الشهادة من جلسة أخرى. حمل أحدث نسخة ثم أعد المحاولة.',
                 'conflict' => true,
                 'data' => CertificateResource::make($certificate->fresh())->resolve($request),
             ], 409);

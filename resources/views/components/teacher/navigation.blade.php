@@ -3,19 +3,16 @@
     $navigation = [
         ['route' => 'dashboard', 'active' => 'dashboard', 'section' => 'overview', 'icon' => 'fa-house', 'label' => 'الرئيسية'],
         ['route' => 'teacher.classrooms.index', 'active' => 'teacher.classrooms.*', 'icon' => 'fa-chalkboard-user', 'label' => 'صفوفي وطلابي'],
-        ['route' => 'teacher.typing.index', 'active' => 'teacher.typing.*', 'icon' => 'fa-keyboard', 'label' => 'تحدّيات الطباعة'],
-        ['heading' => 'مواردي'],
+        ['route' => 'teacher.typing.index', 'active' => 'teacher.typing.*', 'icon' => 'fa-keyboard', 'label' => 'تحديات الطباعة'],
         ['route' => 'dashboard', 'active' => ['dashboard', 'user.competitions.*'], 'section' => 'competitions', 'icon' => 'fa-trophy', 'label' => 'مسابقاتي'],
         ['route' => 'dashboard', 'active' => ['dashboard', 'user.short-links.*'], 'section' => 'links', 'icon' => 'fa-link', 'label' => 'روابطي'],
         ['route' => 'dashboard', 'active' => 'dashboard', 'section' => 'qr', 'icon' => 'fa-qrcode', 'label' => 'رموز QR'],
         ['route' => 'dashboard', 'active' => 'dashboard', 'section' => 'certificates', 'icon' => 'fa-award', 'label' => 'شهاداتي'],
         ['route' => 'dashboard', 'active' => 'dashboard', 'section' => 'boards', 'icon' => 'fa-chalkboard', 'label' => 'سبوراتي'],
-        ['heading' => 'الحساب'],
         ['route' => 'profile.edit', 'active' => 'profile.edit', 'icon' => 'fa-user-gear', 'label' => 'حسابي'],
     ];
 
     if (auth()->user()->isAdmin()) {
-        $navigation[] = ['heading' => 'الإدارة'];
         $navigation[] = ['route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'icon' => 'fa-chart-pie', 'label' => 'لوحة الإدارة'];
     }
 @endphp

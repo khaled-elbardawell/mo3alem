@@ -268,7 +268,7 @@ function initializeShortLinkTools(tools) {
       if (!copied) tools.querySelector("[data-short-url-output]")?.select();
       setFeedback(
         status,
-        copied ? "تم نسخ الرابط المختصر." : "تعذر النسخ التلقائي؛ حدّد الرابط وانسخه يدويًا.",
+        copied ? "تم نسخ الرابط المختصر." : "تعذر النسخ التلقائي؛ حدد الرابط وانسخه يدويًا.",
         copied ? "success" : "error"
       );
     });

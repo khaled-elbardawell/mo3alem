@@ -8,7 +8,6 @@
     <a class="mb-4 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-slate-500 hover:text-violet-700" href="{{ route('teacher.classrooms.index') }}"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>كل الصفوف</a>
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div><h1 class="text-2xl font-extrabold sm:text-3xl">{{ $classroom->name }}</h1><p class="mt-2 text-sm text-slate-500">{{ $classroom->students_count }} طالبًا من أصل {{ $maximumStudents }}</p></div>
-        <a class="teacher-button" href="{{ route('teacher.typing.create', ['classroom' => $classroom->id]) }}"><i class="fa-solid fa-keyboard" aria-hidden="true"></i>تحدّي طباعة</a>
     </div>
 
     @if($classroomIsFull)
@@ -51,11 +50,12 @@
             <tbody>
                 @forelse($students as $student)
                     <tr><td><span class="me-3 text-xs text-slate-400">{{ $students->firstItem() + $loop->index }}</span><span class="font-bold">{{ $student->name }}</span></td>
-                        <td><div class="flex items-start justify-end gap-2">
+                        <td><div class="flex flex-wrap items-center justify-end gap-2 sm:flex-nowrap">
                             <a class="teacher-row-action" href="{{ route('teacher.classrooms.students.edit', [$classroom, $student]) }}" aria-label="تعديل {{ $student->name }}">تعديل</a>
-                            <details class="teacher-row-menu"><summary aria-label="خيارات {{ $student->name }}" class="grid size-10 cursor-pointer list-none place-items-center rounded-lg text-slate-500 hover:bg-slate-100 [&::-webkit-details-marker]:hidden"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></summary><div class="teacher-row-menu-content">
-                                <form method="POST" action="{{ route('teacher.classrooms.students.destroy', [$classroom, $student]) }}" data-confirm="إزالة «{{ $student->name }}» من هذا الصف؟">@csrf @method('DELETE')<button class="text-red-700" type="submit">إزالة من الصف</button></form>
-                            </div></details>
+                            <form method="POST" action="{{ route('teacher.classrooms.students.destroy', [$classroom, $student]) }}" data-confirm="إزالة «{{ $student->name }}» من هذا الصف؟">
+                                @csrf @method('DELETE')
+                                <button class="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg bg-red-50 px-3 text-xs font-bold text-red-700 hover:bg-red-100" type="submit" aria-label="إزالة {{ $student->name }} من الصف">إزالة من الصف</button>
+                            </form>
                         </div></td>
                     </tr>
                 @empty

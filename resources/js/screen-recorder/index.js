@@ -295,7 +295,7 @@ async function setupScreenRecorder(app) {
     microphonePreviewStream = stream;
     document.getElementById("screenRecorderDeviceStatus").textContent = stream
       ? "الميكروفون جاهز. تحدث للتأكد من تحرك مؤشر الصوت. صوت النظام يتطلب تفعيل مشاركة الصوت عند توفرها."
-      : "لم يتوفر الميكروفون. راجع إذن المتصفح أو عطّل تسجيل الميكروفون للمتابعة بدونه.";
+      : "لم يتوفر الميكروفون. راجع إذن المتصفح أو عطل تسجيل الميكروفون للمتابعة بدونه.";
     if (!microphonePreviewStream) return;
 
     stopMicrophoneMeter = createAudioMeter(microphonePreviewStream, (level) => {
@@ -403,7 +403,7 @@ async function setupScreenRecorder(app) {
       setMobilePanel("preview");
       render();
       fitTimeline();
-      notify(partial ? "حُفظت المسارات السليمة، لكن تعذر حفظ أحد مسارات التسجيل. راجع المعاينة قبل التصدير." : saved ? `اكتمل التسجيل وحُفظ محليًا (${formatTime(duration)}).` : "اكتمل التسجيل؛ تعذر حفظ بيانات المشروع. جرّب الحفظ مجددًا قبل المغادرة.", partial || !saved);
+      notify(partial ? "حُفظت المسارات السليمة، لكن تعذر حفظ أحد مسارات التسجيل. راجع المعاينة قبل التصدير." : saved ? `اكتمل التسجيل وحُفظ محليًا (${formatTime(duration)}).` : "اكتمل التسجيل؛ تعذر حفظ بيانات المشروع. جرب الحفظ مجددًا قبل المغادرة.", partial || !saved);
     } catch (error) {
       notify(error.message || "تعذر إنهاء التسجيل بأمان.", true);
     } finally {
@@ -574,7 +574,7 @@ async function setupScreenRecorder(app) {
     const clip = clipAtPlayhead(history.present, currentTime, selected?.type === "clip" ? selected.id : null);
     if (!clip) return notify("انقر داخل المقطع في المكان الذي تريد تقسيمه، ثم اضغط «تقسيم هنا».", true);
     const next = splitLinkedClips(history.present, clip.id, currentTime);
-    if (next === history.present) return notify("حرّك المؤشر قليلًا بعيدًا عن بداية المقطع أو نهايته.", true);
+    if (next === history.present) return notify("حرك المؤشر قليلًا بعيدًا عن بداية المقطع أو نهايته.", true);
     history = commitHistory(history, next);
     selected = { type: "clip", id: clip.id };
     app.classList.remove("is-inspector-collapsed");
@@ -1717,7 +1717,7 @@ function downloadText(content, fileName, type) {
 function captureErrorMessage(error) {
   if (error?.name === "NotReadableError") return "المصدر الذي اخترته غير قابل للقراءة أو تستخدمه أداة أخرى.";
   if (error?.name === "NotFoundError") return "لم نعثر على كاميرا أو ميكروفون متاح.";
-  if (error?.name === "OverconstrainedError") return "الجهاز لا يدعم إعدادات الجودة المطلوبة. جرّب 720p.";
+  if (error?.name === "OverconstrainedError") return "الجهاز لا يدعم إعدادات الجودة المطلوبة. جرب 720p.";
   return error?.message || "تعذر بدء التسجيل.";
 }
 

@@ -63,7 +63,7 @@
                                 @guest
                                     <div class="mb-5 flex items-start gap-3 rounded-xl bg-violet-50 px-4 py-3 text-xs font-bold leading-6 text-violet-900">
                                         <i class="fa-solid fa-circle-info mt-1 text-violet-600" aria-hidden="true"></i>
-                                        <p>جهّز رابطك الآن. سجّل الدخول لإنشائه وحفظه في حسابك.</p>
+                                        <p>جهز رابطك الآن. سجل الدخول لإنشائه وحفظه في حسابك.</p>
                                     </div>
                                 @endguest
 
@@ -222,7 +222,7 @@
                                         <div class="bg-slate-50 p-5 sm:p-7">
                                         <div class="sticky top-0 z-10 flex items-start justify-between gap-4 bg-slate-50 pb-4">
                                             <div>
-                                                <h3 class="text-xl font-black text-slate-900" id="short-link-qr-title">صمّم رمز QR</h3>
+                                                <h3 class="text-xl font-black text-slate-900" id="short-link-qr-title">صمم رمز QR</h3>
                                                 <p class="mt-1 text-sm font-medium text-slate-500">اختر الشكل والألوان، وشاهد النتيجة مباشرة.</p>
                                             </div>
                                             <button class="grid size-11 shrink-0 place-items-center rounded-full bg-white text-slate-500 shadow-sm hover:text-violet-700" type="button" data-close-qr-customizer aria-label="إغلاق تخصيص QR"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>

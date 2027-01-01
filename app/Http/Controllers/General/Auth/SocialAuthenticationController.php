@@ -24,7 +24,7 @@ class SocialAuthenticationController extends Controller
     {
         if (! $this->isConfigured($provider)) {
             return to_route('login')->withErrors([
-                'social' => 'تسجيل الدخول عبر هذا المزوّد غير مهيأ حاليًا.',
+                'social' => 'تسجيل الدخول عبر هذا المزود غير مهيأ حاليًا.',
             ]);
         }
 
@@ -35,7 +35,7 @@ class SocialAuthenticationController extends Controller
     {
         if (! $this->isConfigured($provider)) {
             return to_route('login')->withErrors([
-                'social' => 'تسجيل الدخول عبر هذا المزوّد غير مهيأ حاليًا.',
+                'social' => 'تسجيل الدخول عبر هذا المزود غير مهيأ حاليًا.',
             ]);
         }
 

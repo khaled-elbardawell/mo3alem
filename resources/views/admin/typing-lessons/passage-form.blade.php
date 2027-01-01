@@ -7,7 +7,7 @@
         <div>
             <p class="text-sm font-black text-violet-600">{{ $lesson->title }}</p>
             <h1 class="mt-1 text-3xl font-black tracking-tight sm:text-4xl">{{ $passage->exists ? 'تعديل فقرة التدريب' : 'فقرة تدريب جديدة' }}</h1>
-            <p class="mt-2 leading-7 text-slate-500">اكتب النص الذي سيتدرّب المستخدم على طباعته وحدد ترتيبه داخل الدرس.</p>
+            <p class="mt-2 leading-7 text-slate-500">اكتب النص الذي سيتدرب المستخدم على طباعته وحدد ترتيبه داخل الدرس.</p>
         </div>
         <a class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-violet-200 bg-white px-4 font-bold text-violet-700 hover:bg-violet-50" href="{{ route('admin.typing-lessons.edit', $lesson) }}"><i class="fa-solid fa-arrow-right"></i> العودة للدرس</a>
     </div>

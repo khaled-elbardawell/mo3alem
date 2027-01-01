@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Site;
 use App\Enums\Site\AdPlacement;
 use App\Enums\Site\SeoPage;
 use App\Http\Controllers\General\Controller;
-use App\Models\Faq;
 use App\Services\Site\AdCampaignSelector;
 use App\Services\Site\SeoManager;
 use Illuminate\Http\RedirectResponse;
@@ -30,8 +29,6 @@ class HomeController extends Controller
             'bottom' => $ads->select(AdPlacement::Bottom),
         ];
 
-        $faqs = Faq::query()->active()->ordered()->get(['question', 'answer']);
-
-        return view('site.home', compact('seo', 'campaigns', 'faqs'));
+        return view('site.home', compact('seo', 'campaigns'));
     }
 }

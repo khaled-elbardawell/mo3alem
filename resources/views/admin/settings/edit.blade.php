@@ -45,7 +45,7 @@
                             <h2 class="text-lg font-black">روابط التواصل والفوتر</h2>
                             <span class="rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-black text-violet-700">القسم الأول</span>
                         </div>
-                        <p class="mt-1 text-sm leading-6 text-slate-500">اختر الأيقونة، أضف الرابط، ثم رتّب العناصر كما تريد أن تظهر للزائر.</p>
+                        <p class="mt-1 text-sm leading-6 text-slate-500">اختر الأيقونة، أضف الرابط، ثم رتب العناصر كما تريد أن تظهر للزائر.</p>
                     </div>
                 </div>
                 <button class="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-violet-700 px-4 text-sm font-black text-white shadow-sm hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-50"
@@ -89,9 +89,9 @@
                     </div>
                 </div>
                 <div class="min-h-44 bg-[radial-gradient(circle_at_top_right,rgba(124,58,237,0.28),transparent_45%)] p-6">
-                    <p class="text-sm font-medium leading-6 text-slate-300">ستظهر الروابط الفعّالة بهذا الترتيب في أسفل الموقع.</p>
+                    <p class="text-sm font-medium leading-6 text-slate-300">ستظهر الروابط الفعالة بهذا الترتيب في أسفل الموقع.</p>
                     <div class="mt-5 flex flex-wrap gap-2" data-footer-links-preview></div>
-                    <p class="mt-5 hidden text-xs font-bold text-slate-400" data-footer-links-preview-empty>فعّل رابطًا واحدًا على الأقل لعرضه هنا.</p>
+                    <p class="mt-5 hidden text-xs font-bold text-slate-400" data-footer-links-preview-empty>فعل رابطًا واحدًا على الأقل لعرضه هنا.</p>
                 </div>
             </section>
 

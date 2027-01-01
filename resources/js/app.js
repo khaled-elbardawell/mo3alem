@@ -1,10 +1,10 @@
 import "./campaigns/tracking.js";
+if (document.querySelector("[data-password-field]")) import("./common/password-visibility.js");
 if (document.querySelector(".teacher-panel")) import("./teacher-panel.js");
 if (document.querySelector("[data-markdown-editor]")) import("./common/markdown-editor.js");
 if (document.getElementById("qrForm")) import("./qr-tool.js");
 if (document.getElementById("certificateAppConfig")) import("./certificate-tool.js");
 if (document.querySelector("#shortLinkStudio, [data-short-link-create], [data-short-link-tools]")) import("./short-links.js");
-if (document.querySelector("[data-tool-directory]")) import("./home/index.js");
 if (document.querySelector("[data-teacher-workspace]")) import("./common/teacher-workspace.js");
 
 if (document.querySelector("[data-classroom-index]")) {
@@ -24,74 +24,6 @@ if (document.querySelector("[data-smart-board], [data-smart-board-join]")) {
 
 if (document.querySelector("[data-screen-recorder]")) {
   import("./screen-recorder/index.js");
-}
-
-function setupPublicScrollSpy() {
-  const navigationLinks = [...document.querySelectorAll("[data-scrollspy-target]")];
-  const siteHeader = document.querySelector(".site-header");
-
-  if (!navigationLinks.length || !siteHeader) return;
-
-  const targetIds = [...new Set(
-    navigationLinks.map((link) => link.dataset.scrollspyTarget).filter(Boolean)
-  )];
-  const sections = targetIds
-    .map((id) => document.getElementById(id))
-    .filter(Boolean);
-
-  if (!sections.length) return;
-
-  let activeTarget = null;
-  let updateFrame = null;
-
-  const setActiveTarget = (targetId) => {
-    if (targetId === activeTarget) return;
-
-    activeTarget = targetId;
-    navigationLinks.forEach((link) => {
-      const isActive = link.dataset.scrollspyTarget === targetId;
-      link.toggleAttribute("data-active", isActive);
-
-      if (isActive) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    });
-  };
-
-  const updateActiveTarget = () => {
-    const activationLine = window.scrollY + siteHeader.offsetHeight + 24;
-    let currentSection = sections[0];
-
-    sections.forEach((section) => {
-      const sectionTop = section.getBoundingClientRect().top + window.scrollY;
-
-      if (sectionTop <= activationLine) currentSection = section;
-    });
-
-    const reachedPageEnd = window.scrollY + window.innerHeight
-      >= document.documentElement.scrollHeight - 2;
-
-    setActiveTarget(reachedPageEnd ? sections.at(-1).id : currentSection.id);
-  };
-
-  const requestActiveTargetUpdate = () => {
-    if (updateFrame) return;
-
-    updateFrame = window.requestAnimationFrame(() => {
-      updateActiveTarget();
-      updateFrame = null;
-    });
-  };
-
-  navigationLinks.forEach((link) => {
-    link.addEventListener("click", () => {
-      setActiveTarget(link.dataset.scrollspyTarget);
-    });
-  });
-
-  window.addEventListener("scroll", requestActiveTargetUpdate, { passive: true });
-  window.addEventListener("resize", requestActiveTargetUpdate);
-  window.addEventListener("hashchange", requestActiveTargetUpdate);
-  window.requestAnimationFrame(updateActiveTarget);
 }
 
 function setupPageRevealAnimations() {
@@ -196,7 +128,6 @@ function setupBackToTopButton() {
   updateVisibility();
 }
 
-setupPublicScrollSpy();
 setupPageRevealAnimations();
 setupActivityCountAnimations();
 setupBackToTopButton();

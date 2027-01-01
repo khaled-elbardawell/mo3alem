@@ -127,7 +127,7 @@ if (certificateConfigElement) {
       elements: [
         defaultText({ text: "تُمنح هذه الشهادة إلى", x: 260, y: 270, width: 600, height: 55, font_size: 28, font_weight: 500 }),
         defaultText({ text: STUDENT_VARIABLE, x: 170, y: 330, width: 780, height: 90, font_size: 54, font_weight: 900, color: "#6d28d9" }),
-        defaultText({ text: "تقديرًا للتميّز والاجتهاد والعطاء، مع أطيب الأمنيات بمزيد من النجاح.", x: 190, y: 450, width: 740, height: 105, font_size: 27, font_weight: 500 }),
+        defaultText({ text: "تقديرًا للتميز والاجتهاد والعطاء، مع أطيب الأمنيات بمزيد من النجاح.", x: 190, y: 450, width: 740, height: 105, font_size: 27, font_weight: 500 }),
         defaultText({ text: "المعلم / المعلمة", x: 760, y: 625, width: 250, height: 55, font_size: 23, font_weight: 700 }),
         defaultText({ text: new Intl.DateTimeFormat("ar", { dateStyle: "long" }).format(new Date()), x: 110, y: 625, width: 310, height: 55, font_size: 21, font_weight: 500 })
       ]
@@ -208,7 +208,7 @@ if (certificateConfigElement) {
       localStorage.setItem(draftKey(), JSON.stringify(draft));
       setSaveIndicator("تم حفظ المسودة على هذا الجهاز", "muted");
     } catch (_) {
-      setSaveIndicator("تعذر حفظ صورة القالب محلياً؛ أكمل التصميم ثم نزّله قبل إغلاق الصفحة", "error");
+      setSaveIndicator("تعذر حفظ صورة القالب محلياً؛ أكمل التصميم ثم نزله قبل إغلاق الصفحة", "error");
     }
   }
 
@@ -1069,7 +1069,7 @@ if (certificateConfigElement) {
       context.rect(-element.width / 2, -element.height / 2, element.width, element.height);
       context.clip();
       const layout = certificateTextLayout(context, element, studentName);
-      if (element.text.includes(STUDENT_VARIABLE) && !layout.fits) throw new Error(`مساحة اسم «${studentName || "الطالب"}» صغيرة. وسّع مربع الاسم قبل التصدير.`);
+      if (element.text.includes(STUDENT_VARIABLE) && !layout.fits) throw new Error(`مساحة اسم «${studentName || "الطالب"}» صغيرة. وسع مربع الاسم قبل التصدير.`);
       context.fillStyle = element.color;
       context.textAlign = element.text_align;
       context.textBaseline = "top";
@@ -1126,7 +1126,7 @@ if (certificateConfigElement) {
 
   async function openPreview() {
     try {
-      setSaveIndicator("نجهّز المعاينة النهائية…");
+      setSaveIndicator("نجهز المعاينة النهائية…");
       const previewCanvas = await renderOutputCanvas(recipients.activeName(), 96);
       const blob = await canvasBlob(previewCanvas);
       previewCanvas.width = previewCanvas.height = 1;

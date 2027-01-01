@@ -51,7 +51,7 @@
         @php
             $resourceTypes = [
                 'competitions' => ['label' => 'مسابقات العجلة', 'icon' => 'fa-dharmachakra'],
-                'typing' => ['label' => 'تحدّيات الطباعة', 'icon' => 'fa-keyboard'],
+                'typing' => ['label' => 'تحديات الطباعة', 'icon' => 'fa-keyboard'],
                 'certificates' => ['label' => 'الشهادات', 'icon' => 'fa-award'],
                 'boards' => ['label' => 'السبورات', 'icon' => 'fa-chalkboard'],
                 'links' => ['label' => 'الروابط المختصرة', 'icon' => 'fa-link'],
@@ -76,7 +76,7 @@
             <div class="flex flex-wrap gap-2">
                 @foreach([
                     ['route' => 'tools.wheel', 'label' => 'عجلة الأسماء', 'icon' => 'fa-dharmachakra'],
-                    ['route' => 'teacher.typing.create', 'label' => 'تحدّي طباعة', 'icon' => 'fa-keyboard'],
+                    ['route' => 'teacher.typing.create', 'label' => 'تحدي طباعة', 'icon' => 'fa-keyboard'],
                     ['route' => 'tools.certificates', 'label' => 'إنشاء شهادة', 'icon' => 'fa-award'],
                     ['route' => 'tools.smart-board', 'label' => 'سبورة جديدة', 'icon' => 'fa-chalkboard'],
                     ['route' => 'tools.short-url', 'label' => 'اختصار رابط', 'icon' => 'fa-link'],
@@ -143,7 +143,7 @@
                 <div class="px-5 py-12 text-center">
                     <i class="fa-regular fa-folder-open mb-3 text-3xl text-slate-300" aria-hidden="true"></i>
                     <h3 class="text-lg font-bold">{{ $search !== '' ? 'لا توجد نتائج مطابقة' : 'لا توجد أعمال هنا بعد' }}</h3>
-                    <p class="mt-2 text-sm text-slate-500">{{ $search !== '' ? 'جرّب اسمًا آخر أو امسح البحث لعرض جميع أعمالك.' : 'ابدأ عملًا جديدًا، وستجده هنا بعد حفظه.' }}</p>
+                    <p class="mt-2 text-sm text-slate-500">{{ $search !== '' ? 'جرب اسمًا آخر أو امسح البحث لعرض جميع أعمالك.' : 'ابدأ عملًا جديدًا، وستجده هنا بعد حفظه.' }}</p>
                     <a class="teacher-button mt-5" href="{{ $search !== '' ? route('dashboard', ['section' => $resourceSection]) : $createUrl }}">{{ $search !== '' ? 'مسح البحث' : $createLabel }}</a>
                 </div>
             @else

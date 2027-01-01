@@ -28,19 +28,13 @@
                 البريد الإلكتروني
                 <input class="min-h-12 rounded-xl border border-slate-200 px-4 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100" type="email" name="email" value="{{ old('email') }}" autocomplete="email" required>
             </label>
-            <label class="grid gap-2 text-sm font-bold text-slate-700">
-                كلمة المرور
-                <input class="min-h-12 rounded-xl border border-slate-200 px-4 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100" type="password" name="password" autocomplete="new-password" required>
-            </label>
-            <label class="grid gap-2 text-sm font-bold text-slate-700">
-                تأكيد كلمة المرور
-                <input class="min-h-12 rounded-xl border border-slate-200 px-4 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100" type="password" name="password_confirmation" autocomplete="new-password" required>
-            </label>
+            <x-general.password-field label="كلمة المرور" field-class="grid gap-2 text-sm font-bold text-slate-700" class="min-h-12 rounded-xl border border-slate-200 px-4 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100" name="password" autocomplete="new-password" required />
+            <x-general.password-field label="تأكيد كلمة المرور" field-class="grid gap-2 text-sm font-bold text-slate-700" class="min-h-12 rounded-xl border border-slate-200 px-4 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100" name="password_confirmation" autocomplete="new-password" required />
             <label class="grid gap-2 text-sm font-bold text-slate-700">
                 الحالة
                 <select class="min-h-12 rounded-xl border border-slate-200 bg-white px-4 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100" name="status" required>
                     <option value="active" @selected(old('status', 'active') === 'active')>نشط</option>
-                    <option value="suspended" @selected(old('status') === 'suspended')>معلّق</option>
+                    <option value="suspended" @selected(old('status') === 'suspended')>معلق</option>
                 </select>
             </label>
         </div>

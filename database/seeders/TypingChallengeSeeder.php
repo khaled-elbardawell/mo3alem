@@ -33,7 +33,7 @@ class TypingChallengeSeeder extends Seeder
         }
         $rooms = [];
         foreach (['name', 'password', 'arabic'] as $mode) {
-            $challenge = app(TypingChallengeService::class)->create($teacher, ['title' => 'تحدّي البيت', 'classroom_id' => $classroom->id, 'access_mode' => $mode === 'password' ? 'password' : 'name', 'language' => $mode === 'arabic' ? 'ar' : 'en']);
+            $challenge = app(TypingChallengeService::class)->create($teacher, ['title' => 'تحدي البيت', 'classroom_id' => $classroom->id, 'access_mode' => $mode === 'password' ? 'password' : 'name', 'language' => $mode === 'arabic' ? 'ar' : 'en']);
             $rooms[$mode] = ['id' => $challenge->id, 'room' => $challenge->public_code, 'students' => $challenge->participants->map(fn ($participant): array => ['id' => $participant->id, 'code' => $participant->access_code, 'name' => $participant->name_snapshot])->values()->all()];
         }
         if (app()->environment('testing')) {

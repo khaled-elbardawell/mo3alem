@@ -19,7 +19,7 @@
         </div>
         <div class="flex flex-col items-center justify-between gap-3 border-t border-white/10 py-4 md:flex-row md:gap-6">
             <nav class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm font-bold text-slate-200" aria-label="روابط الفوتر">
-                @foreach ([[route('home').'#tools', 'الأدوات'], [route('home').'#platforms', 'منصاتنا'], [route('home').'#faq', 'الأسئلة الشائعة'], [route('privacy-policy'), 'سياسة الخصوصية']] as [$url, $label])
+                @foreach ([[route('about'), 'من نحن'], [route('faqs.index'), 'الأسئلة الشائعة'], [route('privacy-policy'), 'سياسة الخصوصية']] as [$url, $label])
                     <a class="inline-flex min-h-11 items-center rounded-md px-1 transition-colors hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-300" href="{{ $url }}">{{ $label }}</a>
                 @endforeach
             </nav>

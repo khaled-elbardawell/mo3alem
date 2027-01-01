@@ -73,7 +73,7 @@ class CompetitionController extends Controller
 
         if (! $updatedCompetition) {
             return response()->json([
-                'message' => 'عُدّلت المسابقة من جهاز آخر.',
+                'message' => 'عُدلت المسابقة من جهاز آخر.',
                 'conflict' => true,
                 'data' => CompetitionResource::make(
                     $competition->fresh()->load(['activeParticipants', 'resultEntries']),

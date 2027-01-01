@@ -7,7 +7,7 @@
         <div>
             <p class="text-sm font-black text-violet-600">أدوات الموقع</p>
             <h1 class="mt-1 text-3xl font-black tracking-tight sm:text-4xl">قوالب الشهادات</h1>
-            <p class="mt-2 leading-7 text-slate-500">أضف القوالب ورتّبها وحدد ما يظهر منها داخل محرر الشهادات.</p>
+            <p class="mt-2 leading-7 text-slate-500">أضف القوالب ورتبها وحدد ما يظهر منها داخل محرر الشهادات.</p>
         </div>
         <a class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white shadow-[0_10px_24px_rgba(109,40,217,0.2)] hover:bg-violet-800" href="{{ route('admin.certificate-templates.create') }}">
             <i class="fa-solid fa-plus"></i> قالب جديد

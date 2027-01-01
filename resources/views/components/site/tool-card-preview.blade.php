@@ -17,7 +17,7 @@
                 <div class="rounded-xl border-[5px] border-white bg-[#155e56] px-5 pt-3 pb-5 text-white shadow-[0_8px_24px_#155e5626]">
                     <div class="flex items-center justify-between border-b border-white/20 pb-2 text-[10px] font-bold"><span>درس اليوم</span><span class="flex gap-1"><span class="size-1 rounded-full bg-white/60"></span><span class="size-1 rounded-full bg-white/60"></span><span class="size-1 rounded-full bg-white/60"></span></span></div>
                     <div class="flex items-center justify-between gap-3 pt-4">
-                        <div class="space-y-2"><span class="block text-lg font-bold">نتعلّم معًا</span><span class="block text-sm text-emerald-100" dir="ltr">٣ + ٢ = ٥</span></div>
+                        <div class="space-y-2"><span class="block text-lg font-bold">نتعلم معًا</span><span class="block text-sm text-emerald-100" dir="ltr">٣ + ٢ = ٥</span></div>
                         <svg class="h-16 w-20 text-amber-200" viewBox="0 0 80 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 55 26-44 26 44Z" /><circle cx="61" cy="14" r="9" stroke="#a7f3d0" /><path d="M29 55v-7h8v7M10 59h51" stroke="white" opacity=".5" /></svg>
                     </div>
                 </div>

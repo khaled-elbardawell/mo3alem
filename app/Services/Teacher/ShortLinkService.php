@@ -98,7 +98,7 @@ class ShortLinkService
             }
 
             throw ValidationException::withMessages([
-                'slug' => 'هذا المقطع مستخدم أو محجوز سابقًا. جرّب مقطعًا آخر.',
+                'slug' => 'هذا المقطع مستخدم أو محجوز سابقًا. جرب مقطعًا آخر.',
             ]);
         }
 

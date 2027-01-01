@@ -14,10 +14,7 @@
             البريد الإلكتروني
             <input class="rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-100" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="email">
         </label>
-        <label class="grid gap-2 font-bold">
-            كلمة السر
-            <input class="rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-100" type="password" name="password" required autocomplete="current-password">
-        </label>
+        <x-general.password-field label="كلمة السر" field-class="grid gap-2 font-bold" class="rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-100" name="password" required autocomplete="current-password" />
         <label class="flex items-center gap-2 text-sm">
             <input class="size-4 accent-violet-700" type="checkbox" name="remember" value="1">
             تذكرني

@@ -7,7 +7,7 @@
     <header class="typing-topbar">
         <x-site.tool-brand title="مدرب الطباعة" />
         <div class="typing-top-actions">
-            <span class="typing-badge" data-play-name>تحدّي الطباعة</span>
+            <span class="typing-badge" data-play-name>تحدي الطباعة</span>
             <button class="typing-button" type="button" data-play-help aria-haspopup="dialog"><i class="fa-solid fa-hand" aria-hidden="true"></i> مساعدة</button>
             <button class="typing-button" type="button" data-play-sound aria-label="كتم الصوت" aria-pressed="false"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>
             <button class="typing-button" type="button" data-studio-fullscreen aria-label="ملء الشاشة"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
@@ -31,7 +31,7 @@
                             <h2 class="text-lg font-black">جاهز؟ اختر اسمك وابدأ التعلم</h2>
                             <label class="typing-field">اسم الطالب<select name="participant_id" required><option value="">اختر اسمك</option>@foreach($roster as $participant)<option value="{{ $participant->id }}">{{ $participant->name_snapshot }} — #{{ $participant->id }}</option>@endforeach</select></label>
                             @if($challenge->access_mode === 'password')
-                                <label class="typing-field">كلمة المرور<input name="password" type="password" required maxlength="20" autocomplete="off" dir="ltr" placeholder="كلمتك من الأستاذ"></label>
+                                <x-general.password-field label="كلمة المرور" field-class="typing-field" name="password" required maxlength="20" autocomplete="off" dir="ltr" placeholder="كلمتك من الأستاذ" />
                             @endif
                             <p class="typing-muted">يبدأ وقت الفقرة عند الدخول. خذ وقتك في قراءة التعليمات أولًا.</p>
                             <button class="typing-button primary justify-self-start" type="submit">ابدأ التعلم</button>
@@ -64,23 +64,23 @@
                         </div>
                     </section>
                     <section data-play-practice hidden>
-                        <div class="typing-score-grid mt-0"><div><small>الفقرات المكتملة</small><strong dir="ltr" data-play-course-progress></strong></div><div><small>وقت الفقرة</small><strong data-play-time>00:00</strong></div><div><small>الدقة</small><strong data-play-accuracy>100%</strong></div><div><small>تقدّم الفقرة</small><strong data-play-progress>0%</strong></div></div>
+                        <div class="typing-score-grid mt-0"><div><small>الفقرات المكتملة</small><strong dir="ltr" data-play-course-progress></strong></div><div><small>وقت الفقرة</small><strong data-play-time>00:00</strong></div><div><small>الدقة</small><strong data-play-accuracy>100%</strong></div><div><small>تقدم الفقرة</small><strong data-play-progress>0%</strong></div></div>
                         <div class="typing-card">
                             <div class="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 class="font-bold" data-passage-title></h2><button class="typing-button" type="button" data-play-help aria-haspopup="dialog">مساعدة الدرس</button></div>
                             <div class="typing-race-text" data-play-text dir="{{ $challenge->language === 'ar' ? 'rtl' : 'ltr' }}" tabindex="0" aria-label="نص الفقرة"></div>
                             <label class="sr-only" for="typingCourseCapture">اكتب الحرف المظلل</label>
                             <textarea id="typingCourseCapture" class="typing-race-capture" data-play-capture autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" rows="1" dir="{{ $challenge->language === 'ar' ? 'rtl' : 'ltr' }}" placeholder="اكتب الحرف المظلل هنا"></textarea>
-                            <div class="mt-3 flex flex-wrap justify-between gap-2"><p class="typing-muted">تُحفظ النتيجة بعد إكمال الفقرة. صحّح الحرف الخطأ لتكمل.</p><span class="typing-muted">الأخطاء: <b data-play-errors>0</b></span></div>
+                            <div class="mt-3 flex flex-wrap justify-between gap-2"><p class="typing-muted">تُحفظ النتيجة بعد إكمال الفقرة. صحح الحرف الخطأ لتكمل.</p><span class="typing-muted">الأخطاء: <b data-play-errors>0</b></span></div>
                             <button class="typing-button primary mt-4" type="button" data-play-save hidden>حفظ النتيجة مجددًا</button>
                         </div>
                     </section>
                 </div>
-                <aside class="min-w-0" aria-label="تقدّم المسار">
+                <aside class="min-w-0" aria-label="تقدم المسار">
                     <details class="typing-card typing-course-index" data-play-index open>
                         <summary class="cursor-pointer font-black" data-play-index-heading>فهرس المسار <span class="typing-badge" data-index-count>0 / {{ count($challenge->passages) }}</span></summary>
-                        <label class="mt-4 block text-xs text-slate-500" for="courseProgress">تقدّمك في المسار</label>
+                        <label class="mt-4 block text-xs text-slate-500" for="courseProgress">تقدمك في المسار</label>
                         <progress id="courseProgress" class="typing-course-progress" data-index-progress max="{{ count($challenge->passages) }}" value="0"></progress>
-                        <p class="typing-muted mt-2" data-index-description>تعرّف على الفقرات، ثم ابدأ بالترتيب.</p>
+                        <p class="typing-muted mt-2" data-index-description>تعرف على الفقرات، ثم ابدأ بالترتيب.</p>
                         <ol class="typing-course-list mt-4">
                             @foreach($challenge->passages as $index => $passage)
                                 <li class="typing-course-step" data-course-step="{{ $index }}">
@@ -92,7 +92,7 @@
                     </details>
                 </aside>
             </div>
-            <noscript><p class="typing-message error">فعّل JavaScript للمشاركة.</p></noscript>
+            <noscript><p class="typing-message error">فعل JavaScript للمشاركة.</p></noscript>
         </div>
     </div>
     <dialog class="typing-help-dialog" data-play-help-dialog aria-labelledby="typingHelpTitle">

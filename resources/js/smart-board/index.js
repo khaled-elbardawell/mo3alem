@@ -1191,7 +1191,7 @@ async function setupBoard(root) {
 
   async function saveBoard() {
     if (!config.authenticated) {
-      elements.libraryContent.innerHTML = `<div class="smart-board-auth-prompt"><i class="fa-solid fa-cloud"></i><h3>احفظ سبورتك على كل أجهزتك</h3><p>المسودة محفوظة على هذا الجهاز. سجّل الدخول لحفظها في حسابك.</p><a href="${escapeHtml(config.routes.login)}">تسجيل الدخول</a><a class="secondary" href="${escapeHtml(config.routes.register)}">إنشاء حساب</a></div>`;
+      elements.libraryContent.innerHTML = `<div class="smart-board-auth-prompt"><i class="fa-solid fa-cloud"></i><h3>احفظ سبورتك على كل أجهزتك</h3><p>المسودة محفوظة على هذا الجهاز. سجل الدخول لحفظها في حسابك.</p><a href="${escapeHtml(config.routes.login)}">تسجيل الدخول</a><a class="secondary" href="${escapeHtml(config.routes.register)}">إنشاء حساب</a></div>`;
       return elements.libraryDialog.showModal();
     }
     if (!config.canSave) return notify("الحفظ متاح لحساب معلم أو مدير نشط.", true);
@@ -1276,7 +1276,7 @@ async function setupBoard(root) {
   }
 
   function handleConflict(payload) {
-    const loadServer = window.confirm("عُدّلت السبورة من جهاز آخر. اضغط موافق لتحميل نسخة الخادم، أو إلغاء لحفظ عملك كنسخة جديدة.");
+    const loadServer = window.confirm("عُدلت السبورة من جهاز آخر. اضغط موافق لتحميل نسخة الخادم، أو إلغاء لحفظ عملك كنسخة جديدة.");
     if (loadServer) {
       history = createHistory(migrateState(payload.data.state));
       boardVersion = payload.data.version;

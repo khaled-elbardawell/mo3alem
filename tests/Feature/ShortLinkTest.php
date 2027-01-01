@@ -214,7 +214,7 @@ test('customizing a slug reports reserved aliases and stale versions', function 
             'version' => 2,
         ])
         ->assertConflict()
-        ->assertJsonPath('errors.version.0', 'تم تعديل الرابط من جلسة أخرى. حدّث الصفحة ثم أعد المحاولة.');
+        ->assertJsonPath('errors.version.0', 'تم تعديل الرابط من جلسة أخرى. حدث الصفحة ثم أعد المحاولة.');
 });
 
 test('another user cannot customize a short link slug', function () {
@@ -368,7 +368,7 @@ test('qr design updates validate input ownership and version', function () {
             'version' => 2,
         ])
         ->assertConflict()
-        ->assertJsonPath('errors.version.0', 'تم تعديل الرابط من جلسة أخرى. حدّث الصفحة ثم أعد المحاولة.');
+        ->assertJsonPath('errors.version.0', 'تم تعديل الرابط من جلسة أخرى. حدث الصفحة ثم أعد المحاولة.');
 
     $this->actingAs($otherUser)
         ->patchJson(route('short-links.qr-design.update', $shortLink), [

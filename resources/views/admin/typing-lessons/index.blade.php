@@ -7,7 +7,7 @@
         <div>
             <p class="text-sm font-black text-violet-600">محتوى مدرب الطباعة</p>
             <h1 class="mt-1 text-3xl font-black tracking-tight sm:text-4xl">دروس الطباعة</h1>
-            <p class="mt-2 leading-7 text-slate-500">أنشئ الدروس، أضف فقرات التدريب، وتحكّم بترتيب ظهورها للمتدربين.</p>
+            <p class="mt-2 leading-7 text-slate-500">أنشئ الدروس، أضف فقرات التدريب، وتحكم بترتيب ظهورها للمتدربين.</p>
         </div>
         <a class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 font-black text-white shadow-[0_10px_24px_rgba(109,40,217,0.2)] hover:bg-violet-800" href="{{ route('admin.typing-lessons.create') }}">
             <i class="fa-solid fa-plus"></i> درس جديد

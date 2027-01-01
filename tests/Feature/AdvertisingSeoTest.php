@@ -163,7 +163,7 @@ test('home campaigns surround the tool directory in their configured placements'
 
     expect(strpos($html, route('ads.click', $top)))->toBeLessThan(strpos($html, 'id="tools"'))
         ->and($toolSection)->toContain(route('ads.click', $side))
-        ->and(strpos($html, route('ads.click', $bottom)))->toBeGreaterThan(strpos($html, 'id="faq"'));
+        ->and(strpos($html, route('ads.click', $bottom)))->toBeGreaterThan(strpos($html, 'id="platforms"'));
 });
 
 test('signed in page visits do not create local traffic metrics', function () {

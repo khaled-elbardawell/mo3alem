@@ -17,10 +17,10 @@ test('an administrator can open the site settings page', function () {
         ->assertSee('data-footer-links-editor', false);
 });
 
-test('an administrator can update footer links and the public footer reflects the change', function () {
+test('administrators can show hide and restore footer icons through site settings', function () {
     $admin = User::factory()->create(['role' => UserRole::Admin]);
 
-    $this->get(route('home'))->assertSee('https://cmp-tch.com', false);
+    $this->get(route('home'))->assertSee('aria-label="موقع معلم الحاسب"', false);
 
     $this->actingAs($admin)
         ->put(route('admin.settings.footer-links.update'), [
@@ -55,8 +55,26 @@ test('an administrator can update footer links and the public footer reflects th
         ->assertSuccessful()
         ->assertSee('https://facebook.com/mo3alem-platform', false)
         ->assertSee('fa-brands fa-facebook-f', false)
-        ->assertSee('target="_blank" rel="noopener noreferrer"', false)
         ->assertDontSee('https://instagram.com/hidden-mo3alem-account', false);
+
+    $links = $setting->footer_links;
+    $links[0]['is_active'] = false;
+    $this->put(route('admin.settings.footer-links.update'), ['footer_links' => $links])->assertRedirect();
+    $this->get(route('home'))->assertSuccessful()
+        ->assertDontSee('aria-label="روابط معلم"', false)
+        ->assertDontSee('https://facebook.com/mo3alem-platform', false)
+        ->assertDontSee('https://instagram.com/hidden-mo3alem-account', false);
+    expect($setting->fresh()->footer_links)->toHaveCount(2);
+
+    $links[1]['is_active'] = true;
+    $this->put(route('admin.settings.footer-links.update'), ['footer_links' => $links])->assertRedirect();
+
+    foreach (['home', 'about', 'faqs.index', 'privacy-policy'] as $routeName) {
+        $this->get(route($routeName))->assertSuccessful()
+            ->assertSee('https://instagram.com/hidden-mo3alem-account', false)
+            ->assertSee('fa-brands fa-instagram', false)
+            ->assertDontSee('https://facebook.com/mo3alem-platform', false);
+    }
 });
 
 test('footer settings reject unsafe links and unsupported icons', function () {

@@ -33,7 +33,7 @@ export async function typingRequest(url, body) {
       headers:{Accept:"application/json","Content-Type":"application/json","X-CSRF-TOKEN":document.querySelector('meta[name="csrf-token"]')?.content || ""},
       body:JSON.stringify(body)});
     const payload=await response.json().catch(()=>({}));
-    if (!response.ok) throw new Error(Object.values(payload.errors || {}).flat()[0] || payload.message || "تعذّر الحفظ. أعد المحاولة.");
+    if (!response.ok) throw new Error(Object.values(payload.errors || {}).flat()[0] || payload.message || "تعذر الحفظ. أعد المحاولة.");
     return payload.data;
   } finally { clearTimeout(timeout); }
 }

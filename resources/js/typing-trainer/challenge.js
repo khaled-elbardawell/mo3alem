@@ -30,7 +30,7 @@ if (root) {
     const nextIndex=courseSteps.findIndex(step=>!completed.has(Number(step.dataset.courseStep)));
     el("index-count").textContent=`${participant?.completed || 0} / ${state.total}`;
     el("index-progress").value=participant?.completed || 0;
-    el("index-description").textContent=participant?.finished?"كل خطوة هنا إنجاز. أكملت المسار كاملًا!":state.status==="closed"?"انتهى التحدّي؛ هذا تقدّمك المحفوظ.":"الفقرات بالترتيب؛ أكمل الحالية لتنتقل إلى التالية.";
+    el("index-description").textContent=participant?.finished?"كل خطوة هنا إنجاز. أكملت المسار كاملًا!":state.status==="closed"?"انتهى التحدي؛ هذا تقدمك المحفوظ.":"الفقرات بالترتيب؛ أكمل الحالية لتنتقل إلى التالية.";
     courseSteps.forEach(step=>{
       const index=Number(step.dataset.courseStep);
       const status=completed.has(index)?"completed":state.attempt?.passage_index===index?"current":participant && index===nextIndex && canStartCourse(state,now())?"next":"upcoming";
@@ -68,7 +68,7 @@ if (root) {
     el("play-errors").textContent=keystrokes-position;
     if (state.closes_at && now()>=Date.parse(state.closes_at)) {
       el("play-capture").disabled=true;
-      error("انتهى وقت التحدّي. النتائج التي حفظتها سابقًا باقية.");
+      error("انتهى وقت التحدي. النتائج التي حفظتها سابقًا باقية.");
     }
   }
   function showWriting() {
@@ -96,7 +96,7 @@ if (root) {
   }
   function render() {
     const participant=state.participant, attempt=state.attempt;
-    el("play-name").textContent=participant?.name || "تحدّي الطباعة";
+    el("play-name").textContent=participant?.name || "تحدي الطباعة";
     el("play-join").hidden=Boolean(participant);
     el("play-practice").hidden=!attempt;
     el("play-summary").hidden=!participant || Boolean(attempt);
@@ -113,18 +113,18 @@ if (root) {
       paint();
       if (!el("play-capture").disabled) el("play-capture").focus({preventScroll:true});
     } else {
-      el("summary-title").textContent=participant.finished?"أحسنت، أكملت المسار!":state.status==="closed"?"انتهى التحدّي":participant.completed?"تم حفظ نتيجتك":"أهلًا "+participant.name;
+      el("summary-title").textContent=participant.finished?"أحسنت، أكملت المسار!":state.status==="closed"?"انتهى التحدي":participant.completed?"تم حفظ نتيجتك":"أهلًا "+participant.name;
       el("summary-text").textContent=`${participant.name}، أكملت ${participant.completed} من ${state.total} فقرة.`;
       el("play-summary").classList.toggle("is-finished",participant.finished);
       el("summary-badge").textContent=participant.finished?"اكتمل المسار · 100%":state.status==="closed"?"نتائجك المحفوظة":"خطوة جديدة في مسارك";
-      el("summary-encouragement").textContent=participant.finished?"كل حرف كتبته خطوة للأمام. افتخر بتقدّمك!":state.status==="closed"?"يمكنك مواصلة تطوير مهارتك في التدريب الفردي.":participant.completed?"أحسنت! خذ نفسًا واستعد للفقرة التالية.":"ابدأ بهدوء، واجعل الدقة هدفك الأول.";
+      el("summary-encouragement").textContent=participant.finished?"كل حرف كتبته خطوة للأمام. افتخر بتقدمك!":state.status==="closed"?"يمكنك مواصلة تطوير مهارتك في التدريب الفردي.":participant.completed?"أحسنت! خذ نفسًا واستعد للفقرة التالية.":"ابدأ بهدوء، واجعل الدقة هدفك الأول.";
       el("summary-stats").hidden=!participant.completed;
       el("summary-accuracy").textContent=participant.accuracy===null?"—":`${participant.accuracy}%`;
       el("summary-speed").textContent=participant.wpm;
       el("summary-time").textContent=secondsLabel(participant.elapsed_ms/1000);
       el("summary-fourth-label").textContent=participant.rank?"ترتيبك الحالي":"الفقرات المكتملة";
       el("summary-fourth").textContent=participant.rank?`#${participant.rank}`:`${participant.completed} / ${state.total}`;
-      el("summary-note").textContent=participant.completed?"ملخّص جميع الفقرات المكتملة. وقت الاستراحة بين الفقرات غير محسوب."+(participant.rank?" قد يتغيّر ترتيبك مع إكمال زملائك.":""):"يمكنك مراجعة المساعدة والفهرس قبل بدء الفقرة.";
+      el("summary-note").textContent=participant.completed?"ملخص جميع الفقرات المكتملة. وقت الاستراحة بين الفقرات غير محسوب."+(participant.rank?" قد يتغير ترتيبك مع إكمال زملائك.":""):"يمكنك مراجعة المساعدة والفهرس قبل بدء الفقرة.";
       el("play-next").hidden=participant.finished || state.status==="closed";
       el("play-next").disabled=!canStartCourse(state,now());
       el("play-next").textContent=participant.completed?"متابعة المسار":"ابدأ الفقرة الأولى";

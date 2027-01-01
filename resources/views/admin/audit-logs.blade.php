@@ -6,7 +6,7 @@
     <div>
         <p class="text-sm font-black text-violet-600">الأمان والشفافية</p>
         <h1 class="mt-1 text-3xl font-black tracking-tight sm:text-4xl">سجل الإدارة</h1>
-        <p class="mt-2 leading-7 text-slate-500">راجع التغييرات الإدارية ومعرفة من نفّذها والقيم المتأثرة.</p>
+        <p class="mt-2 leading-7 text-slate-500">راجع التغييرات الإدارية ومعرفة من نفذها والقيم المتأثرة.</p>
     </div>
 
     <form class="mt-7 grid gap-3 rounded-3xl border border-slate-200/80 bg-white p-4 shadow-sm sm:grid-cols-[1fr_auto]" method="GET">

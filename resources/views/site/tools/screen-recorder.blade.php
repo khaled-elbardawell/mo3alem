@@ -44,7 +44,7 @@
                 <i class="fa-solid fa-pen" aria-hidden="true"></i>
             </div>
             <p id="screenRecorderSaveStatus" role="status"><i class="fa-solid fa-shield-halved"></i> محفوظ محليًا فقط</p>
-            <span class="screen-recorder-workflow">سجّل <b> / </b> حرّر <b> / </b> صدّر</span>
+            <span class="screen-recorder-workflow">سجل <b> / </b> حرر <b> / </b> صدر</span>
         </div>
 
         <section class="screen-recorder-editor-shell">
@@ -100,7 +100,7 @@
                 </div>
                 <div class="screen-recorder-tool-pane" data-tool-pane="blur" hidden>
                     <button class="screen-recorder-library-action" type="button" data-add-overlay="blur">
-                        <span class="screen-recorder-action-icon"><i class="fa-solid fa-eye-slash"></i></span><span class="screen-recorder-action-copy"><strong>منطقة تمويه</strong><small>غطِّ بيانات أو معلومات حساسة</small></span>
+                        <span class="screen-recorder-action-icon"><i class="fa-solid fa-eye-slash"></i></span><span class="screen-recorder-action-copy"><strong>منطقة تمويه</strong><small>غطِ بيانات أو معلومات حساسة</small></span>
                     </button>
                 </div>
                 <div class="screen-recorder-tool-pane" data-tool-pane="captions" hidden>
@@ -142,9 +142,9 @@
                         <canvas id="screenRecorderPreviewCanvas" width="1920" height="1080" aria-label="معاينة مشروع الفيديو"></canvas>
                         <div class="screen-recorder-empty-preview" id="screenRecorderEmptyPreview">
                             <span><i class="fa-solid fa-clapperboard"></i></span>
-                            <small class="screen-recorder-eyebrow">مساحتك لصناعة درس مميّز</small>
+                            <small class="screen-recorder-eyebrow">مساحتك لصناعة درس مميز</small>
                             <h1>من أول فكرة… إلى فيديو جاهز</h1>
-                            <p>سجّل شاشتك، أضف لمستك، وشارك شرحك.<br>كل العمل على جهازك، دون رفع ملفاتك.</p>
+                            <p>سجل شاشتك، أضف لمستك، وشارك شرحك.<br>كل العمل على جهازك، دون رفع ملفاتك.</p>
                             <div class="screen-recorder-welcome-actions">
                                 <button class="screen-recorder-primary-button" type="button" data-open-recorder><i class="fa-solid fa-circle-dot"></i> ابدأ التسجيل</button>
                                 <button class="screen-recorder-secondary-button" type="button" data-import-media><i class="fa-solid fa-file-import"></i> استيراد فيديو</button>
@@ -198,7 +198,7 @@
         <dialog class="screen-recorder-dialog screen-recorder-setup-dialog" id="screenRecorderSetupDialog">
             <form method="dialog">
                 <header class="screen-recorder-dialog-heading">
-                    <div><p>تسجيل محلي وآمن</p><h2>ماذا تريد أن تسجّل؟</h2></div>
+                    <div><p>تسجيل محلي وآمن</p><h2>ماذا تريد أن تسجل؟</h2></div>
                     <button class="screen-recorder-dialog-close" value="cancel" aria-label="إغلاق"><span aria-hidden="true">&times;</span></button>
                 </header>
                 <div class="screen-recorder-mode-grid" role="radiogroup" aria-label="نوع التسجيل">
@@ -235,7 +235,7 @@
                     <label><input id="screenRecorderLocalFolderEnabled" type="checkbox"><span><i class="fa-solid fa-folder-tree"></i> نسخة في مجلد أختاره</span></label>
                 </div>
                 <div class="screen-recorder-storage-status" id="screenRecorderStorageStatus" role="status"><i class="fa-solid fa-hard-drive"></i><span>جارٍ فحص المساحة المحلية…</span></div>
-                <p class="screen-recorder-setup-help" id="screenRecorderDeviceStatus" role="status">صوت النظام يعتمد على المتصفح والمصدر المختار. فعّل «مشاركة الصوت» في نافذة المشاركة عند توفرها.</p>
+                <p class="screen-recorder-setup-help" id="screenRecorderDeviceStatus" role="status">صوت النظام يعتمد على المتصفح والمصدر المختار. فعل «مشاركة الصوت» في نافذة المشاركة عند توفرها.</p>
                 <footer class="screen-recorder-dialog-actions">
                     <button class="screen-recorder-record-button" id="screenRecorderStartBtn" value="default"><i class="fa-solid fa-display"></i> اختيار الشاشة والمتابعة</button>
                     <p><i class="fa-solid fa-lock"></i> ستظهر نافذة Chrome الآمنة لاختيار الشاشة. لن يُرفع أي تسجيل إلى السيرفر</p>
@@ -283,9 +283,9 @@
             <form method="dialog">
                 <header class="screen-recorder-dialog-heading"><div><p>خطوات بسيطة، نتيجة أجمل</p><h2 id="screenRecorderHelpTitle">دليل الاستوديو</h2></div><button class="screen-recorder-dialog-close" aria-label="إغلاق">×</button></header>
                 <ol class="screen-recorder-guide">
-                    <li><b>١. سجّل أو استورد</b><p>اختر الشاشة والكاميرا والميكروفون. يمكنك الإيقاف المؤقت وإضافة علامات أثناء الشرح.</p></li>
-                    <li><b>٢. رتّب قصتك</b><p>حدد مقطعًا، حرّك المؤشر واضغط «تقسيم هنا». اسحب حواف المقطع لقصّه، وأضف النصوص والترجمة من الشريط الجانبي.</p></li>
-                    <li><b>٣. احفظ وصدّر</b><p>التعديلات تُحفظ تلقائيًا على هذا الجهاز. افتح «مشاريعي» لاستكمالها، أو صدّر الفيديو بصيغة WebM أو MP4 بحسب دعم الجهاز.</p></li>
+                    <li><b>١. سجل أو استورد</b><p>اختر الشاشة والكاميرا والميكروفون. يمكنك الإيقاف المؤقت وإضافة علامات أثناء الشرح.</p></li>
+                    <li><b>٢. رتب قصتك</b><p>حدد مقطعًا، حرك المؤشر واضغط «تقسيم هنا». اسحب حواف المقطع لقصه، وأضف النصوص والترجمة من الشريط الجانبي.</p></li>
+                    <li><b>٣. احفظ وصدر</b><p>التعديلات تُحفظ تلقائيًا على هذا الجهاز. افتح «مشاريعي» لاستكمالها، أو صدر الفيديو بصيغة WebM أو MP4 بحسب دعم الجهاز.</p></li>
                 </ol>
                 <div class="screen-recorder-shortcuts"><span><kbd>Space</kbd> تشغيل / إيقاف</span><span><kbd>S</kbd> تقسيم</span><span><kbd>Delete</kbd> حذف</span><span><kbd>Ctrl + Z</kbd> تراجع</span><span><kbd>Ctrl + S</kbd> حفظ</span><span><kbd>← / →</kbd> إطار واحد</span></div>
             </form>

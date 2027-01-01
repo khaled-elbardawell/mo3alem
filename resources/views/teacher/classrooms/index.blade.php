@@ -53,15 +53,13 @@
                                             <button class="rounded-lg bg-emerald-50 px-3 py-2 font-bold text-emerald-700 hover:bg-emerald-100" type="submit">استعادة</button>
                                         </form>
                                     @else
-                                        <div class="flex items-start justify-end gap-2">
+                                        <div class="flex flex-wrap items-center justify-end gap-2 sm:flex-nowrap">
                                             <a class="teacher-row-action" href="{{ route('teacher.classrooms.show', $classroom) }}" aria-label="فتح {{ $classroom->name }}">فتح</a>
-                                            <details class="teacher-row-menu"><summary aria-label="خيارات {{ $classroom->name }}" class="grid size-10 cursor-pointer list-none place-items-center rounded-lg text-slate-500 hover:bg-slate-100 [&::-webkit-details-marker]:hidden"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></summary><div class="teacher-row-menu-content">
-                                            <button class="rounded-lg bg-slate-100 px-3 py-2 font-bold text-slate-700 hover:bg-slate-200" type="button" data-classroom-edit data-classroom-id="{{ $classroom->id }}" data-action="{{ route('teacher.classrooms.update', $classroom) }}" data-name="{{ $classroom->name }}">تعديل</button>
+                                            <button class="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg bg-slate-100 px-3 text-xs font-bold text-slate-700 hover:bg-slate-200" type="button" data-classroom-edit data-classroom-id="{{ $classroom->id }}" data-action="{{ route('teacher.classrooms.update', $classroom) }}" data-name="{{ $classroom->name }}" aria-label="تعديل {{ $classroom->name }}">تعديل</button>
                                             <form method="POST" action="{{ route('teacher.classrooms.destroy', $classroom) }}" data-confirm="حذف هذا الصف؟ يمكنك استعادته لاحقًا مع طلابه.">
                                                 @csrf @method('DELETE')
-                                                <button class="rounded-lg bg-red-50 px-3 py-2 font-bold text-red-700 hover:bg-red-100" type="submit">حذف</button>
+                                                <button class="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg bg-red-50 px-3 text-xs font-bold text-red-700 hover:bg-red-100" type="submit" aria-label="حذف {{ $classroom->name }}">حذف</button>
                                             </form>
-                                            </div></details>
                                         </div>
                                     @endif
                                 </td>

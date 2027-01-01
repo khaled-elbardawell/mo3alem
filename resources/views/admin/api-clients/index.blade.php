@@ -44,14 +44,14 @@
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
                         <h2 class="text-xl font-black">{{ $apiClient->name }}</h2>
-                        <span class="rounded-full px-2.5 py-1 text-xs font-bold {{ $apiClient->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700' }}">{{ $apiClient->is_active ? 'فعّال' : 'معطّل' }}</span>
+                        <span class="rounded-full px-2.5 py-1 text-xs font-bold {{ $apiClient->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700' }}">{{ $apiClient->is_active ? 'فعال' : 'معطل' }}</span>
                         <span class="rounded-full bg-violet-100 px-2.5 py-1 text-xs font-bold text-violet-700">users:create</span>
                     </div>
                     <div class="mt-3 flex flex-wrap gap-2 text-sm font-bold text-slate-600">
                         <span class="rounded-lg bg-slate-100 px-3 py-1.5">{{ $apiClient->external_user_links_count }} حساب</span>
-                        <span class="rounded-lg bg-slate-100 px-3 py-1.5">{{ $apiClient->tokens_count }} توكن فعّال</span>
+                        <span class="rounded-lg bg-slate-100 px-3 py-1.5">{{ $apiClient->tokens_count }} توكن فعال</span>
                         <span class="rounded-lg bg-slate-100 px-3 py-1.5">صلاحية {{ $apiClient->token_expiration_days }} يومًا</span>
-                        <span class="rounded-lg bg-slate-100 px-3 py-1.5">IP: {{ empty($apiClient->allowed_ips) ? 'غير مقيّد' : implode('، ', $apiClient->allowed_ips) }}</span>
+                        <span class="rounded-lg bg-slate-100 px-3 py-1.5">IP: {{ empty($apiClient->allowed_ips) ? 'غير مقيد' : implode('، ', $apiClient->allowed_ips) }}</span>
                     </div>
                     <p class="mt-3 text-xs font-bold text-slate-500">
                         @if($latestToken)

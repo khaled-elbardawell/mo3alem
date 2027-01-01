@@ -225,7 +225,7 @@
                 <fieldset class="smart-board-classroom-destination" data-classroom-destination>
                     <legend>كيف تحب تشارك طلابك؟</legend>
                     <label><input type="radio" name="classroom_activity" value="randomizer" checked><i class="fa-solid fa-shuffle" aria-hidden="true"></i><span>اختيار طالب<small>مشاركة عشوائية في الحصة</small></span></label>
-                    <label><input type="radio" name="classroom_activity" value="groups"><i class="fa-solid fa-users-rectangle" aria-hidden="true"></i><span>مجموعات<small>وزّع الطلاب لنشاط جماعي</small></span></label>
+                    <label><input type="radio" name="classroom_activity" value="groups"><i class="fa-solid fa-users-rectangle" aria-hidden="true"></i><span>مجموعات<small>وزع الطلاب لنشاط جماعي</small></span></label>
                 </fieldset>
                 <p class="my-3 text-xs leading-6 text-slate-500">تُنسخ الأسماء لهذا النشاط فقط. يبقى الصف الأصلي كما هو.</p>
                 <div class="smart-board-dialog-actions">
@@ -312,7 +312,7 @@
                         @foreach([
                             ['image-school-supplies', 'أدوات مدرسية', 'board-bg-img1.png'],
                             ['image-learning-journey', 'رحلة تعليمية', 'board-bg-img2.png'],
-                            ['image-creativity', 'تعلّم وإبداع', 'board-bg-img3.png'],
+                            ['image-creativity', 'تعلم وإبداع', 'board-bg-img3.png'],
                             ['image-science', 'علوم', 'board-bg-img4.png'],
                         ] as [$value, $label, $image])
                             <label class="smart-board-image-background-choice">
@@ -414,10 +414,10 @@
                 <h2>سبورتك جاهزة خلال لحظات</h2>
                 <ol>
                     <li><strong>أضف أداة</strong><span>اخترها من الشريط السفلي.</span></li>
-                    <li><strong>رتّبها بحرية</strong><span>اسحبها وكبّرها كما يناسب الحصة.</span></li>
+                    <li><strong>رتبها بحرية</strong><span>اسحبها وكبرها كما يناسب الحصة.</span></li>
                     <li><strong>اعرضها للطلاب</strong><span>اضغط وضع العرض لشاشة نظيفة.</span></li>
                     <li><strong>استورد صفك</strong><span>استخدم طلاب الصف في الاختيار العشوائي أو المجموعات.</span></li>
-                    <li><strong>قرّب ما يهمك</strong><span>كبّر السبورة، ومرّر مساحة العمل للوصول إلى الأدوات. اضغط النسبة لإظهارها كاملة.</span></li>
+                    <li><strong>قرب ما يهمك</strong><span>كبر السبورة، ومرر مساحة العمل للوصول إلى الأدوات. اضغط النسبة لإظهارها كاملة.</span></li>
                 </ol>
                 <p class="mb-4 text-sm leading-7 text-slate-500"><kbd>P</kbd> رسم · <kbd>V</kbd> تحريك · <kbd>Ctrl Z</kbd> تراجع · <kbd>Ctrl D</kbd> نسخ الأداة · <kbd>Esc</kbd> عودة للتحرير</p>
                 <button class="smart-board-primary-button w-full justify-center" value="default">ابدأ الآن</button>

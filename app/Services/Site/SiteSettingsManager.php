@@ -70,7 +70,7 @@ class SiteSettingsManager
             [
                 'platform' => FooterLinkPlatform::Help->value,
                 'label' => 'مركز المساعدة',
-                'url' => '/#faq',
+                'url' => route('faqs.index', absolute: false),
                 'open_in_new_tab' => false,
                 'is_active' => true,
             ],

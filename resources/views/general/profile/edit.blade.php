@@ -47,18 +47,9 @@
                         @endforeach
                     </ul>
                 @endif
-                <label class="grid gap-2 font-bold">
-                    كلمة السر الحالية
-                    <input class="rounded-xl border border-slate-200 px-4 py-3" type="password" name="current_password" required autocomplete="current-password">
-                </label>
-                <label class="grid gap-2 font-bold">
-                    كلمة السر الجديدة
-                    <input class="rounded-xl border border-slate-200 px-4 py-3" type="password" name="password" required autocomplete="new-password">
-                </label>
-                <label class="grid gap-2 font-bold">
-                    تأكيد كلمة السر
-                    <input class="rounded-xl border border-slate-200 px-4 py-3" type="password" name="password_confirmation" required autocomplete="new-password">
-                </label>
+                <x-general.password-field label="كلمة السر الحالية" field-class="grid gap-2 font-bold" class="rounded-xl border border-slate-200 px-4 py-3" name="current_password" required autocomplete="current-password" />
+                <x-general.password-field label="كلمة السر الجديدة" field-class="grid gap-2 font-bold" class="rounded-xl border border-slate-200 px-4 py-3" name="password" required autocomplete="new-password" />
+                <x-general.password-field label="تأكيد كلمة السر" field-class="grid gap-2 font-bold" class="rounded-xl border border-slate-200 px-4 py-3" name="password_confirmation" required autocomplete="new-password" />
                 <button class="rounded-xl bg-slate-900 px-5 py-3 font-black text-white" type="submit">تغيير كلمة السر</button>
             </form>
         </section>

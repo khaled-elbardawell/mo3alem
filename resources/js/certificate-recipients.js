@@ -160,8 +160,8 @@ export function setupCertificateRecipients({ config, getDesign, refresh, changed
 
   function exportError(names) {
     if (!names.length) return "حدد طالبًا واحدًا على الأقل للتصدير.";
-    if (names.length > MAX_EXPORT_RECIPIENTS) return `حدد حتى ${MAX_EXPORT_RECIPIENTS} طالب في كل دفعة، ثم صدّر بقية الطلاب في دفعة أخرى.`;
-    if (exportMode === "batch" && !hasVariable()) return "أضف متغيّر اسم الطالب إلى التصميم قبل التصدير الجماعي.";
+    if (names.length > MAX_EXPORT_RECIPIENTS) return `حدد حتى ${MAX_EXPORT_RECIPIENTS} طالب في كل دفعة، ثم صدر بقية الطلاب في دفعة أخرى.`;
+    if (exportMode === "batch" && !hasVariable()) return "أضف متغير اسم الطالب إلى التصميم قبل التصدير الجماعي.";
     if (hasVariable() && names.some((name) => !name.trim())) return "اكتب اسم الطالب قبل تنزيل الشهادة.";
     return null;
   }

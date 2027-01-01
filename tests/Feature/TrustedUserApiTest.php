@@ -169,7 +169,7 @@ test('the api rejects conflicting identifiers existing emails and supplied passw
         'email' => 'second@example.com',
     ])->assertConflict()
         ->assertJsonPath('success', false)
-        ->assertJsonPath('message', 'معرّف المستخدم الخارجي مستخدم مسبقًا ببيانات مختلفة.')
+        ->assertJsonPath('message', 'معرف المستخدم الخارجي مستخدم مسبقًا ببيانات مختلفة.')
         ->assertJsonPath('data', null)
         ->assertJsonPath('errors', null)
         ->assertJsonPath('code', 'conflict')

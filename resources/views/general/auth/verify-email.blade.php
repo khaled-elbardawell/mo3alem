@@ -3,7 +3,7 @@
 @section('title', 'تفعيل البريد')
 
 @section('content')
-    <h1 class="text-2xl font-black">فعّل بريدك الإلكتروني</h1>
+    <h1 class="text-2xl font-black">فعل بريدك الإلكتروني</h1>
     <p class="mt-3 leading-7 text-slate-600">أرسلنا رابط التفعيل إلى بريدك. ستبقى مسودتك المحلية محفوظة، وبعد التفعيل سنعيدك إلى الأداة التي كنت تستخدمها.</p>
     @if(session('status') === 'verification-link-sent')
         <p class="mt-4 rounded-xl bg-emerald-50 p-3 font-bold text-emerald-800">أُرسل رابط تفعيل جديد.</p>

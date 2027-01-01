@@ -31,9 +31,9 @@ class TeacherInvitation extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('دعوة الانضمام إلى منصة معلّم')
-            ->line('أنشأ مسؤول المنصة حساب معلم لك. عيّن كلمة مرورك لتبدأ باستخدامه.')
+            ->subject('دعوة الانضمام إلى منصة معلم')
+            ->line('أنشأ مسؤول المنصة حساب معلم لك. عين كلمة مرورك لتبدأ باستخدامه.')
             ->action('تعيين كلمة المرور', route('teacher-invitations.edit', ['token' => $this->token, 'email' => $notifiable->email]))
-            ->line('تنتهي صلاحية الرابط بعد ساعة. بعد تعيين كلمة المرور، فعّل بريدك الإلكتروني.');
+            ->line('تنتهي صلاحية الرابط بعد ساعة. بعد تعيين كلمة المرور، فعل بريدك الإلكتروني.');
     }
 }

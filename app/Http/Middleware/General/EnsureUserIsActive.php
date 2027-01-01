@@ -22,7 +22,7 @@ class EnsureUserIsActive
             $request->session()->regenerateToken();
 
             return redirect()->route('login')->withErrors([
-                'email' => 'هذا الحساب معلّق. تواصل مع إدارة الموقع.',
+                'email' => 'هذا الحساب معلق. تواصل مع إدارة الموقع.',
             ]);
         }
 

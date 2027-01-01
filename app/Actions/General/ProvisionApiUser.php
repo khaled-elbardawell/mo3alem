@@ -65,7 +65,7 @@ class ProvisionApiUser
             $existingUser = $existingLink->user;
 
             if (! $existingUser || $existingUser->trashed() || $existingUser->email !== $attributes['email']) {
-                throw new ConflictHttpException('معرّف المستخدم الخارجي مستخدم مسبقًا ببيانات مختلفة.');
+                throw new ConflictHttpException('معرف المستخدم الخارجي مستخدم مسبقًا ببيانات مختلفة.');
             }
 
             return new ApiUserProvisionResult($existingUser, $existingLink, false, null);

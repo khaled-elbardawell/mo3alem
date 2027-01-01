@@ -436,7 +436,7 @@ function waitForMedia(element) {
       element.removeEventListener("error", failed);
     };
     const ready = () => { cleanup(); resolve(); };
-    const failed = () => { cleanup(); reject(new Error("تعذر قراءة أحد ملفات المشروع. تحقق من الملف أو جرّب صيغة أخرى.")); };
+    const failed = () => { cleanup(); reject(new Error("تعذر قراءة أحد ملفات المشروع. تحقق من الملف أو جرب صيغة أخرى.")); };
     const timer = setTimeout(failed, 15000);
     element.addEventListener("loadedmetadata", ready, { once: true });
     element.addEventListener("error", failed, { once: true });

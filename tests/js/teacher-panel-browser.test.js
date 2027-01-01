@@ -66,7 +66,14 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390], 
                     assert.equal(await page.locator('[aria-labelledby="my-resources-title"] a').count(), 6);
                     const recentWorks = page.locator('[aria-labelledby="recent-works-title"]');
                     assert.match(await recentWorks.innerText(), /مسابقات العجلة/);
-                    assert.match(await recentWorks.innerText(), /تحدّيات الطباعة/);
+                    assert.match(await recentWorks.innerText(), /تحديات الطباعة/);
+                }
+                if (name === "classrooms" || name === "students") {
+                    assert.equal(await page.locator("tbody .teacher-row-menu, tbody summary").count(), 0);
+                    const row = page.locator("tbody tr").first();
+                    assert.equal(await row.getByRole(name === "classrooms" ? "button" : "link", { name: /^تعديل / }).isVisible(), true);
+                    assert.equal(await row.getByRole("button", { name: name === "classrooms" ? /^حذف / : /^إزالة .* من الصف$/ }).isVisible(), true);
+                    if (name === "students") assert.equal(await page.getByRole("link", { name: "تحدي طباعة", exact: true }).count(), 0);
                 }
                 assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${name} overflow at ${width}`);
                 const nav = width >= 1024 ? page.locator("aside nav") : page.locator("[data-teacher-menu] nav");
@@ -79,7 +86,7 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390], 
     });
 }
 
-test("classroom menu edits and adds students while search and deletion confirmation work", async () => {
+test("classroom direct actions edit records and confirm classroom deletion and student removal", async () => {
     const page = await context.newPage();
     try {
         await page.goto(baseUrl + "/teacher/classrooms");
@@ -93,17 +100,31 @@ test("classroom menu edits and adds students while search and deletion confirmat
         assert.match(await page.locator("tbody").innerText(), /لا يوجد طلاب مطابقون/);
         await page.getByRole("link", { name: "مسح", exact: true }).click();
         assert.match(await page.locator("tbody").innerText(), /طالب الاختبار/);
-        await page.locator("tbody summary").click();
         page.once("dialog", dialog => dialog.dismiss());
-        await page.getByRole("button", { name: "إزالة من الصف" }).click();
+        await page.getByRole("button", { name: "إزالة طالب الاختبار من الصف", exact: true }).click();
         assert.match(await page.locator("tbody").innerText(), /طالب الاختبار/);
+        await page.getByRole("link", { name: "تعديل طالب الاختبار", exact: true }).click();
+        await page.locator('input[name="name"]').fill("طالب الاختبار الجديد");
+        await Promise.all([page.waitForNavigation(), page.getByRole("button", { name: "حفظ", exact: true }).click()]);
+        assert.match(await page.locator("tbody").innerText(), /طالب الاختبار الجديد/);
+        page.once("dialog", dialog => dialog.accept());
+        await Promise.all([page.waitForNavigation(), page.getByRole("button", { name: "إزالة طالب الاختبار الجديد من الصف", exact: true }).click()]);
+        assert.doesNotMatch(await page.locator("tbody").innerText(), /طالب الاختبار الجديد/);
         await page.goto(baseUrl + "/teacher/classrooms");
         const row = page.locator("tbody tr").filter({ hasText: "الصف الخامس الجديد" });
-        await row.locator("summary").click();
         await row.locator("[data-classroom-edit]").click();
         await page.locator("[data-classroom-name]").fill("الصف الخامس المعدّل");
         await Promise.all([page.waitForNavigation(), page.locator("[data-classroom-submit]").click()]);
         assert.match(await page.locator("tbody").innerText(), /الصف الخامس المعدّل/);
+        const updatedRow = page.locator("tbody tr").filter({ hasText: "الصف الخامس المعدّل" });
+        page.once("dialog", dialog => dialog.dismiss());
+        await updatedRow.getByRole("button", { name: "حذف الصف الخامس المعدّل", exact: true }).click();
+        assert.equal(await updatedRow.locator("[data-classroom-edit]").isVisible(), true);
+        page.once("dialog", dialog => dialog.accept());
+        await Promise.all([page.waitForNavigation(), updatedRow.getByRole("button", { name: "حذف الصف الخامس المعدّل", exact: true }).click()]);
+        assert.equal(await updatedRow.getByRole("button", { name: "استعادة", exact: true }).isVisible(), true);
+        await Promise.all([page.waitForNavigation(), updatedRow.getByRole("button", { name: "استعادة", exact: true }).click()]);
+        assert.equal(await updatedRow.locator("[data-classroom-edit]").isVisible(), true);
     } finally { await page.close(); }
 });
 

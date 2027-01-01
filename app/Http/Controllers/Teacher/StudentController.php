@@ -48,7 +48,7 @@ class StudentController extends Controller
             return response()->json(['data' => ['id' => $student->id, 'name' => $student->name]]);
         }
 
-        return redirect()->route('teacher.classrooms.show', $classroom)->with('status', 'حُدّث الطالب.');
+        return redirect()->route('teacher.classrooms.show', $classroom)->with('status', 'حُدث الطالب.');
     }
 
     public function destroy(Student $student): RedirectResponse

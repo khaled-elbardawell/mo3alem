@@ -110,7 +110,7 @@ test('unverified teachers can create short links without a verification prompt',
         ->get(route('tools.short-url'))
         ->assertSuccessful()
         ->assertSee('data-tool-brand', false)
-        ->assertDontSee('فعّل بريدك')
+        ->assertDontSee('فعل بريدك')
         ->assertSee('data-short-link-create', false)
         ->assertSee('data-can-create="true"', false);
 });

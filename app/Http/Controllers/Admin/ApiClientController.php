@@ -60,7 +60,7 @@ class ApiClientController extends Controller
 
         $redirect = redirect()->route('admin.api-clients.index')->with(
             'status',
-            $accessToken ? 'تم إنشاء عميل API وتوليد التوكن.' : 'تم إنشاء عميل API بحالة معطّلة دون توكن.',
+            $accessToken ? 'تم إنشاء عميل API وتوليد التوكن.' : 'تم إنشاء عميل API بحالة معطلة دون توكن.',
         );
 
         return $accessToken
@@ -104,7 +104,7 @@ class ApiClientController extends Controller
         ApiClient $apiClient,
         AdminAuditService $audit,
     ): RedirectResponse {
-        abort_unless($apiClient->is_active, 422, 'فعّل عميل API قبل توليد توكن جديد.');
+        abort_unless($apiClient->is_active, 422, 'فعل عميل API قبل توليد توكن جديد.');
 
         $accessToken = DB::transaction(function () use ($apiClient): NewAccessToken {
             $apiClient->tokens()->delete();

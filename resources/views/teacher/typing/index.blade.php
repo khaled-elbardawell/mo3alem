@@ -1,19 +1,19 @@
 @extends('teacher.layouts.teacher')
-@section('title', 'تحدّيات الطباعة')
+@section('title', 'تحديات الطباعة')
 @section('content')
 <div class="typing-panel">
     <div class="flex flex-wrap items-center justify-between gap-4">
-        <div><h1 class="text-2xl font-extrabold sm:text-3xl">تحدّيات الطباعة</h1><p class="mt-2 text-sm text-slate-500">مسارات طلابك ونتائجهم، من مكان واحد.</p></div>
-        <div class="flex flex-wrap gap-2"><a class="teacher-button" href="{{ route('tools.typing-trainer') }}">التدريب الفردي</a><a class="teacher-button teacher-button-primary" href="{{ route('teacher.typing.create') }}">+ إنشاء تحدٍّ</a></div>
+        <div><h1 class="text-2xl font-extrabold sm:text-3xl">تحديات الطباعة</h1><p class="mt-2 text-sm text-slate-500">مسارات طلابك ونتائجهم، من مكان واحد.</p></div>
+        <div class="flex flex-wrap gap-2"><a class="teacher-button" href="{{ route('tools.typing-trainer') }}">التدريب الفردي</a><a class="teacher-button teacher-button-primary" href="{{ route('teacher.typing.create') }}">+ إنشاء تحدٍ</a></div>
     </div>
     <div class="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white">
         <form class="flex flex-wrap gap-2 border-b border-slate-100 p-4" method="GET" action="{{ route('teacher.typing.index') }}">
-            <label class="min-w-0 flex-1"><span class="sr-only">ابحث عن تحدٍّ</span><input class="teacher-input" type="search" name="search" value="{{ request('search') }}" placeholder="ابحث عن تحدٍّ…" maxlength="120"></label>
+            <label class="min-w-0 flex-1"><span class="sr-only">ابحث عن تحدٍ</span><input class="teacher-input" type="search" name="search" value="{{ request('search') }}" placeholder="ابحث عن تحدٍ…" maxlength="120"></label>
             <button class="teacher-button" type="submit">بحث</button>
             @if(request()->filled('search'))<a class="teacher-button" href="{{ route('teacher.typing.index') }}">مسح</a>@endif
         </form>
         <table class="teacher-table">
-            <thead><tr><th scope="col">التحدّي</th><th scope="col" class="hidden md:table-cell">الطلاب</th><th scope="col" class="hidden md:table-cell">الحالة</th><th scope="col"><span class="sr-only">الإجراءات</span></th></tr></thead>
+            <thead><tr><th scope="col">التحدي</th><th scope="col" class="hidden md:table-cell">الطلاب</th><th scope="col" class="hidden md:table-cell">الحالة</th><th scope="col"><span class="sr-only">الإجراءات</span></th></tr></thead>
             <tbody>
                 @forelse($challenges as $challenge)
                     <tr>
@@ -23,7 +23,7 @@
                         <td><a class="teacher-row-action" href="{{ route('teacher.typing.show', $challenge) }}" aria-label="نتائج {{ $challenge->title }}">النتائج</a></td>
                     </tr>
                 @empty
-                    <tr><td colspan="4"><div class="py-8 text-center"><h2 class="font-bold">{{ request()->filled('search') ? 'لا توجد تحدّيات مطابقة' : 'أول تحدٍّ يبدأ من هنا' }}</h2><p class="mt-2 text-sm text-slate-500">اختر الصف ولغة المسار، ثم شارك الرابط مع طلابك.</p><a class="teacher-button mt-4" href="{{ request()->filled('search') ? route('teacher.typing.index') : route('teacher.typing.create') }}">{{ request()->filled('search') ? 'مسح البحث' : 'إنشاء أول تحدٍّ' }}</a></div></td></tr>
+                    <tr><td colspan="4"><div class="py-8 text-center"><h2 class="font-bold">{{ request()->filled('search') ? 'لا توجد تحديات مطابقة' : 'أول تحدٍ يبدأ من هنا' }}</h2><p class="mt-2 text-sm text-slate-500">اختر الصف ولغة المسار، ثم شارك الرابط مع طلابك.</p><a class="teacher-button mt-4" href="{{ request()->filled('search') ? route('teacher.typing.index') : route('teacher.typing.create') }}">{{ request()->filled('search') ? 'مسح البحث' : 'إنشاء أول تحدٍ' }}</a></div></td></tr>
                 @endforelse
             </tbody>
         </table>

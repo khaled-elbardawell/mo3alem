@@ -12,12 +12,12 @@
             <x-site.tool-brand title="مدرب الطباعة" />
             <div class="typing-top-actions">
                 <button class="typing-button typing-lessons-toggle" type="button" data-typing-lessons-toggle aria-expanded="false" aria-controls="typingLessons"><i class="fa-solid fa-list" aria-hidden="true"></i><span>الدروس</span></button>
-                <a class="typing-button" href="{{ route('typing.join') }}"><i class="fa-solid fa-users" aria-hidden="true"></i><span>دخول تحدّي</span></a>
+                <a class="typing-button" href="{{ route('typing.join') }}"><i class="fa-solid fa-users" aria-hidden="true"></i><span>دخول تحدي</span></a>
                 @can('viewAny', \App\Models\TypingChallenge::class)
-                    <a class="typing-button primary" href="{{ route('teacher.typing.index') }}"><i class="fa-solid fa-trophy" aria-hidden="true"></i><span class="typing-header-label">تحدّياتي</span></a>
+                    <a class="typing-button primary" href="{{ route('teacher.typing.index') }}"><i class="fa-solid fa-trophy" aria-hidden="true"></i><span class="typing-header-label">تحدياتي</span></a>
                 @endcan
                 @guest
-                    <a class="typing-button" href="{{ route('teacher.typing.create') }}" aria-label="إنشاء تحدّي للطلاب"><i class="fa-solid fa-trophy" aria-hidden="true"></i><span class="typing-header-label">إنشاء تحدٍّ</span></a>
+                    <a class="typing-button" href="{{ route('teacher.typing.create') }}" aria-label="إنشاء تحدي للطلاب"><i class="fa-solid fa-trophy" aria-hidden="true"></i><span class="typing-header-label">إنشاء تحدٍ</span></a>
                 @endguest
                 <button class="typing-button" type="button" data-typing-sound-toggle aria-pressed="false" aria-label="كتم صوت الكتابة"><i class="fa-solid fa-volume-high" data-typing-sound-icon aria-hidden="true"></i><span class="typing-header-label" data-typing-sound-label>كتم الصوت</span></button>
                 <button class="typing-button" type="button" data-typing-focus aria-label="ملء الشاشة"><i class="fa-solid fa-expand" aria-hidden="true"></i><span class="typing-header-label">ملء الشاشة</span></button>
@@ -73,7 +73,7 @@
                             <div>
                                 <span class="inline-flex items-center gap-2 rounded-full bg-violet-100 px-3 py-1.5 text-xs font-black text-violet-700"><i class="fa-solid fa-hand" aria-hidden="true"></i> استعد للدرس</span>
                                 <h3 class="mt-3 text-2xl font-black tracking-tight text-[#111a35]" data-typing-guide-title>وضعية اليد الصحيحة</h3>
-                                <p class="mt-2 font-bold leading-7 text-slate-500" data-typing-guide-description>قبل البدء، ثبّت أصابعك على صف الارتكاز وحافظ على راحة اليدين.</p>
+                                <p class="mt-2 font-bold leading-7 text-slate-500" data-typing-guide-description>قبل البدء، ثبت أصابعك على صف الارتكاز وحافظ على راحة اليدين.</p>
 
                                 <div class="mt-4 rounded-xl border border-violet-100 bg-violet-50 px-4 py-3">
                                     <span class="text-xs font-bold text-violet-600">محور هذا الدرس</span>

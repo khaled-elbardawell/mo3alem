@@ -29,8 +29,8 @@ test('the qr tool presents an easy guest flow and all customization controls', f
         ->assertSee('id="qrDynamicLockedState"', false)
         ->assertSee('id="qrPublicUrl"', false)
         ->assertSee('data-qr-primary-label="full"', false)
-        ->assertSee('فعّل QR الديناميكي بحساب مجاني')
-        ->assertSee('سجّل الدخول لحفظ الرابط')
+        ->assertSee('فعل QR الديناميكي بحساب مجاني')
+        ->assertSee('سجل الدخول لحفظ الرابط')
         ->assertSee('إنشاء حساب مجاني')
         ->assertSee(route('tools.qr.auth', 'register'), false)
         ->assertSee(route('tools.qr.auth', 'login'), false)
@@ -165,7 +165,7 @@ test('an unverified teacher can save dynamic qr codes', function () {
         ->get(route('tools.qr'))
         ->assertSuccessful()
         ->assertDontSee('id="qrDynamicAccessPrompt"', false)
-        ->assertDontSee('فعّل بريدك')
+        ->assertDontSee('فعل بريدك')
         ->assertViewHas('qrConfig', fn (array $config): bool => $config['canSave'] && $config['routes']['verification'] === null)
         ->assertDontSee('id="qrDynamicAccountPrompt"', false);
 });
@@ -222,9 +222,9 @@ test('the qr client keeps the draft through registration and supports both downl
         ->toContain('updatePrimaryAction')
         ->toContain('showDynamicLockedPreview')
         ->toContain('data-qr-register-link')
-        ->toContain('سجّل الدخول لإنشاء الرمز')
-        ->not->toContain('فعّل بريدك للمتابعة')
-        ->toContain('احفظ وفعّل الرمز')
+        ->toContain('سجل الدخول لإنشاء الرمز')
+        ->not->toContain('فعل بريدك للمتابعة')
+        ->toContain('احفظ وفعل الرمز')
         ->not->toContain('افتح النشاط');
 });
 
